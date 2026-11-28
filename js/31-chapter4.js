@@ -7,15 +7,14 @@
 const CH4_FRAGMENTS = [
   {
     id: 'shelf',
-    name: 'Cátedra de Paz · Cinco palabras',
+    name: 'Cátedra de Paz · Subgrupos 9 y 9',
     loc: [-10, -9.2],
     r: 2.9,
     lines: [
-      { layer: 'hecho', stamp: '29 / 10 / 2025 · CÁTEDRA DE PAZ', t: 'Actividad «Sé algo bueno de ti». Dieciocho estudiantes en dos grupos; te cambiaste para equilibrar nueve y nueve.' },
-      { layer: 'hecho', t: 'Sobre ti escribiste: «bueno para las matemáticas, muy analítico, hiper-empático».' },
-      { layer: 'hecho', t: 'Y Katherin escribió en tu hoja: «Lo mejor de ti es que eres muy inteligente, linda persona, reservado, amable y enfocado».' },
-      { layer: 'pensaste', t: 'Sudor frío, piernas temblando. «Esto es bonito, pero me abruma.»' },
-      { layer: 'hoy', t: 'Quizás las personas también te veían por quién eras, no solo por lo que sabías calcular.' }
+      { layer: 'hecho', stamp: '29 / 10 / 2025 · JORNADA DE LA MAÑANA', t: 'Dieciocho compañeros en Cátedra de Paz. Te pasaste de subgrupo para equilibrar 9 y 9 mientras el cuaderno circulaba por los puestos.' },
+      { layer: 'hecho', t: 'Cuando te tocó escribir sobre ti mismo anotaste: «bueno para las matemáticas, muy analítico, hiper-empático».' },
+      { layer: 'pensaste', t: 'Ver tu propia letra al lado de lo que otros decían de ti te dejó el pecho apretado y la duda de si sabías recibir un halago.' },
+      { layer: 'hoy', t: 'No hacía falta descifrar intenciones ocultas: bastaba aceptar que en ese salón también eras apreciado.' }
     ]
   },
   {
@@ -24,9 +23,9 @@ const CH4_FRAGMENTS = [
     loc: [11.7, 10.0],
     r: 2.9,
     lines: [
-      { layer: 'hecho', stamp: '10 / 08 / 2025 · Y DESPUÉS', t: 'Al llegar al ensayo con las chicas de Golondrinas, la mamá de Sara te abrazó y te felicitó por tus 382 en el ICFES.' },
-      { layer: 'pensaste', t: 'Sentías que solo valías si alcanzabas un logro o resolvías lo que otros no podían.' },
-      { layer: 'hoy', t: 'El 382 fue real, pero tu valor no empezaba ni terminaba en una nota.' }
+      { layer: 'hecho', stamp: '10 / 08 / 2025 · CARTELERA Y ENSAYOS', t: 'La cartelera del colegio marcaba 382. Semanas después, al llegar con tu mochila, la mamá de Sara todavía recordaba ese número para felicitarte.' },
+      { layer: 'pensaste', t: 'Creías que tu lugar entre los demás se sostenía únicamente mientras siguieras sacando puntajes altos.' },
+      { layer: 'hoy', t: 'El 382 fue fruto de tu esfuerzo, pero la gente se alegraba por ti mucho antes de revisar ninguna lista.' }
     ]
   },
   {
@@ -35,10 +34,10 @@ const CH4_FRAGMENTS = [
     loc: [9, -1],
     r: 3.1,
     lines: [
-      { layer: 'hecho', stamp: '01 / 11 / 2025 · 10:41 A. M.', t: 'Secaste tu portátil, terminaste la mezcla del baile a las 10:41, se la enviaste a Valeria y prestaste tu computador.' },
-      { layer: 'hecho', t: 'Más tarde llegó un audio del grupo agradeciendo a «Toro» por ayudar.' },
-      { layer: 'pensaste', t: 'Esa misma noche te rompiste dudando de si de verdad encajabas.' },
-      { layer: 'hoy', t: 'No solo mirabas desde lejos: ibas, ayudabas al grupo y te quedabas.' }
+      { layer: 'hecho', stamp: '01 / 11 / 2025 · 10:41 A. M.', t: 'Secaste tu portátil, terminaste la mezcla del baile a las 10:41, se la enviaste a Valeria y dejaste tu equipo listo para el salón.' },
+      { layer: 'hecho', t: 'Horas más tarde llegó un mensaje de voz del grupo: «Oye Toro, gracias por la mezcla y por prestar tu computador».' },
+      { layer: 'pensaste', t: 'Aun con ese audio en el teléfono, esa noche volviste a preguntarte si ayudabas por cariño o para comprar pertenencia.' },
+      { layer: 'hoy', t: 'No te usaron ni estabas mendigando espacio: simplemente respondiste por tu equipo cuando hizo falta.' }
     ]
   },
   {
@@ -47,10 +46,10 @@ const CH4_FRAGMENTS = [
     loc: [-11.5, 9.6],
     r: 2.9,
     lines: [
-      { layer: 'hecho', stamp: '29 / 10 / 2025 · 15:43 – 16:12', t: 'Con los suecos puestos, tocando un pedacito de piel del dedo mientras sonaba vallenato afuera.' },
-      { layer: 'hecho', t: 'Miraste un espejo medio abierto y el reloj —3:43, 3:48, 3:51— hasta que Sara escribió a las 4:12: «Ya puedes subir».' },
-      { layer: 'pensaste', t: 'Esperar en silencio cansaba como si estuvieras rindiendo otro examen.' },
-      { layer: 'hoy', t: 'No estabas haciendo nada mal. Solo estabas esperando que empezara la tarde.' }
+      { layer: 'hecho', stamp: '29 / 10 / 2025 · 15:43 – 16:12', t: 'Con los suecos puestos, mirando el reloj —3:43, 3:48, 3:51— frente a un espejo entreabierto mientras afuera sonaba vallenato.' },
+      { layer: 'hecho', t: 'A las 4:12 vibró el teléfono con el mensaje de Sara: «Ya puedes subir».' },
+      { layer: 'pensaste', t: 'Esos veintinueve minutos de espera se te hicieron tan pesados como entrar a una evaluación oral.' },
+      { layer: 'hoy', t: 'Solo estabas en la antesala de la tarde. Nadie te estaba examinando detrás de esa puerta.' }
     ]
   }
 ];

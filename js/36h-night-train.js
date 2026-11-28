@@ -155,7 +155,7 @@ try{(()=>{
   if(train.loco.visible){
    if(!ST.w1&&d<320){ST.w1=true;whistle(prox+.25)}
    if(!ST.w2&&d<90){ST.w2=true;whistle(Math.min(1,prox+.3))}
-   if(!ST.told&&d<45){ST.told=true;showMsg('Un tren pasa despacio entre los árboles. No sale en ningún mapa.')}
+   if(!ST.told&&d<45){ST.told=true;try{if(typeof STORY==='object'&&STORY&&STORY.flags){STORY.flags.night_train_seen=1;if(typeof saveStory==='function')saveStory()}}catch(_){}showMsg('Un tren pasa despacio entre los árboles. No sale en ningún mapa.')}
    if((ST.chug-=dt)<=0){ST.chug=.3;if(prox>.05)auHit(260+Math.random()*120,.09,.05*prox*prox)}
    if((ST.puff-=dt)<=0){ST.puff=.22;const m=smoke.find(q=>!q.visible);if(m){const w=train.loco.localToWorld(_trnV.set(3.0,4.5,0));m.position.copy(w);const u=m.userData;u.t=0;u.vx=rnd(-.4,.4);u.vy=rnd(1.6,2.4);u.vz=rnd(-.4,.4);m.scale.setScalar(.6*K);m.visible=true}}}
   for(const m of smoke){if(!m.visible)continue;const u=m.userData;u.t+=dt;if(u.t>4){m.visible=false;continue}

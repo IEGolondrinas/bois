@@ -1,6 +1,6 @@
 /* BOIS.IO · 36g-chapter7.js — Capítulo VII · La diferencia entre saber y creer
    Requiere: capítulo VI completado (ch6_complete). Katherin espera en su banca del Parque de los Cisnes, junto al lago.
-   Flujo: acércate a ella (E) → una sola conversación lineal, sin elecciones → capítulo completado y apertura del Epílogo (Presencia).
+   Flujo: acércate a ella (E) → conversación con elección reflexiva → capítulo completado y apertura del Epílogo (Presencia).
    Banderas guardadas: ch7_complete (y ch7_started por si se cierra a medias). */
 try{(()=>{
  const FL=()=>STORY.flags,active=()=>!!FL().ch6_complete&&!FL().ch7_complete;
@@ -27,7 +27,15 @@ try{(()=>{
   L.push(...Kt('A veces yo simplemente estaba cansada, o distraída.',2600));
   L.push(...N('No buscas más explicaciones. El agua devuelve el cielo tal como está.',2400));
   L.push(...Y('Es fácil juzgar desde lejos al chico de 16 años y preguntarle por qué no dijo más.',2500));
-  L.push(...Y('Pero fue al ensayo, hizo la mezcla, prestó su computador y siguió adelante.',2800));
+  L.push({
+   who:'Tú',
+   t:'Si hoy pudieras sentarte junto a ese chico un momento, ¿qué le reconocerías primero?',
+   choices:[
+    {label:'Que fue al ensayo aunque le temblaran las piernas',onPick:()=>[{who:'Tú',t:'Fue al ensayo con todo y miedo. No se quedó encerrado esperando ser perfecto.'},{pause:2200}]},
+    {label:'Que ayudó al grupo en silencio sin exigir aplausos',onPick:()=>[{who:'Tú',t:'Hizo la mezcla, prestó su computador y cumplió con todos sin pedir nada a cambio.'},{pause:2200}]}
+   ]
+  });
+  L.push(...Y('Siguió adelante con lo que tenía en ese momento.',2600));
   if(FL().ch6_vacio)L.push(...N('Piensas en el nicho vacío de la torre. Un espacio sin llenar que, aun así, ya no te asusta.',3000));
   L.push(...Y('Tal vez nunca sepa qué significó todo aquello para ella…',2300));
   L.push(...Y('Pero sí sé cuánto significó para mí. Y eso es suficiente.',2700));

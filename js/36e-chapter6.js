@@ -3218,7 +3218,6 @@ try {
             z: 4.5,
             r: 2.5,
             y: 1.0,
-            opt: true,
             ok: () => !!FL().ch6_cierre,
             run: () => scene_valeria(),
           });
@@ -3587,7 +3586,6 @@ try {
           z: 6.4,
           r: 3.2,
           y: TOP + 1.5,
-          opt: true,
           ok: () => !!FL().ch6_frase,
           run: () => scene_ventanas(),
         });
@@ -3596,7 +3594,7 @@ try {
       }
 
       M6.pts.push({ id: 'frase', flag: 'ch6_frase', name: 'Inscripción en el suelo', x: 46, z: 0, r: 3.6, y: TOP + 0.2, ok: () => true, run: () => scene_frase() });
-      M6.pts.push({ id: 'ventana', flag: 'ch6_complete', name: 'La ventana al horizonte', x: 53, z: 0, r: 3.2, y: TOP + 1.8, ok: () => !!FL().ch6_frase, run: () => scene_final() });
+      M6.pts.push({ id: 'ventana', flag: 'ch6_complete', name: 'La ventana al horizonte', x: 53, z: 0, r: 3.2, y: TOP + 1.8, ok: () => !!FL().ch6_frase && !!FL().ch6_ventanas, run: () => scene_final() });
 
       try {
         decor(g, { wood, paper, steel, warm, cool, conc });
@@ -3619,7 +3617,7 @@ try {
 
     function syncGates(snap) {
       const f = FL();
-      const o1 = !!(f.ch6_aula && f.ch6_nino && f.ch6_cierre);
+      const o1 = !!(f.ch6_aula && f.ch6_nino && f.ch6_cierre && f.ch6_valeria);
       const o2 = !!(f.ch6_fisica && f.ch6_compu && f.ch6_solo && f.ch6_gente);
       for (const [k, op] of [['g1', o1], ['g2', o2]]) {
         const G = M6.gates[k];
@@ -3781,8 +3779,8 @@ try {
         () => {
           storyFlag('ch6_cierre', 1);
           syncGates();
-          chime(660);
-          showMsg('Se abre la puerta del puente · (Opcional: mira el recuerdo junto a la ventana antes de cruzar)');
+          chime(560);
+          showMsg('Torre del pasado · Un recuerdo de 01/11/2025 brilla junto a la ventana (E)');
         },
         { x: -39.8, y: 1.35, z: 6.7 }
       );
@@ -3853,6 +3851,27 @@ try {
           },
           { pause: 2600 },
           {
+            t: 'La llave fría entre tus dedos suena apenas al rozar el metal.',
+            lookAt: worldOf(-32.22, 0.72, 5.82),
+            camSpeed: 1.9,
+            choices: [
+              {
+                label: 'Seguir girando la llave mirando al suelo',
+                onPick: () => [
+                  { t: 'El metal entre los dedos te da algo pequeño donde sostener los nervios.' },
+                  { pause: 2000 },
+                ],
+              },
+              {
+                label: 'Levantar la vista hacia el cuarto un segundo',
+                onPick: () => [
+                  { t: 'Por un instante ves la habitación entera: solo dos personas calladas esperando a Valeria.' },
+                  { pause: 2100 },
+                ],
+              },
+            ],
+          },
+          {
             type: 'layer',
             layer: 'pensaste',
             t: 'Pensé: qué incómodo, seguro le aburro, soy invisible, o quizá Valeria lo hizo a propósito. No pude ni decir hola.',
@@ -3892,7 +3911,9 @@ try {
             cam.position.set(S.x, S.y + 1.7, S.z);
           }
           storyFlag('ch6_valeria', 1);
-          showMsg('Recuerdo guardado · 01/11/2025 · La habitación de Valeria');
+          syncGates();
+          chime(660);
+          showMsg('Recuerdo guardado · 01/11/2025 · Se abre la puerta del puente');
         },
         { x: -31.55, y: 0.92, z: 6.45 }
       );
@@ -4017,14 +4038,33 @@ try {
           { t: 'Los otros futuros temblaban cuando los mirabas demasiado. Este no: nadie ha podido imaginarlo aún.' },
           { pause: 3000 },
           { who: 'Tú', t: 'No sé qué hay aquí. Y, por primera vez, no me incomoda no saberlo.' },
-          { pause: 3000 },
+          { pause: 2500 },
+          {
+            t: 'El nicho vacío espera sin pedirte ninguna etiqueta.',
+            choices: [
+              {
+                label: 'Soltar la exigencia de tenerlo todo resuelto',
+                onPick: () => [
+                  { who: 'Tú', t: 'Puedo equivocarme, cambiar de ruta y seguir siendo digno de estar aquí.' },
+                  { pause: 2200 },
+                ],
+              },
+              {
+                label: 'Dejar el espacio abierto para quien seré mañana',
+                onPick: () => [
+                  { who: 'Tú', t: 'Todavía no conozco esa versión de mí, y eso también está bien.' },
+                  { pause: 2200 },
+                ],
+              },
+            ],
+          },
           { t: 'Al fondo, algo muy pequeño parpadea, como una luz en una ventana lejana. Después se apaga.' },
           { pause: 2600 },
         ],
         () => {
           storyFlag('ch6_vacio', 1);
           chime(520);
-          showMsg('Un futuro sin forma · opcional');
+          showMsg('Un futuro sin forma · guardado');
         },
         { x: -5.7, y: 1.8, z: 5.6 }
       );
@@ -4056,7 +4096,7 @@ try {
         ],
         () => {
           storyFlag('ch6_frase', 1);
-          showMsg('Mira las ventanas opuestas o acércate al ventanal del este · E');
+          showMsg('Mira el recuerdo de las ventanas opuestas junto al barandal · E');
         },
         { x: 47.2, y: TOP + 0.15, z: 0 }
       );
@@ -4083,7 +4123,7 @@ try {
         ],
         () => {
           storyFlag('ch6_ventanas', 1);
-          showMsg('Recuerdo guardado · Dos ventanas opuestas · acércate al ventanal del este (E)');
+          showMsg('Recuerdo guardado · Ahora acércate al ventanal del este (E)');
         },
         { x: 42.5, y: TOP + 1.55, z: -7.8 }
       );
@@ -4508,10 +4548,11 @@ try {
       if (!f.ch6_bridge && !(f.ch6_aula && f.ch6_nino && f.ch6_cierre)) {
         return f.ch6_aula && f.ch6_nino ? 'Mira las escenas del fondo de la Torre del pasado.' : 'Examina las escenas reconstruidas de la Torre del pasado.';
       }
-      if (!f.ch6_bridge) return f.ch6_valeria ? 'Cruza el puente de cristal.' : 'Cruza el puente de cristal (o mira la habitación junto a la ventana).';
+      if (!f.ch6_valeria) return 'Examina el recuerdo junto a la ventana antes de cruzar el puente (E).';
+      if (!f.ch6_bridge) return 'Cruza el puente de cristal hacia la segunda torre.';
       if (futN() < 4) return 'Mira cada uno de los cuatro futuros. Observa cómo cambian. (' + futN() + '/4)';
       if (!f.ch6_frase) return 'Sube la escalera de cristal hasta el último piso.';
-      return f.ch6_ventanas ? 'Acércate al ventanal y mira hacia el horizonte.' : 'Mira el recuerdo de las ventanas opuestas o acércate al ventanal del este.';
+      return f.ch6_ventanas ? 'Acércate al ventanal del este y mira hacia el horizonte (E).' : 'Mira el recuerdo de las ventanas opuestas junto al barandal (E).';
     };
 
     const oM = typeof bgMission === 'function' ? bgMission : () => ({ title: 'Explora la isla', clue: '' });

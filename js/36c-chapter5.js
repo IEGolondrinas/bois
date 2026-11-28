@@ -28,7 +28,8 @@ try{(()=>{
   L.sort((a,b)=>a.d-b.d);const used=new Set();
   const pick=(...ps)=>{for(const f of ps){const c=L.find(c=>!used.has(c)&&f(c));if(c){used.add(c);return c}}const c=L.find(c=>!used.has(c));used.add(c);return c};
   const sky=c=>c.k===3&&hs(c.i+11,c.j+17)>.75;
-  return{empty:pick(c=>c.k===0&&!(hs(c.i+11,c.j+17)>.75)),small:pick(c=>c.k===1,c=>c.k===2),sky:pick(sky,c=>c.k===3),table:pick(c=>c.k===0&&c.d>=200,c=>c.k===0)}}
+  return{empty:pick(c=>c.k===0&&!(hs(c.i+11,c.j+17)>.75)),small:pick(c=>c.k===1,c=>c.k===2),sky:pick(sky,c=>c.k===3),table:pick(c=>c.k===0&&c.d>=200,c=>c.k===0),
+   note_steven:pick(c=>c.k===0||c.k===1),note_sara:pick(c=>c.k===0||c.k===1),note_valeria:pick(c=>c.k===0||c.k===1),note_prof:pick(c=>c.k===0||c.k===1)}}
  window.__boisCh5Pts=C5.pts;
  const OFF=[[0,0],[2.6,0],[-2.6,0],[0,2.6],[0,-2.6],[3.8,3.8],[-3.8,3.8],[3.8,-3.8],[-3.8,-3.8],[6,0],[-6,0],[0,6],[0,-6]];
  function centre(c){const g=PR.geo,x=g.O+c.i*g.CW+g.CW/2,z=g.O+c.j*g.CW+g.CW/2;for(const o of OFF)if(!g.hit(x+o[0],z+o[1]))return{x:x+o[0],z:z+o[1]};return{x,z}}
@@ -50,6 +51,7 @@ try{(()=>{
   const k=window.__katherin.clone(true),rm=[];
   k.traverse(o=>{if(o!==k&&o.userData&&o.userData.isBenchBook)rm.push(o)});
   for(const o of rm)o.parent&&o.parent.remove(o);
+  for(const ch of k.children)if(ch&&ch.isGroup&&!(ch.userData&&ch.userData.isBenchBook))ch.visible=true;
   const bm=new THREE.MeshStandardMaterial({color:0xf1f5f6,roughness:.38,metalness:.06}),lgm=new THREE.MeshStandardMaterial({color:0x4b585c,roughness:.5,metalness:.3});
   const bench=new THREE.Mesh(new THREE.BoxGeometry(1.16,.12,.48),bm);bench.position.set(0,.48,0);k.add(bench);
   const legGeo=new THREE.BoxGeometry(.08,.44,.42);
@@ -102,7 +104,29 @@ try{(()=>{
   const sh=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,g.WH-.4,16,1,true),new THREE.MeshBasicMaterial({color:0xffd998,transparent:true,opacity:.08,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));sh.position.set(0,(g.WH-.4)/2,0);tg.add(sh);C5.shaft=sh;
   sc.add(tg);
   ensureKat();
-  C5.pts.push({id:'table',flag:'ch5_complete',name:'Mesa',x:t.x,z:t.z,fy,run:()=>table(t,fy)});refresh()}
+  C5.pts.push({id:'table',flag:'ch5_complete',name:'Mesa',x:t.x,z:t.z,fy,run:()=>table(t,fy)});
+  // 4 ecos sumergidos opcionales de quienes también estuvieron en esa época
+  const nCoreGeo=new THREE.OctahedronGeometry(.21),nRingGeo=new THREE.RingGeometry(.34,.46,20);
+  const nCoreMat=new THREE.MeshBasicMaterial({color:0xf6e6c2,fog:false}),nRingMat=new THREE.MeshBasicMaterial(Object.assign({color:0xffd896,opacity:.32,side:THREE.DoubleSide},ad));
+  const NOTE_DEFS=[
+   {id:'note_steven',flag:'ch5_note_steven',name:'Eco · Steven',lines:[{layer:'hecho',stamp:'ECO EN EL AGUA · DÉCIMO',t:'Con Steven podías hablar horas enteras de gameplays, sin sentir que debías demostrar nada.'},{pause:2200},{layer:'hoy',t:'No todo vínculo necesitaba ser brillante para sostenerte en los días raros.'},{pause:2300}]},
+   {id:'note_sara',flag:'ch5_note_sara',name:'Eco · Sara y Golondrinas',lines:[{layer:'hecho',stamp:'ECO EN EL AGUA · 29 / 10 / 2025',t:'Sara escribió «Ya puedes subir» a las 4:12. Afuera ya te estaban esperando para ensayar.'},{pause:2200},{layer:'hoy',t:'Mientras tú contabas minutos abajo, había gente arriba haciéndote un lugar.'},{pause:2300}]},
+   {id:'note_valeria',flag:'ch5_note_valeria',name:'Eco · Valeria',lines:[{layer:'hecho',stamp:'ECO EN EL AGUA · 01 / 11 / 2025',t:'Valeria confió en tu mezcla a las 10:41 y te abrió la puerta de su casa para el último ensayo.'},{pause:2200},{layer:'hoy',t:'No te invitaban por compromiso: sabían que podían contar contigo.'},{pause:2300}]},
+   {id:'note_prof',flag:'ch5_note_prof',name:'Eco · La profesora',lines:[{layer:'hecho',stamp:'ECO EN EL AGUA · EL PASILLO',t:'Antes de un examen difícil, una profesora se detuvo a ver si estabas bien sin que nadie se lo pidiera.'},{pause:2300},{layer:'hoy',t:'Incluso en silencio, hubo personas que cuidaron de ti mucho antes de que supieras agradecerlo.'},{pause:2400}]}
+  ];
+  for(const nd of NOTE_DEFS){
+   const cell=cells[nd.id];if(!cell)continue;
+   const np=centre(cell),nfy=g.fyAt(np.x,np.z),ng=new THREE.Group();
+   ng.add(new THREE.Mesh(nCoreGeo,nCoreMat));
+   const nrg=new THREE.Mesh(nRingGeo,nRingMat);nrg.rotation.x=-Math.PI/2;nrg.position.y=-.92;ng.add(nrg);C5.rings.push(nrg);
+   ng.position.set(np.x,nfy+1.05,np.z);ng.userData={y0:nfy+1.05,ph:Math.random()*6,flag:nd.flag};
+   sc.add(ng);C5.markers.push(ng);
+   C5.pts.push({id:nd.id,flag:nd.flag,name:nd.name,x:np.x,z:np.z,m:ng,opt:true,run:()=>{
+    sting([330,440],SV*.85,2.2,.26);
+    cine([{pause:500},...nd.lines],()=>{storyFlag(nd.flag,1);refresh(true);showMsg(nd.name+' · recuerdo guardado en silencio')},{lookAt:new THREE.Vector3(np.x,nfy+1.05,np.z)});
+   }});
+  }
+  refresh()}
  window.__boisCh5Preload=()=>{try{build();refresh();return !!C5.built}catch(e){typeof __bw==='function'&&__bw('36c-chapter5#preload',e);return false}};
  function refresh(fade){
   const unlocked=!!FL().ch4_complete,open=roomsDone();
@@ -134,14 +158,14 @@ try{(()=>{
    if(roomsDone()){sting([262,330,392,523],SV*1.1,3.2,.32);showMsg('Recuerdo 3/3 · al fondo se enciende una luz cálida · busca la mesa')}
    else{sting([392,587],SV,2.2,.28);showMsg('Recuerdo '+n+'/3 · algo se movió en el agua… aún hay luces azules')}},{lookAt:look})}
  function table(t,fy){
-  window.__boisRevealPhoto={img:PHOTO_DATA,title:'Cátedra de Paz · Cinco palabras en tu cuaderno',layers:{stamp:'29 / 10 / 2025 · 14:48 · Recuerdo del colegio (7 a. m. – 1 p. m.) · 9 y 9',fact:'Actividad «Sé algo bueno de ti» durante la jornada de la mañana. Te cambiaste de subgrupo para quedar 9 y 9. Katherin escribió cinco palabras en tu cuaderno.',thought2025:'A las 14:48, ya fuera del colegio, volví a leer esa hoja y recordé cómo en clase me sudaron frío las axilas mientras fingía calma.',insight2026:'Por primera vez alguien nombró «linda persona, reservado, amable y enfocado» antes que tus notas. Tu valor no dependía de un logro.'}};
+  window.__boisRevealPhoto={img:PHOTO_DATA,title:'Cátedra de Paz · Lo que quedó escrito en el cuaderno',layers:{stamp:'29 / 10 / 2025 · 14:48 · Horas después del colegio (7 a. m. – 1 p. m.)',fact:'Una hoja de cuaderno abierta bajo la lámpara. Frente a tu propia lista de habilidades, Katherin dejó cinco palabras distintas.',thought2025:'A las 14:48, ya en casa, releyendo esa hoja sentiste otra vez el sudor frío de la mañana mientras fingías que no te afectaba.',insight2026:'Alguien se fijó en tu trato humano antes que en tus notas. Tu valor seguía intacto incluso fuera de un examen.'}};
   sting([220,330],SV,3.6,.5);
-  cine([{pause:900},{t:'Una mesa. Sobre ella, iluminada por la lámpara, la hoja de un cuaderno.'},{pause:1900},{t:'29 de octubre de 2025. Cátedra de Paz: «Sé algo bueno de ti».'},{pause:2300},{t:'Dieciocho compañeros divididos en dos grupos de nueve. Tú mismo te pasaste al otro grupo para que quedaran pares.'},{pause:2500},
-   {t:'Habías escrito de ti mismo: «bueno para las matemáticas, muy analítico, hiper-empático».'},{pause:2400},{t:'Pero alguien más escribió cinco palabras que no eran solo un promedio ni un puntaje del ICFES:'},{pause:2200},
+  cine([{pause:900},{t:'Una mesa. Sobre ella, iluminada por la lámpara, la hoja de un cuaderno.'},{pause:1900},{t:'29 de octubre de 2025. Ya terminó la jornada de la mañana, pero el recuerdo de la hoja sigue abierto.'},{pause:2400},
+   {t:'Habías resumido quién eras en métricas frías: «bueno para las matemáticas, muy analítico, hiper-empático».'},{pause:2400},{t:'Pero al lado de tu propia letra quedaron cinco palabras que no medían ningún examen:'},{pause:2200},
    {t:'«Lo mejor de ti es que eres muy inteligente, linda persona, reservado, amable y enfocado.»'},{pause:3600},
-   {type:'layer',layer:'pensaste',t:'A las 14:53, con el colegio de la mañana (7 a. m. a 1 p. m.) ya terminado, volvías en el recuerdo a ese nudo en el pecho y a lo nervioso que te pusiste en clase al leerla.'},{pause:2800},
-   {type: 'layer',layer:'hoy',t:'Y al mismo tiempo, el resto del salón te daba las gracias: «Oye Toro, gracias por la mezcla y por prestar tu computador».'},{pause:2800},
-   {who:'Tú',t:'Quizá las personas también veían quién era yo… incluso cuando yo no hacía nada excepcional.'},{pause:3000}],
+   {type:'layer',layer:'pensaste',t:'A las 14:53, con el colegio de la mañana (7 a. m. a 1 p. m.) ya terminado, volvías en el recuerdo a ese nudo en el pecho y al miedo de quedar expuesto cuando te leían en voz alta.'},{pause:2800},
+   {type:'layer',layer:'hoy',t:'No necesitabas hacer nada extraordinario ni resolver un problema ajeno para merecer ese lugar.'},{pause:2800},
+   {who:'Tú',t:'Quizá sí cabía en el mundo tal como era… incluso en los días en que me sentía invisible.'},{pause:3000}],
    ()=>{storyFlag('ch5_photo',1);katherin(t,fy)},{lookAt:new THREE.Vector3(t.x,fy+.92,t.z)})}
  function katherin(t,fy){
   ensureKat();
@@ -158,7 +182,7 @@ try{(()=>{
  addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||!PR.on||!S.on||CIN.on||window.__boisGuideOverlayOpen||window.__boisEmojiOpen||!active())return;const p=nearPt();if(p){e.preventDefault();e.stopPropagation();p.run()}},true);
  let hintAt=0,hintAccum=0,bcAccum=0,ch5Time=0;
  const dirTxt=(dx,dz)=>{const sn=Math.sin(S.yaw),cs=Math.cos(S.yaw),a=Math.atan2(dx*cs-dz*sn,-dx*sn-dz*cs),A=Math.abs(a);return A<.785?'al frente':A>2.356?'detrás de ti':a>0?'a tu derecha':'a tu izquierda'};
- const nearestAct=()=>{let b=null,bd=1e9;for(const p of C5.pts){if(FL()[p.flag]||(p.id==='table'&&!roomsDone()))continue;const d=Math.hypot(S.x-p.x,S.z-p.z);if(d<bd){bd=d;b=p}}return b};
+ const nearestAct=()=>{let b=null,bd=1e9;for(const p of C5.pts){if(p.opt||FL()[p.flag]||(p.id==='table'&&!roomsDone()))continue;const d=Math.hypot(S.x-p.x,S.z-p.z);if(d<bd){bd=d;b=p}}return b};
  function ch5Tick(dt){
   if(!PR.on||!C5.built)return;
   ch5Time+=dt;

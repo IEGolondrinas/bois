@@ -123,6 +123,9 @@ function buildKatherin() {
     arSpots[0]
   );
   const g = new THREE.Group();
+  const bodyG = new THREE.Group();
+  g.add(bodyG);
+  g.userData.bodyG = bodyG;
 
   // ---------- Materiales estilo anime (toon de 4 tonos) ----------
   const gradData = new Uint8Array([
@@ -157,7 +160,7 @@ function buildKatherin() {
   const SPH_LO = new THREE.SphereGeometry(1, 12, 9);
   const sharedKTemplates = new Set([SPH_HI, SPH_LO]);
   const UP = new THREE.Vector3(0, 1, 0);
-  let cur = g, oy = 0, oz = 0, OL = true, CAST = !isTouch, RECV = !isTouch;
+  let cur = bodyG, oy = 0, oz = 0, OL = true, CAST = !isTouch, RECV = !isTouch;
 
   const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => {
     const o = new THREE.Mesh(geo, m);
@@ -216,7 +219,7 @@ function buildKatherin() {
   const skirtOutline = new THREE.Mesh(skirtConeGeo, lineMat);
   skirtOutline.position.set(0, 0.655, 0.035);
   skirtOutline.scale.set(1.028, 1.01, 0.785);
-  g.add(skirtOutline);
+  bodyG.add(skirtOutline);
 
   const pleatGeo = new THREE.BoxGeometry(0.030, 0.175, 0.024);
   sharedKTemplates.add(pleatGeo);
@@ -227,7 +230,7 @@ function buildKatherin() {
     pleat.rotation.y = a;
     pleat.rotation.x = -0.22;
     pleat.castShadow = !isTouch;
-    g.add(pleat);
+    bodyG.add(pleat);
   }
   ball(skirt, 0, 0.635, 0.195, 0.225, 0.048, 0.165);
   ball(blouseShade, 0, 0.595, 0.205, 0.23, 0.012, 0.17);
@@ -235,7 +238,7 @@ function buildKatherin() {
   // ---------- Torso, cuello marinero, moño y brazos ----------
   const torsoG = new THREE.Group();
   torsoG.position.set(0, 0.78, 0.025);
-  g.add(torsoG);
+  bodyG.add(torsoG);
   cur = torsoG; oy = 0.78; oz = 0.025;
 
   ball(blouse, 0, 1.02, 0.015, 0.192, 0.30, 0.135);
@@ -334,17 +337,19 @@ function buildKatherin() {
   const smileR = ball(lip, 0.021, 1.403, 0.195, 0.008, 0.004, 0.004, 0, 0, -0.5, false);
   smileL.userData.dyn = true;
   smileR.userData.dyn = true;
-  OL = true; CAST = !isTouch; RECV = !isTouch; cur = g; oy = 0; oz = 0;
+  OL = true; CAST = !isTouch; RECV = !isTouch; cur = bodyG; oy = 0; oz = 0;
 
-  // ---------- Cuaderno con tapas, lomo y separador sobre el asiento ----------
+  // ---------- Cuaderno con tapas, lomo, separador y pétalo de cerezo sobre la banca ----------
   {
     const coverMat = mat(0x8a5a44);
     const pageMat = mat(0xf2ead8);
+    const petalMat = basic(0xffc8d8);
     const coverGeo = new THREE.BoxGeometry(0.19, 0.006, 0.26);
     sharedKTemplates.add(coverGeo);
     const bookG = new THREE.Group();
     bookG.position.set(0.26, 0.54, 0.05);
     bookG.rotation.y = 0.35;
+    bookG.userData.isBenchBook = true;
 
     const backCover = new THREE.Mesh(coverGeo, coverMat);
     backCover.position.y = 0.003;
@@ -366,17 +371,25 @@ function buildKatherin() {
     bookmark.position.set(0.02, 0.014, 0.135);
     bookmark.rotation.y = 0.22;
 
-    bookG.add(backCover, pages, frontCover, spine, bookmark);
+    const petal = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), petalMat);
+    petal.scale.set(1.2, 0.22, 0.85);
+    petal.position.set(0.018, 0.033, -0.024);
+    petal.rotation.y = 0.48;
+
+    bookG.add(backCover, pages, frontCover, spine, bookmark, petal);
     katherinMergeStaticChildren(bookG, sharedKTemplates);
     g.add(bookG);
+    g.userData.farewellBook = bookG;
   }
 
   // Fusionar mallas estáticas de cuerpo inferior, torso y cabeza manteniendo articulaciones vivas
   katherinMergeStaticChildren(headG, sharedKTemplates);
   katherinMergeStaticChildren(torsoG, sharedKTemplates);
-  katherinMergeStaticChildren(g, sharedKTemplates);
+  katherinMergeStaticChildren(bodyG, sharedKTemplates);
   sharedKTemplates.forEach((tpl) => tpl.dispose());
   sharedKTemplates.clear();
+  const initDeparted = typeof STORY !== 'undefined' && STORY && STORY.flags && !!STORY.flags.ch7_presencia;
+  bodyG.visible = !initDeparted;
 
   // Posición de Katherin en la banca
   g.position.set(bench.x, bench.h, bench.z);
@@ -916,8 +929,10 @@ function buildKatherin() {
       petalsIM.visible = false;
     }
 
-    // 2. Personaje (solo cuando es visible)
-    if (!g.visible) return;
+    // 2. Personaje (solo cuando es visible y aún no ha partido tras el epílogo)
+    const depNow = typeof STORY !== 'undefined' && STORY && STORY.flags && !!STORY.flags.ch7_presencia;
+    if (bodyG.visible === depNow) bodyG.visible = !depNow;
+    if (!g.visible || depNow) return;
 
     const breath = 1 + Math.sin(time * 1.6) * 0.006;
     torsoG.scale.y = breath;
@@ -1030,6 +1045,12 @@ function canInteractWithKatherin() {
   return g;
 }
 
+function katherinDeparted() {
+  const f = (typeof STORY !== 'undefined' && STORY && STORY.flags) || {};
+  return !!f.ch7_presencia;
+}
+window.__boisKatherinDeparted = katherinDeparted;
+
 function checkKatherinNearby() {
   const g = canInteractWithKatherin();
   if (!g) {
@@ -1039,18 +1060,22 @@ function checkKatherinNearby() {
   const d = Math.hypot(S.x - g.position.x, S.z - g.position.z);
   if (d < 3.5) {
     const sit = !!window.__boisSitting;
-    if (!g.userData.near || g.userData.lastSit !== sit) {
+    const dep = katherinDeparted();
+    if (!g.userData.near || g.userData.lastSit !== sit || g.userData.lastDep !== dep) {
       g.userData.near = true;
       g.userData.lastSit = sit;
+      g.userData.lastDep = dep;
       const flags = (typeof STORY !== 'undefined' && STORY && STORY.flags) || {};
       const needGlasses = !flags.metKatherin && !flags.glasses && window.__glasses && window.__glasses.visible;
       const prompt = needGlasses
         ? 'Figura en la banca · E: observar'
         : !flags.metKatherin
           ? 'Joven junto al lago · E: acercarte'
-          : sit
-            ? 'Junto a Katherin · E: hablar · F: levantarte · B: cajita de música'
-            : 'Katherin · E: hablar · F: sentarte · B: cajita de música';
+          : dep
+            ? (sit ? 'Frente al lago · E: mirar cuaderno · F: levantarte · B: cajita de música' : 'Cuaderno en la banca · E: mirar · F: sentarte · B: cajita de música')
+            : sit
+              ? 'Junto a Katherin · E: hablar · F: levantarte · B: cajita de música'
+              : 'Katherin · E: hablar · F: sentarte · B: cajita de música';
       showMsg(prompt);
     }
   } else {
@@ -1251,6 +1276,29 @@ function interactKatherin() {
       { t: 'Te quedas allí, a una distancia cómoda. El lago sigue moviéndose frente a ustedes.' },
       { pause: 2400 }
     ]), () => showMsg('Capítulo III completado · Puedes sentarte (F) o buscar El Colegio'), { lookAt, location: 'CAPÍTULO III · EL PARQUE DE LOS CISNES' });
+  } else if (katherinDeparted()) {
+    const depN = flags.kath_dep_reads | 0;
+    storyFlag('kath_dep_reads', depN + 1);
+    const bookLook = new THREE.Vector3(g.position.x, g.position.y + 0.65, g.position.z);
+    const farewellSets = [
+      [
+        { pause: 700 },
+        { t: 'El cuaderno cerrado descansa sobre la banca, con un pétalo de cerezo sobre la tapa.' },
+        { pause: 2300 },
+        { t: 'Ella siguió su camino, como dijo. Pero no dejó ningún enigma pendiente.' },
+        { pause: 2400 },
+        { layer: 'hoy', t: '«Cuando quieras volver a mirar el lago, la banca sigue aquí.»' },
+        { pause: 2400 }
+      ],
+      [
+        { pause: 700 },
+        { t: 'La banca frente al Parque de los Cisnes sigue vacía, bañada por el viento del agua.' },
+        { pause: 2300 },
+        { who: 'Tú', t: 'Ya no hace falta retener a nadie para saber que ese día existió de verdad.' },
+        { pause: 2400 }
+      ]
+    ];
+    playCinematic(farewellSets[depN % farewellSets.length], null, { lookAt: bookLook, location: 'PARQUE DE LOS CISNES · PRESENCIA' });
   } else {
     const stage = katherinStage();
     const pool = KATHERIN_TALKS[stage] || KATHERIN_TALKS[1];

@@ -1,12 +1,12 @@
 /* BOIS.IO · 23-cinematics.js — Diálogos cinemáticos y despertar visual
    (líneas 2243–2376 de BOIS_IO_v119_Optimizado.html) */
 // ===== CINEMATIC DIALOGUE =====
-const CIN={on:false,lines:[],i:0,t:0,cb:null,timer:null,fadeTimer:null,pendingOn:null,oldRotation:null,camTarget:null,curYaw:0,curPitch:0,curRoll:0,goalYaw:null,goalPitch:null,camSpeed:4.2,hadLook:false,restoreLook:false,pitchBias:0.035,unclampedPitch:false};
+const CIN={on:false,lines:[],i:0,t:0,cb:null,timer:null,fadeTimer:null,pendingOn:null,oldRotation:null,camTarget:null,curYaw:0,curPitch:0,curRoll:0,goalYaw:null,goalPitch:null,camSpeed:4.2,hadLook:false,restoreLook:false,pitchBias:0.035,unclampedPitch:false,awaitingChoice:false,activeChoices:null};
 const cinBox=document.createElement('div');
 cinBox.id='cin';
 cinBox.style.cssText='position:fixed;inset:0;z-index:10;display:none;pointer-events:none;background:linear-gradient(transparent 60%,rgba(0,0,0,.7))';
 cinBox.style.pointerEvents='auto';
-cinBox.innerHTML='<div class="cin-bar cin-bar-top"></div><div class="cin-bar cin-bar-bottom"></div><div class="cin-location">PARQUE DE LOS CISNES</div><div class="cin-dialogue"><div id="cinTxt"></div><div id="cinHint">CLIC O ESPACIO</div></div><div class="cin-grain"></div>';
+cinBox.innerHTML='<div class="cin-bar cin-bar-top"></div><div class="cin-bar cin-bar-bottom"></div><div class="cin-location">PARQUE DE LOS CISNES</div><div class="cin-dialogue"><div id="cinTxt"></div><div id="cinChoices" class="cin-choices" role="group" aria-label="Opciones"></div><div id="cinHint">CLIC O ESPACIO</div></div><div class="cin-grain"></div>';
 
 document.body.appendChild(cinBox);
 const cinStyle=document.createElement('style');
@@ -28,6 +28,12 @@ cinStyle.textContent=`
 #cinTxt .cin-layer.l-hoy{border-color:rgba(158,194,173,.6);color:#b7dec7;background:rgba(22,46,38,.34)}
 #cinTxt .cin-layer.l-presencia{border-color:rgba(205,220,235,.5);color:#dce8f2;background:rgba(24,36,48,.34)}
 #cinTxt .cin-stamp{color:rgba(220,212,194,.68);font-weight:500;letter-spacing:2px}
+#cinChoices{display:none;flex-direction:column;gap:8px;width:min(540px,92vw);margin:14px auto 0;pointer-events:auto;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
+#cinChoices.on{display:flex}
+#cinChoices.visible{opacity:1;transform:none}
+.cin-choice-btn{display:flex;align-items:baseline;gap:10px;text-align:left;width:100%;padding:11px 15px;border:1px solid rgba(228,214,182,.34);background:rgba(11,17,20,.92);color:#f3eee4;font:400 15px/1.42 Georgia,serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;text-shadow:none}
+.cin-choice-btn:hover,.cin-choice-btn:focus-visible{background:rgba(36,44,48,.96);border-color:rgba(228,182,111,.8);transform:translateY(-1px);outline:none}
+.cin-choice-num{flex:none;font:700 10px/1 system-ui;letter-spacing:1.4px;color:#e4b66f;border:1px solid rgba(228,182,111,.45);padding:3px 6px}
 #cinHint{margin-top:16px;font:9px system-ui;letter-spacing:3px;color:rgba(240,235,224,.48);transition:opacity .3s}
 #cin.pause #cinHint{opacity:.18}
 #cin .cin-grain{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.08;background-image:radial-gradient(rgba(255,255,255,.6) .5px,transparent .7px);background-size:4px 4px;mix-blend-mode:soft-light}
@@ -38,7 +44,7 @@ cinStyle.textContent=`
 #cinTxt .w{display:inline-block;opacity:0;transform:translateY(6px);filter:blur(4px);transition:opacity .75s ease,transform .75s ease,filter .75s ease}
 #cinTxt.visible .w{opacity:1;transform:none;filter:none}
 @media(prefers-reduced-motion:reduce){#cin .cin-grain{animation:none}#cinTxt .w{transition-duration:1ms}}
-@media(max-width:600px){#cin.active .cin-bar{height:7vh}#cin .cin-location{top:9vh;font-size:8px;letter-spacing:3px}#cin .cin-dialogue{bottom:9vh;width:88vw;font-size:17px}}
+@media(max-width:600px){#cin.active .cin-bar{height:7vh}#cin .cin-location{top:9vh;font-size:8px;letter-spacing:3px}#cin .cin-dialogue{bottom:9vh;width:88vw;font-size:17px}.cin-choice-btn{font-size:14px;padding:10px 12px}}
 `;
 document.head.appendChild(cinStyle);
 
@@ -138,6 +144,7 @@ function flushCinPending(){
   try{fn()}catch(err){console.warn('cin on:',err)}
 }
 function playCinematic(lines,cb,opts={}){
+  try{const ca=document.getElementById('camAlbum');if(ca&&ca.style&&ca.style.display==='flex'){const cb=ca.querySelector('.cam-close');if(cb)cb.click();else ca.style.display='none'}}catch(_){}
   clearTimeout(CIN.timer);clearTimeout(CIN.fadeTimer);CIN.timer=null;CIN.fadeTimer=null;CIN.pendingOn=null;
   CIN.on=true;CIN.lines=lines;CIN.i=0;CIN.t=0;CIN.cb=cb;
   const oldReveal=cinBox.querySelector('#cinPhotoReveal');if(oldReveal)oldReveal.remove();
@@ -172,6 +179,29 @@ function playCinematic(lines,cb,opts={}){
   requestAnimationFrame(()=>cinBox.classList.add('active'));
   showCinLine();S.on=false;
 }
+const cinChoicesEl=document.getElementById('cinChoices')||cinBox.querySelector('#cinChoices');
+function clearCinChoices(){
+  CIN.awaitingChoice=false;
+  CIN.activeChoices=null;
+  if(cinChoicesEl){cinChoicesEl.innerHTML='';cinChoicesEl.classList.remove('on','visible')}
+}
+function pickCinChoice(idx){
+  if(!CIN.on||!CIN.awaitingChoice||!Array.isArray(CIN.activeChoices))return;
+  const choice=CIN.activeChoices[idx];
+  if(!choice)return;
+  clearCinChoices();
+  if(typeof choice.onPick==='function'){
+    try{
+      const extra=choice.onPick();
+      if(Array.isArray(extra)&&extra.length){
+        const tail=CIN.lines.slice(CIN.i+1);
+        CIN.lines=CIN.lines.slice(0,CIN.i+1).concat(extra,tail);
+      }
+    }catch(err){console.warn('cin choice:',err)}
+  }
+  if(typeof auHit==='function')auHit(620,0.04,0.05);
+  cinAdvance();
+}
 function showCinLine(){
   if(CIN.i>=CIN.lines.length){endCinematic();return}
   const raw=CIN.lines[CIN.i],hint=cinBox.querySelector('#cinHint');
@@ -179,6 +209,7 @@ function showCinLine(){
   const l=typeof raw==='string'?{t:raw}:raw;
   clearTimeout(CIN.timer);CIN.timer=null;
   clearTimeout(CIN.fadeTimer);CIN.fadeTimer=null;
+  clearCinChoices();
   flushCinPending();
   CIN.pendingOn=typeof l.on==='function'?l.on:null;
   if(l.lookAt&&!(typeof CH1CAM!=='undefined'&&CH1CAM.on))cinSetLookAt(l.lookAt,l);
@@ -196,8 +227,9 @@ function showCinLine(){
       CIN.timer=setTimeout(()=>cinAdvance(),l.pause);
       return;
     }
+    const choices=Array.isArray(l.choices)&&l.choices.length?l.choices:null;
     const text=l.t!=null?String(l.t):(l.text!=null?String(l.text):'');
-    if(!text&&!l.layer&&!l.stamp){cinAdvance();return}
+    if(!text&&!l.layer&&!l.stamp&&!choices){cinAdvance();return}
     cinBox.classList.remove('pause');
     const body=!text?'':(/[<&]/.test(text)?text:text.split(' ').map((w,k)=>'<span class="w" style="transition-delay:'+Math.min(k*65,1300)+'ms">'+w+'</span>').join(' '));
     const memStage=typeof window.__boisMemoryStage==='function'?window.__boisMemoryStage():'sep';
@@ -218,8 +250,18 @@ function showCinLine(){
     else if(l.who==='Tú')cinTxt.innerHTML=head+'<b>TÚ</b>'+body;
     else if(l.label)cinTxt.innerHTML=head+'<b>'+escCin(l.label)+'</b>'+body;
     else cinTxt.innerHTML=head+body;
-    hint.textContent='CLIC O ESPACIO';
-    if(l.auto)CIN.timer=setTimeout(()=>{if(CIN.on&&CIN.lines[CIN.i]===raw)cinAdvance()},l.auto);
+    if(choices&&cinChoicesEl){
+      CIN.awaitingChoice=true;
+      CIN.activeChoices=choices;
+      if(document.pointerLockElement){try{document.exitPointerLock()}catch(_){}}
+      cinChoicesEl.innerHTML=choices.map((ch,idx)=>'<button type="button" class="cin-choice-btn" data-choice-idx="'+idx+'"><span class="cin-choice-num">'+(idx+1)+'</span><span>'+escCin(ch.label)+'</span></button>').join('');
+      cinChoicesEl.classList.add('on');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>cinChoicesEl.classList.add('visible')));
+      hint.textContent='ELIGE UNA OPCIÓN (1–'+choices.length+')';
+    }else{
+      hint.textContent='CLIC O ESPACIO';
+      if(l.auto)CIN.timer=setTimeout(()=>{if(CIN.on&&CIN.lines[CIN.i]===raw)cinAdvance()},l.auto);
+    }
     requestAnimationFrame(()=>requestAnimationFrame(()=>cinTxt.classList.add('visible')));
     CIN.t=0;
   };
@@ -227,6 +269,7 @@ function showCinLine(){
 }
 function endCinematic(){
   clearTimeout(CIN.timer);clearTimeout(CIN.fadeTimer);CIN.timer=null;CIN.fadeTimer=null;
+  clearCinChoices();
   flushCinPending();
   const ch1Owns=typeof CH1CAM!=='undefined'&&!!CH1CAM.on;
   const keepFramed=!ch1Owns&&!CIN.restoreLook&&CIN.hadLook;
@@ -251,17 +294,45 @@ function endCinematic(){
   S.on=true;
   if(CIN.cb)CIN.cb();
 }
-function cinAdvance(){if(!CIN.on)return;clearTimeout(CIN.timer);CIN.timer=null;flushCinPending();CIN.i++;showCinLine()}
+function cinAdvance(){if(!CIN.on||CIN.awaitingChoice)return;clearTimeout(CIN.timer);CIN.timer=null;flushCinPending();CIN.i++;showCinLine()}
 // v74: capturar el clic desde document evita que otras capas del HUD o del mundo
 // intercepten el evento antes de que llegue a la caja del diálogo.
 document.addEventListener('click',e=>{
   if(!CIN.on||window.__boisWakeLock||e.button!==0)return;
+  const cBtn=e.target&&e.target.closest&&e.target.closest('.cin-choice-btn');
+  if(cBtn){
+    e.preventDefault();
+    e.stopPropagation();
+    pickCinChoice(Number(cBtn.dataset.choiceIdx));
+    return;
+  }
+  if(CIN.awaitingChoice){
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   cinAdvance();
 },true);
 
-document.addEventListener('keydown',e=>{if(CIN.on&&!window.__boisWakeLock&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();e.stopPropagation();if(!e.repeat)cinAdvance()}},true);
+document.addEventListener('keydown',e=>{
+  if(!CIN.on||window.__boisWakeLock)return;
+  if(CIN.awaitingChoice){
+    const dMatch=/^(?:Digit|Numpad)?([1-9])$/.exec(e.code)||(/^([1-9])$/.exec(e.key)||null);
+    if(dMatch&&Array.isArray(CIN.activeChoices)){
+      const idx=Number(dMatch[1])-1;
+      if(idx>=0&&idx<CIN.activeChoices.length){
+        e.preventDefault();e.stopPropagation();
+        if(!e.repeat)pickCinChoice(idx);
+        return;
+      }
+    }
+    if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopPropagation()}
+    return;
+  }
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)cinAdvance()}
+},true);
 window.__boisMemoryStage=function(){
   try{
     const F=(typeof STORY!=='undefined'&&STORY&&STORY.flags)||{};

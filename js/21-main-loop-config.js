@@ -160,7 +160,7 @@ function frame(){
     if(skyTick)animatePhotos(tt);
     if(PERF.aux200>=.20){PERF.aux200=0;__safeRun('aux200',()=>window.__boisPuppyTick?.())}
   }
-  if(PERF.aux120>=.12){PERF.aux120=0;__safeRun('aux120',()=>{window.__boisGlassesTick?.();window.__boisSwanBoxTick?.()})}
+  if(PERF.aux120>=.12){PERF.aux120=0;__safeRun('aux120',()=>{window.__boisGlassesTick?.();window.__boisSwanBoxTick?.();window.__boisWorldMemoriesTick?.(.12,tt)})}
   if(PERF.aux400>=.40){PERF.aux400=0;__safeRun('aux400',()=>{window.__boisEmojiTick?.();window.__boisCamFinderUpdate?.()})}
   if(PERF.aux1000>=1.0){PERF.aux1000=0;__safeRun('aux1000',()=>{if(!inSubZone)window.__boisCh7HintTick?.();window.__boisNtbTick?.()})}
   if(ch6On&&typeof window.__boisCh6Step==='function')__safeRun('ch6',()=>window.__boisCh6Step(dt,now));

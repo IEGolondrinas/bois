@@ -43,7 +43,8 @@ const CAR_STATIONS = [
   { name: 'Radio apagada', short: 'OFF', style: 0 },
   { name: 'Brisa FM', short: 'BRISA FM', style: 1 },
   { name: 'Noche Sintética', short: 'NOCHE', style: 2 },
-  { name: 'Carretera 89', short: '89', style: 3 }
+  { name: 'Carretera 89', short: '89', style: 3 },
+  { name: 'Memoria · Frecuencia 29', short: 'MEMORIA 29', style: 4 }
 ];
 
 const _carEyePos = new THREE.Vector3();
@@ -1208,21 +1209,42 @@ function radioTone(freq, dur, vol, type = 'triangle', filter = 1800) {
   o.stop(t + dur + 0.03);
 }
 
+function carRadioStoryMood() {
+  const f = (typeof STORY !== 'undefined' && STORY && STORY.flags) || {};
+  if (f.ch7_presencia || f.ch7_complete) return { key: 'quiet', hint: 'luz serena', step: 0.34, seq: [220, 261.63, 329.63, 293.66, 349.23, 329.63, 261.63, 246.94] };
+  if (f.metKatherin || f.ch5_complete) return { key: 'swan', hint: 'lago de los cisnes', step: 0.28, seq: [440, 329.63, 293.66, 329.63, 392, 329.63, 293.66, 261.63] };
+  return { key: 'oct', hint: 'ecos de octubre', step: 0.25, seq: [246.94, 293.66, 329.63, 293.66, 220, 261.63, 293.66, 246.94] };
+}
+
 function setRadio() {
   if (!CAR.on) return;
   CAR.radio = (CAR.radio + 1) % CAR_STATIONS.length;
+  CAR.nextRadio = 0;
   saveCarState(true);
   if (CAR.radio === 0) {
     showMsg('📻 Radio apagada');
     return;
   }
-  showMsg('📻 ' + CAR_STATIONS[CAR.radio].name);
+  const st = CAR_STATIONS[CAR.radio];
+  if (st.style === 4) {
+    showMsg('📻 ' + st.name + ' · ' + carRadioStoryMood().hint);
+    return;
+  }
+  showMsg('📻 ' + st.name);
 }
 
 function radioFrame() {
   if (!CAR.on || CAR.radio <= 0 || !AU.ctx || !AU.on) return;
   const t = AU.ctx.currentTime;
   if (t < CAR.nextRadio) return;
+  if (CAR.radio === 4) {
+    const mood = carRadioStoryMood();
+    CAR.nextRadio = t + mood.step;
+    const i = CAR.radioStep++ % mood.seq.length, f = mood.seq[i];
+    radioTone(f, mood.step * 1.45, 0.017, 'triangle', 1250);
+    if (i % 2 === 0) radioTone(f * 0.5, mood.step * 2.1, 0.011, 'sine', 780);
+    return;
+  }
   CAR.nextRadio = t + 0.22;
   const seqs = [
     [196, 247, 294, 247, 220, 330, 294, 247],
@@ -1797,20 +1819,23 @@ function carUiFrame(dt) {
   if (__carLightT <= 0) { __carLightT = 1; updateCarLights(); }
   if (!CAR.on) return;
   const kmh = Math.round(Math.abs(CAR.speed) * 3.6);
+  const moodHint = CAR.radio === 4 ? carRadioStoryMood().hint : '';
   const rn = CAR.radio > 0 ? CAR_STATIONS[CAR.radio].name : 'Radio apagada';
   const gear = (Math.abs(CAR.speed) < 0.4 && CAR.thr === 0) ? 'N' : (CAR.gear < 0 ? 'R' : String(CAR.gear));
   const rp = Math.round(Math.max(0, Math.min(1, (CAR.rpm - 800) / (CAR_CFG.redline - 800))) * 50) * 2;
   const vm = CAR.camMode === 'first' ? 'CABINA (C)' : 'EXTERIOR (C)';
-  const k = kmh + '|' + rn + '|' + gear + '|' + rp + '|' + (CAR.hb ? 1 : 0) + '|' + vm;
+  const k = kmh + '|' + rn + '|' + moodHint + '|' + gear + '|' + rp + '|' + (CAR.hb ? 1 : 0) + '|' + vm;
   if (k === __carHudKey) return;
   __carHudKey = k;
   const a = document.getElementById('carSpeed');
   const b = document.getElementById('carRadioName');
+  const bh = document.getElementById('carRadioHint');
   const c = document.getElementById('carGear');
   const d = document.getElementById('carRpm');
   const e = document.getElementById('carViewMode');
   if (a) a.textContent = kmh;
   if (b) b.textContent = rn;
+  if (bh) bh.textContent = moodHint ? (' · ' + moodHint + ' · R cambia · C vista') : ' · R cambia · C vista';
   if (c) c.textContent = gear + (CAR.hb ? ' · P' : '');
   if (d) { d.style.width = rp + '%'; d.className = rp >= 88 ? 'hot' : ''; }
   if (e) e.textContent = vm;

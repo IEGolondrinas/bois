@@ -142,10 +142,20 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
 #camAlbum .cam-photo h3{font:18px Georgia,serif;font-weight:400;margin:12px 2px 6px;color:#e9dfca}
 #camAlbum .cam-photo p{font:12px/1.55 system-ui,sans-serif;color:#c5c0b4;margin:0 2px 6px}
 #camAlbum .cam-photo small{display:block;font:italic 11px/1.45 Georgia,serif;color:#938d80;margin:0 2px 2px}
-#camAlbum .cam-layers{margin-top:9px;padding-top:8px;border-top:1px solid rgba(220,205,175,.14);display:flex;flex-direction:column;gap:5px}
-#camAlbum .cam-layers.is-mixed .cam-layer.l-hecho,#camAlbum .cam-layers.is-mixed .cam-layer.l-2025{border-color:rgba(228,182,111,.42);background:rgba(228,182,111,.045)}
-#camAlbum .cam-layers.is-quiet .cam-layer{border-left-width:1px;opacity:.92}
-#camAlbum .cam-layer{font:11.5px/1.48 Georgia,serif;color:#cfc9bc;padding:4px 8px;border-left:2px solid rgba(220,205,175,.35);background:rgba(255,255,255,.02)}
+#camAlbum .cam-layers{margin-top:9px;padding:9px;border-top:1px solid rgba(220,205,175,.14);background:rgba(255,255,255,.018);border:1px solid rgba(220,205,175,.11);display:flex;flex-direction:column;gap:6px}
+#camAlbum .cam-stage-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 8.5px/1.3 system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid rgba(220,205,175,.12);color:#bfb6a2}
+#camAlbum .cam-stage-hdr em{font-style:normal;font-weight:400;letter-spacing:.3px;text-transform:none;font-size:10.5px;color:#9d9688}
+#camAlbum .cam-layers.is-mixed{border-color:rgba(228,182,111,.36);background:rgba(120,78,24,.10)}
+#camAlbum .cam-layers.is-mixed .cam-stage-hdr{color:#f0ca86;border-color:rgba(228,182,111,.22)}
+#camAlbum .cam-layers.is-mixed .cam-layer.l-hecho,#camAlbum .cam-layers.is-mixed .cam-layer.l-2025{border-color:rgba(228,182,111,.55);background:rgba(228,182,111,.065)}
+#camAlbum .cam-layers.is-sep{border-color:rgba(218,202,166,.22)}
+#camAlbum .cam-layers.is-sep .cam-stage-hdr{color:#dfd3ba}
+#camAlbum .cam-layers.is-quiet{border-color:rgba(158,194,173,.34);background:rgba(24,48,38,.12)}
+#camAlbum .cam-layers.is-quiet .cam-stage-hdr{color:#b7dec7;border-color:rgba(158,194,173,.22)}
+#camAlbum .cam-layers.is-quiet .cam-layer.l-2025{opacity:.68;border-color:rgba(228,182,111,.28);background:rgba(255,255,255,.01)}
+#camAlbum .cam-layers.is-quiet .cam-layer.l-2025 .cam-ltxt{text-decoration:line-through;text-decoration-color:rgba(240,202,134,.45);color:#aca494}
+#camAlbum .cam-layers.is-quiet .cam-layer.l-hoy{background:rgba(158,194,173,.09);border-left-width:3px;border-color:rgba(158,194,173,.85);color:#eaf2ec}
+#camAlbum .cam-layer{font:11.5px/1.48 Georgia,serif;color:#cfc9bc;padding:5px 8px;border-left:2px solid rgba(220,205,175,.35);background:rgba(255,255,255,.02)}
 #camAlbum .cam-layer b{display:block;font:600 9px/1.2 system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:2px;color:#d7cbb0}
 #camAlbum .cam-layer.l-hecho{border-color:rgba(243,238,228,.55)}
 #camAlbum .cam-layer.l-hecho b{color:#f3eee4}
@@ -424,14 +434,24 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
     const stage = typeof window.__boisMemoryStage === 'function' ? window.__boisMemoryStage() : 'sep';
     const isSym = p && p.kind === 'simbolo';
     const factTitle = isSym ? 'Símbolo' : 'Hecho';
-    const thoughtTitle = stage === 'mixed' ? 'Hecho + interpretación (sin separar aún · 2025)' : 'Lo que pensaste · 2025';
+    const thoughtTitle = stage === 'mixed'
+      ? 'Hecho + interpretación (mezclado · 2025)'
+      : stage === 'quiet'
+        ? 'Lo que pensaste en 2025 · soltado'
+        : 'Lo que pensaste · 2025';
     const insightTitle = stage === 'mixed' ? 'Primera lectura de hoy' : stage === 'quiet' ? 'Lo que sabes hoy · sin prisa' : 'Lo que sabes hoy';
-    const stageCls = stage === 'mixed' ? ' is-mixed' : stage === 'quiet' ? ' is-quiet' : '';
+    const stageCls = stage === 'mixed' ? ' is-mixed' : stage === 'quiet' ? ' is-quiet' : ' is-sep';
+    const stageHdr = stage === 'mixed'
+      ? '<span>Mezclado · 2025</span><em>Aún pesa junto con el hecho</em>'
+      : stage === 'quiet'
+        ? '<span>En calma · Presencia</span><em>La lectura vieja perdió fuerza</em>'
+        : '<span>Separado por capas</span><em>Hecho, lectura e intuición</em>';
     return '<div class="cam-layers' + stageCls + '">' +
+      '<div class="cam-stage-hdr">' + stageHdr + '</div>' +
       (L.stamp ? '<span class="cam-stamp">' + camEsc(L.stamp) + '</span>' : '') +
-      (L.fact ? '<div class="cam-layer l-hecho"><b>' + factTitle + '</b>' + camEsc(L.fact) + '</div>' : '') +
-      (L.thought2025 ? '<div class="cam-layer l-2025"><b>' + thoughtTitle + '</b>' + camEsc(L.thought2025) + '</div>' : '') +
-      (L.insight2026 ? '<div class="cam-layer l-2026"><b>' + insightTitle + '</b>' + camEsc(L.insight2026) + '</div>' : '') +
+      (L.fact ? '<div class="cam-layer l-hecho"><b>' + factTitle + '</b><span class="cam-ltxt">' + camEsc(L.fact) + '</span></div>' : '') +
+      (L.thought2025 ? '<div class="cam-layer l-2025"><b>' + thoughtTitle + '</b><span class="cam-ltxt">' + camEsc(L.thought2025) + '</span></div>' : '') +
+      (L.insight2026 ? '<div class="cam-layer l-2026"><b>' + insightTitle + '</b><span class="cam-ltxt">' + camEsc(L.insight2026) + '</span></div>' : '') +
       '</div>';
   }
 
