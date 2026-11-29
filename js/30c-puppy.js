@@ -270,7 +270,7 @@ function puTick(dtIn, ttIn) {
 
   // --- Cápsula de presencia (solo quedarte quieto mirando sin prisa) ---
   const F = STORY.flags;
-  if (F.photo_puppy || !F.gotCam || !(F.glasses || F.metKatherin) || !S.on || CIN.on || window.__boisSitting || Math.abs(S.y - k.position.y) >= 12) {
+  if (F.photo_puppy || !F.gotCam || !(F.glasses || F.metKatherin) || !S.on || CIN.on || window.__boisSitting || window.__boisGuideOverlayOpen || window.__boisEmojiOpen || Math.abs(S.y - k.position.y) >= 12) {
     puAcc = 0;
     return;
   }

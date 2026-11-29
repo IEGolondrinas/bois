@@ -1049,7 +1049,7 @@ function canInteractWithKatherin() {
   const prOn = typeof PR !== 'undefined' && !!PR.on;
   const ch6On = !!(window.__boisCh6 && window.__boisCh6.on);
   const carOn = typeof CAR !== 'undefined' && !!CAR.on;
-  if (!g || !g.visible || !sOk || cinOn || prOn || ch6On || carOn) return null;
+  if (!g || !g.visible || !sOk || cinOn || prOn || ch6On || carOn || window.__boisGuideOverlayOpen || window.__boisEmojiOpen) return null;
   if (Math.abs(S.y - g.position.y) >= 5) return null;
   return g;
 }

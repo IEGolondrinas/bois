@@ -4337,7 +4337,7 @@ try {
     addEventListener(
       'keydown',
       (e) => {
-        if (e.repeat || !S.on || CIN.on || PR.on || M6.busy || (typeof CAR !== 'undefined' && CAR && CAR.on)) return;
+        if (e.repeat || !S.on || CIN.on || PR.on || M6.busy || window.__boisGuideOverlayOpen || window.__boisEmojiOpen || (typeof CAR !== 'undefined' && CAR && CAR.on)) return;
         if (e.code === 'Backspace' && M6.on) {
           e.preventDefault();
           leave();

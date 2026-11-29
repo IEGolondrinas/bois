@@ -100,7 +100,7 @@ function applySeason(a){seasonInit();if(!SI)return;const tc=TER.tc,{tg,tk,tc0,pg
  for(let k=0;k<tg.length;k++){const f=tg[k];if(f<=.001)continue;for(let c=0;c<3;c++){const K=tk[k*3+c];tc[k*3+c]=tc0[k*3+c]*(1+f*(K-1)*a)}}
  TER.g.attributes.color.needsUpdate=true;
  const pc=PINE.attributes.color.array;for(const i of pf)for(let c=0;c<3;c++)pc[i*3+c]=pg0[i*3+c]+(pa[i*3+c]-pg0[i*3+c])*a;PINE.attributes.color.needsUpdate=true;
- const cc=new THREE.Color();for(const ch of treeChunks){const im=ch.m;ch.a.forEach((t,i)=>{const v=.8+hash(t[3],2.2)*.35,h=hash(t[3],5.5),T=TINT[h<.25?0:h<.6?1:h<.8?2:3];im.setColorAt(i,cc.setRGB(v*(1+(T[0]-1)*a),v*(1+(T[1]-1)*a),v*(1+(T[2]-1)*a)))});im.instanceColor.needsUpdate=true}
+ for(const ch of treeChunks){const im=ch.m;ch.a.forEach((t,i)=>{const v=.8+hash(t[3],2.2)*.35,h=hash(t[3],5.5),T=TINT[h<.25?0:h<.6?1:h<.8?2:3];im.setColorAt(i,c3.setRGB(v*(1+(T[0]-1)*a),v*(1+(T[1]-1)*a),v*(1+(T[2]-1)*a)))});im.instanceColor.needsUpdate=true}
  for(const o of mats)o.m.color.copy(o.c0).lerp(o.c1,a);
  st.applied=a;document.body.classList.toggle('aut',a>.5)}
 // --- ciclo automático de estados del clima
@@ -125,10 +125,12 @@ function stepRain(dt,k){const n=Math.floor(NR*Math.min(1,k*1.1));rg.setDrawRange
   x=wrap(x,cx,HX);y=wrap(y,cy,HY);z=wrap(z,cz,HX);rd[i*3]=x;rd[i*3+1]=y;rd[i*3+2]=z;
   const o=i*6;rp[o]=x;rp[o+1]=y;rp[o+2]=z;rp[o+3]=x-rel.x*iv;rp[o+4]=y-rel.y*iv;rp[o+5]=z-rel.z*iv}
  rg.attributes.position.needsUpdate=true}
+let splashDirty=false,lastLfOp='';
 function stepSplash(dt,k){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,ok=k>.08&&cy-hAt(cx,cz)<35;
- for(let i=0;i<NS;i++){sl[i]-=dt*3.2;if(sl[i]<=0){if(ok){const a=Math.random()*6.283,r=3+Math.random()*17,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;sp[i*3]=x;sp[i*3+1]=Math.max(hAt(x,z),WL)+.07;sp[i*3+2]=z;sl[i]=1}else sl[i]=0}
+ let active=0;
+ for(let i=0;i<NS;i++){const had=sl[i]>0;sl[i]-=dt*3.2;if(sl[i]<=0){if(ok){const a=Math.random()*6.283,r=3+Math.random()*17,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;sp[i*3]=x;sp[i*3+1]=Math.max(hAt(x,z),WL)+.07;sp[i*3+2]=z;sl[i]=1;active=1}else{sl[i]=0;if(had){scl[i*3]=scl[i*3+1]=scl[i*3+2]=0;active=1}continue}}else active=1;
   const v=sl[i]>0?sl[i]*sl[i]*.5*k:0;scl[i*3]=v;scl[i*3+1]=v;scl[i*3+2]=v*1.1}
- sgm.attributes.position.needsUpdate=true;sgm.attributes.color.needsUpdate=true}
+ if(active||splashDirty){sgm.attributes.position.needsUpdate=true;sgm.attributes.color.needsUpdate=true;splashDirty=!!active}}
 function stepLeaves(dt,k){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,n=Math.floor(NL*Math.min(1,k*1.2)),tt=st.tt;lg.setDrawRange(0,n);
  for(let i=0;i<n;i++){const ph=lph[i];let x=lp[i*3]+(Math.sin(tt*.9+ph)*1.3+1.1+st.wind*.52)*dt,y=lp[i*3+1]-(1.1+Math.sin(tt*1.7+ph)*.35)*dt,z=lp[i*3+2]+Math.cos(tt*.8+ph*1.3)*1.1*dt;
   x=wrap(x,cx,HX);y=wrap(y,cy,HY);z=wrap(z,cz,HX);lp[i*3]=x;lp[i*3+1]=y;lp[i*3+2]=z}
@@ -154,23 +156,25 @@ const api={
   st.aut+=(st.autT-st.aut)*(1-Math.exp(-dt/1.3));if(Math.abs(st.aut-st.autT)<.004)st.aut=st.autT;
   st.sa=(st.sa||0)-dt;if(st.sa<=0&&(Math.abs(st.aut-st.applied)>.02||(st.aut===st.autT&&st.applied!==st.aut))){st.sa=.12;applySeason(st.aut)}
   st.wind=(Math.sin(tt*.13)+Math.sin(tt*.31+2))*(.8+st.rain*3.2+st.sc*1.8)+st.stormGust*(2.2+1.8*Math.sin(tt*.9));
+  const ch6On=!!(window.__boisCh6&&window.__boisCh6.on),subOff=uw||PR.on||ch6On;
   // relámpagos
   const el=Math.max(0,(st.rain-.55)/.45);
-  if(el>.05){st.nextBolt-=dt;if(st.nextBolt<=0){strike();st.nextBolt=(5+Math.random()*12)/Math.max(.35,el)}}else st.nextBolt=Math.max(st.nextBolt,6);
+  if(el>.05&&!subOff){st.nextBolt-=dt;if(st.nextBolt<=0){strike();st.nextBolt=(5+Math.random()*12)/Math.max(.35,el)}}else st.nextBolt=Math.max(st.nextBolt,6);
   // v24: relámpagos secos dentro de la nube (sin rayo a tierra) y trueno lejano durante la supercélula
-  if(st.sc>.6&&st.rain<.45){st.nextFlick-=dt;if(st.nextFlick<=0){st.pulses=[{t:0,i:.5},{t:.13,i:.85},{t:.3,i:.45}];st.pt=0;st.nextFlick=9+Math.random()*16;if(AU.ctx&&AU.on&&S.on&&!document.hidden)setTimeout(()=>{if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden)auHit(70,2.2,.26,'lowpass')},600+Math.random()*1400)}}else st.nextFlick=Math.max(st.nextFlick,8);
+  if(st.sc>.6&&st.rain<.45&&!subOff){st.nextFlick-=dt;if(st.nextFlick<=0){st.pulses=[{t:0,i:.5},{t:.13,i:.85},{t:.3,i:.45}];st.pt=0;st.nextFlick=9+Math.random()*16;if(AU.ctx&&AU.on&&S.on&&!document.hidden)setTimeout(()=>{if(AU.ctx&&AU.on&&S.on&&!PR.on&&!document.hidden)auHit(70,2.2,.26,'lowpass')},600+Math.random()*1400)}}else st.nextFlick=Math.max(st.nextFlick,8);
   let fl=0;if(st.pulses.length){st.pt+=dt;for(const p of st.pulses)if(st.pt>=p.t)fl=Math.max(fl,p.i*Math.exp(-(st.pt-p.t)*13));if(st.pt>1.2)st.pulses=[]}
-  st.flash=fl;LF.style.opacity=(fl*.42).toFixed(3);
-  for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];b.t+=dt;const f=b.t<.12?1:b.t<.2?.15:b.t<.34?.85:Math.max(0,1-(b.t-.34)/.2);b.m.material.opacity=f;
+  st.flash=fl;
+  const lfStr=subOff||fl<=.002?'0':(fl*.42).toFixed(3);
+  if(lfStr!==lastLfOp){lastLfOp=lfStr;LF.style.opacity=lfStr}
+  for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];b.t+=dt;const f=b.t<.12?1:b.t<.2?.15:b.t<.34?.85:Math.max(0,1-(b.t-.34)/.2);b.m.material.opacity=f;b.m.visible=!subOff;
    if(b.t>.56){scene.remove(b.m);b.m.geometry.dispose();b.m.material.dispose();bolts.splice(i,1)}}
-  if(st.shake>0){st.shake=Math.max(0,st.shake-dt*.7);const q=st.shake*.5;cam.position.x+=(Math.random()-.5)*q;cam.position.y+=(Math.random()-.5)*q;cam.position.z+=(Math.random()-.5)*q}
+  if(st.shake>0){st.shake=Math.max(0,st.shake-dt*.7);if(!subOff){const q=st.shake*.5;cam.position.x+=(Math.random()-.5)*q;cam.position.y+=(Math.random()-.5)*q;cam.position.z+=(Math.random()-.5)*q}}
   // atmósfera: luz, cielo, niebla, nubes
   const p=skyStep(dt),ov=Math.min(1,st.rain*.9+st.fog*.3),au=st.aut,sm=Math.max(.1,1-.8*ov-.5*st.sc);if(waterMat.userData.waterShader){const wu=waterMat.userData.waterShader.uniforms;wu.uWaterNight.value=p.night;wu.uWaterStorm.value=st.sc;wu.uWaterRain.value=st.rain;}
   sun.intensity=p.si*sm*(1-.08*au);sun.color.setRGB(p.sc[0]*(1+.06*au),p.sc[1]*(1-.04*au),p.sc[2]*(1-.2*au));sun.color.lerp(c3.setRGB(.84,.96,.60),st.sc*.5);
   hemi.intensity=p.hi*(1-.3*ov-.22*st.sc)+fl*2.6;hemi.color.setRGB(p.hs[0]*(1+.05*au),p.hs[1]*(1-.02*au),p.hs[2]*(1-.14*au));hemi.groundColor.setRGB(p.hg[0]*(1+.2*au),p.hg[1]*(1+.05*au),p.hg[2]);hemi.color.lerp(c3.setRGB(.52,.60,.78),st.sc*.55);hemi.groundColor.lerp(c3.setRGB(.2,.22,.2),st.sc*.5);
   R.toneMappingExposure=p.ex*(1-.07*ov)*(1-.03*au)*(1-.12*st.sc);
-  c1.setRGB(...p.fog).convertSRGBToLinear();const lm=lum(c1);c2.setRGB(lm*.78,lm*.83,lm*.92);c1.lerp(c2,Math.min(1,ov*1.15));c1.r*=1+.07*au;c1.b*=1-.12*au;c1.lerp(c3.setRGB(.10,.15,.09).multiplyScalar(1-p.night*.8),Math.min(1,st.sc*.8));c1.lerp(c3.setRGB(1,1,1),fl*.5);
-  const ch6On=!!(window.__boisCh6&&window.__boisCh6.on),subOff=uw||PR.on||ch6On;
+  c1.setRGB(p.fog[0],p.fog[1],p.fog[2]).convertSRGBToLinear();const lm=lum(c1);c2.setRGB(lm*.78,lm*.83,lm*.92);c1.lerp(c2,Math.min(1,ov*1.15));c1.r*=1+.07*au;c1.b*=1-.12*au;c1.lerp(c3.setRGB(.10,.15,.09).multiplyScalar(1-p.night*.8),Math.min(1,st.sc*.8));c1.lerp(c3.setRGB(1,1,1),fl*.5);
   if(!subOff)scene.fog.color.copy(c1);
   if(!subOff)scene.fog.density=QS[qi].fog*(1+st.rain*1.6+st.fog*10+st.sc*1.1);
   const fo=Math.min(.92,st.fog*.9+st.rain*.22+st.sc*.18);dome.visible=!subOff&&fo>.01;
@@ -178,7 +182,7 @@ const api={
   dome.position.copy(cam.position);
   const sk=(1-.46*ov)*(1-.16*st.sc),fb=1+fl*3.2;sky.material.color.setRGB(sk*(.965+fl*.035)*fb,sk*(.985+fl*.02)*fb,sk*(1.015+fl*.045)*fb);
   SKY.ov=ov;SKY.sc=st.sc;sunSpr.material.opacity=Math.max(0,1-ov*1.4-st.sc*1.3);
-  c2.setRGB(...p.cc).convertSRGBToLinear();const cl=lum(c2)*.36;c2.lerp(c3.setRGB(cl,cl*1.03,cl*1.1),ov);c2.lerp(c3.setRGB(.13,.14,.18),st.sc*.72);c2.lerp(c3.setRGB(1,1,1),fl*.6);cloudMat.color.copy(c2);cloudMat.opacity=Math.min(1,(.92-.24*p.night)+ov*.25);
+  c2.setRGB(p.cc[0],p.cc[1],p.cc[2]).convertSRGBToLinear();const cl=lum(c2)*.36;c2.lerp(c3.setRGB(cl,cl*1.03,cl*1.1),ov);c2.lerp(c3.setRGB(.13,.14,.18),st.sc*.72);c2.lerp(c3.setRGB(1,1,1),fl*.6);cloudMat.color.copy(c2);cloudMat.opacity=Math.min(1,(.92-.24*p.night)+ov*.25);
   stormMat.color.copy(c2).multiplyScalar(.75);stormMat.color.lerp(c3.setRGB(.10,.09,.15),st.sc*.55);stormMat.opacity=Math.max(0,Math.min(.97,Math.max((ov-.12)*1.3,st.sc*(.68+.22*Math.min(1,st.stormAge/38)))))*(subOff?0:1);
   for(const c of storm){const u=c.userData;u.az+=dt*(.004+st.sc*.009+st.stormGust*.003);const ce=Math.cos(u.el);c.position.set(cam.position.x+Math.sin(u.az)*ce*1750,cam.position.y+Math.sin(u.el)*1750,cam.position.z+Math.cos(u.az)*ce*1750);c.visible=!subOff&&stormMat.opacity>.01}
   if(!subOff)stars.visible=p.night>.02&&ov<.55;else stars.visible=false;

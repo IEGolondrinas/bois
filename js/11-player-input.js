@@ -38,7 +38,7 @@ function beginFromMenu(){
   start();
 }
 addEventListener('keydown',e=>{
-if(e.code==='KeyF'&&!e.repeat&&S.on&&!CIN.on&&!(typeof CAR!=='undefined'&&CAR.on)&&!(typeof PR!=='undefined'&&PR.on)&&!(window.__boisCh6&&window.__boisCh6.on)){
+if(e.code==='KeyF'&&!e.repeat&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen&&!(typeof CAR!=='undefined'&&CAR.on)&&!(typeof PR!=='undefined'&&PR.on)&&!(window.__boisCh6&&window.__boisCh6.on)){
   const kg=window.__katherin;
   if(kg&&kg.visible&&Math.hypot(S.x-kg.position.x,S.z-kg.position.z)<4.8&&Math.abs(S.y-kg.position.y)<5){
     if(!window.__boisSitting){
@@ -67,7 +67,7 @@ if(e.code==='KeyF'&&!e.repeat&&S.on&&!CIN.on&&!(typeof CAR!=='undefined'&&CAR.on
 if(e.code==='KeyE'&&!e.repeat&&CAR&&CAR.on){
   e.preventDefault();e.stopImmediatePropagation();exitCar();return;
 }
-if(e.code==='KeyE'&&!e.repeat&&S.on){if(interactCar())return;if(interactPhoto())return;if(typeof interactGlasses==="function"&&interactGlasses())return;if(typeof interactEmoji==="function"&&interactEmoji())return;if(typeof window.__boisWorldMemoryInteract==="function"&&window.__boisWorldMemoryInteract())return;if(typeof window.__boisMonumentInteract==="function"&&window.__boisMonumentInteract())return;if(interactKatherin())return;   try{if(typeof ch1Interact==='function'&&ch1Interact())return}catch(err){console.warn('ch1Interact',err)}
+if(e.code==='KeyE'&&!e.repeat&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen){if(interactCar())return;if(interactPhoto())return;if(typeof interactGlasses==="function"&&interactGlasses())return;if(typeof interactEmoji==="function"&&interactEmoji())return;if(typeof window.__boisWorldMemoryInteract==="function"&&window.__boisWorldMemoryInteract())return;if(typeof window.__boisMonumentInteract==="function"&&window.__boisMonumentInteract())return;if(interactKatherin())return;   try{if(typeof ch1Interact==='function'&&ch1Interact())return}catch(err){console.warn('ch1Interact',err)}
   const it=window.__awakeItems;
   if((typeof CH1==='undefined'||CH1.legacy)&&it&&it.cam&&Math.hypot(S.x-it.cam.position.x,S.z-it.cam.position.z)<2.5&&!STORY.flags.gotCam){
     storyFlag('gotCam',1);if(window.__awakeItems)window.__awakeItems.cam.visible=false;
@@ -90,12 +90,12 @@ if(e.code==='KeyE'&&!e.repeat&&S.on){if(interactCar())return;if(interactPhoto())
   }
 }
 if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
-if(e.code==='KeyV'&&!e.repeat&&S.on&&!CIN.on&&(STORY.flags.gotCam||(typeof window.__boisUserPhotoCount==='function'&&window.__boisUserPhotoCount()>0))){window.__boisCamFinderClose?.();openCameraGallery();return;}
+if(e.code==='KeyV'&&!e.repeat&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen&&(STORY.flags.gotCam||(typeof window.__boisUserPhotoCount==='function'&&window.__boisUserPhotoCount()>0))){window.__boisCamFinderClose?.();openCameraGallery();return;}
 if(!S.on)return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=1;
  if(e.code==='Space'){jumpQ=true;e.preventDefault()}
  if(!e.repeat){
   const cf=window.__boisCamFinder;
-  if(e.code==='KeyP'&&S.on){
+  if(e.code==='KeyP'&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen){
    if(e.shiftKey){shot=true;shotDl=true}
    else if(cf&&!cf.on&&typeof window.__boisCamFinderOpen==='function'){window.__boisCamFinderOpen()}
    else{shot=true;shotDl=false}

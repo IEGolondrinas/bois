@@ -418,8 +418,8 @@ const water=new THREE.Mesh(waterGeo,waterMat);
 water.frustumCulled=false;water.position.y=1.4;scene.add(water);
 
 const WVJ=[[.35,40,.28],[1.25,22,.15],[-.55,12.5,.085]];
-function waterH(x,z){
- const tt=performance.now()*.001,dp=WL-hAt(x,z),k0=Math.max(0,Math.min(1,dp/2.6)),dm=.1+.9*k0*k0*(3-2*k0),st=(typeof WX!=='undefined'&&WX.st)||{},am=(.58+(st.sc||0)*1.35+(st.rain||0)*.60)*dm;let h=0;
+function waterH(x,z,ttIn){
+ const tt=ttIn!==undefined?ttIn:performance.now()*.001,dp=WL-hAt(x,z),k0=Math.max(0,Math.min(1,dp/2.6)),dm=.1+.9*k0*k0*(3-2*k0),st=(typeof WX!=='undefined'&&WX.st)||{},am=(.58+(st.sc||0)*1.35+(st.rain||0)*.60)*dm;let h=0;
  for(const w of WVJ){const k=6.2831853/w[1];h+=w[2]*am*Math.sin((Math.cos(w[0])*x+Math.sin(w[0])*z)*k-Math.sqrt(9.81*k)*.7*tt)}
  return h;
 }

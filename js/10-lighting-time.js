@@ -43,14 +43,16 @@ function forestBirds(dt){
 }
 function updateForestMood(dt,tt){
  if(!PC||uw||PR.on||(window.__boisCh6&&window.__boisCh6.on)){forestMood.visible=false;return}
- forestMood.visible=true;forestMood.position.set(cam.position.x,0,cam.position.z);
  const st=WX.st||{},night=Math.max(0,Math.min(1,PC.night||0));
- const arr=dustGeo.attributes.position.array,wind=(st.wind||0)*.18;
  const visibility=Math.max(0,1-night*.72)*(1-(st.rain||0)*.75)*(1-(st.sc||0)*.8);
- dustMat.opacity=(.16+.08*Math.sin(tt*.35))*visibility;
+ const op=(.16+.08*Math.sin(tt*.35))*visibility;
+ dustMat.opacity=op;
+ if(op<=.005){forestMood.visible=false;forestBirds(dt);return}
+ forestMood.visible=true;forestMood.position.set(cam.position.x,0,cam.position.z);
+ const arr=dustGeo.attributes.position.array,wind=(st.wind||0)*.18;
  for(let i=0;i<dustN;i++){
   const k=i*3,v=dustVel[i];
-  arr[k]+= (v[0]+wind)*dt;arr[k+1]+=v[1]*dt;arr[k+2]+=v[2]*dt;
+  arr[k]+=(v[0]+wind)*dt;arr[k+1]+=v[1]*dt;arr[k+2]+=v[2]*dt;
   if(arr[k]>17)arr[k]=-17;if(arr[k]<-17)arr[k]=17;
   if(arr[k+1]>9)arr[k+1]=-8;
   if(arr[k+2]>17)arr[k+2]=-17;if(arr[k+2]<-17)arr[k+2]=17;
@@ -66,11 +68,14 @@ const P=[
  {n:'Amanecer',sd:[.8,.13,.35],md:[-.8,.1,-.35],dir:[.8,.2,.35],sc:[1,.62,.48],si:2.25,hs:[.85,.78,.85],hg:[.32,.3,.3],hi:.55,top:[.095,.15,.45],mid:[.52,.30,.67],hor:[1,.48,.43],fog:[1,.68,.61],ex:1.02,dusk:1,night:.3,mk:.6,cc:[1,.80,.76]}];
 // v25: ciclo de día automático. TM.mode 0 = Automático (el día avanza solo), 1-4 = fase fija elegida a mano.
 // HOLD = segundos que se mantiene cada fase (mediodía, atardecer, noche, amanecer); entre fases el cielo se funde durante 45 s.
-let tod=0,PC=null,trF=null,trT=1,trD=3.2;const TM={mode:0,timer:0},HOLD=[150,50,100,50],TNAMES=['Automático','Mediodía','Atardecer','Noche','Amanecer'];const SD=new THREE.Vector3(),MD=new THREE.Vector3(),SKY={ov:0},cp_=p=>JSON.parse(JSON.stringify(p));
+let tod=0,PC=null,trF=null,trT=1,trD=3.2;const TM={mode:0,timer:0},HOLD=[150,50,100,50],TNAMES=['Automático','Mediodía','Atardecer','Noche','Amanecer'];const SD=new THREE.Vector3(),MD=new THREE.Vector3(),SKY={ov:0};
+const cp_=p=>{const o={};for(const k in p){const v=p[k];o[k]=Array.isArray(v)?v.slice():v}return o};
 const _scTmp=[0,0,0];
 function lerpP(o,a,b,e){for(const k in b){const x=a[k],y=b[k];if(typeof y==='number')o[k]=x+(y-x)*e;else if(Array.isArray(y)){const t=o[k];if(Array.isArray(t)&&t.length===y.length){for(let i=0;i<y.length;i++)t[i]=x[i]+(y[i]-x[i])*e}else o[k]=y.map((v,i)=>x[i]+(v-x[i])*e)}else o[k]=y}}
 function skyStep(dt){if(!scene.background)scene.background=new THREE.Color();if(TM.mode===0){TM.timer-=dt;if(TM.timer<=0)setTod((tod+1)%P.length,true)} if(trT<1){trT=Math.min(1,trT+dt/trD);lerpP(PC,trF,P[tod],trT*trT*(3-2*trT))}
- if(!sun.userData.d)sun.userData.d=new THREE.Vector3();sun.userData.d.set(PC.dir[0],PC.dir[1],PC.dir[2]).normalize();if(!uw)scene.background.setRGB(PC.fog[0],PC.fog[1],PC.fog[2]).convertSRGBToLinear();return PC}
+ if(!sun.userData.d)sun.userData.d=new THREE.Vector3();sun.userData.d.set(PC.dir[0],PC.dir[1],PC.dir[2]).normalize();
+ const subOn=(typeof PR!=='undefined'&&PR.on)||!!(window.__boisCh6&&window.__boisCh6.on);
+ if(!uw&&!subOn)scene.background.setRGB(PC.fog[0],PC.fog[1],PC.fog[2]).convertSRGBToLinear();return PC}
 const SCP={top:[.15,.10,.26],mid:[.31,.40,.33],hor:[.62,.68,.42]};// paleta supercélula: violeta profundo / gris verdoso / resplandor amarillo-verde
 function scMix(a,k,nl,c,out){const o=out||[0,0,0];o[0]=a[0]+(c[0]*nl-a[0])*k;o[1]=a[1]+(c[1]*nl-a[1])*k;o[2]=a[2]+(c[2]*nl-a[2])*k;return o}
 function skyFrame(dt,tt){const u=sky.material.uniforms,p=PC;SD.set(p.sd[0],p.sd[1],p.sd[2]).normalize();MD.set(p.md[0],p.md[1],p.md[2]).normalize();
@@ -83,6 +88,13 @@ function setTod(i,slow){if(!scene.background)scene.background=new THREE.Color();
 function todCycle(){TM.mode=(TM.mode+1)%TNAMES.length;if(TM.mode===0){TM.timer=Math.max(15,HOLD[tod]*.6);showMsg('Hora: Automático (el día avanza solo)')}else{setTod(TM.mode-1);showMsg('Hora: '+TNAMES[TM.mode]+' (fija)')}}
 let uw=false;const UWC=lin(.07,.42,.5),uwF=new THREE.Color(),uwB=new THREE.Color();
 function setUW(v){if(v===uw)return;uw=v;$('uwv').style.display=v?'block':'none';
+ const subOn=(typeof PR!=='undefined'&&PR.on)||!!(window.__boisCh6&&window.__boisCh6.on);
  if(v){uwF.copy(scene.fog.color);uwB.copy(scene.background);scene.fog.color.copy(UWC);scene.background.copy(UWC);scene.fog.density=.035}
- else{scene.fog.color.copy(uwF);scene.background.copy(uwB);scene.fog.density=.0012}
- cam.far=v?160:2600;cam.updateProjectionMatrix();sky.visible=sunSpr.visible=!v;for(const c of clouds)c.visible=!v;stars.visible=!v&&!!PC&&PC.night>.02}
+ else if(!subOn){
+  scene.fog.color.copy(uwF);
+  if(PC)scene.background.setRGB(PC.fog[0],PC.fog[1],PC.fog[2]).convertSRGBToLinear();else scene.background.copy(uwB);
+  const wx=(typeof WX!=='undefined'&&WX.st)||null;
+  scene.fog.density=(wx&&typeof QS!=='undefined'&&QS[qi])?QS[qi].fog*(1+(wx.rain||0)*1.6+(wx.fog||0)*10+(wx.sc||0)*1.1):.0012;
+ }
+ cam.far=v?160:2600;cam.updateProjectionMatrix();
+ if(!subOn){sky.visible=sunSpr.visible=!v;for(const c of clouds)c.visible=!v;stars.visible=!v&&!!PC&&PC.night>.02}}

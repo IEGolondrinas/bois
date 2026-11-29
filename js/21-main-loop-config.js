@@ -96,6 +96,10 @@ function frame(){
       if(typeof arRB!=='undefined')arRB.visible=false;
       if(typeof arGP!=='undefined')arGP.visible=false;
       if(typeof arLights!=='undefined')for(const pl of arLights)pl.intensity=0;
+      if(window.__puppy)window.__puppy.visible=false;
+      if(typeof rpFrame==='function')__safeRun('rpHide',()=>rpFrame(0,performance.now()*.001));
+      if(typeof msFrame==='function')__safeRun('msHide',()=>msFrame(0,performance.now()*.001));
+      if(typeof worldLife==='function')worldLife(performance.now()*.001);
       if(typeof worldPolishFrame==='function')__safeRun('worldPolish',()=>worldPolishFrame(0,performance.now()*.001));
     }else if(shAllowed){R.shadowMap.needsUpdate=true}
   }
@@ -108,7 +112,7 @@ function frame(){
       setUW(false);
     }else{
       cam.position.set(S.x,eye,S.z);
-      setUW(inSubZone?false:(uw?eye<WL+.03:eye<WL-.03));
+      setUW(inSubZone?false:(uw?eye<WL+.04:eye<WL-.06));
       cam.rotation.set(S.pitch,S.yaw,0,'YXZ');
     }
     camFx(dt);
@@ -117,7 +121,7 @@ function frame(){
       window.__boisCinCamStep?.(dt);
     }
     if(!inSubZone){
-      setUW(uw?cam.position.y<WL+.03:cam.position.y<WL-.03);
+      setUW(uw?cam.position.y<WL+.04:cam.position.y<WL-.06);
     }
   }
 

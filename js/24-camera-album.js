@@ -614,6 +614,7 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
   function openCameraGallery(tab) {
     const hasCam = typeof STORY !== 'undefined' && !!STORY.flags.gotCam;
     if (!hasCam && userPhotos.length === 0) return;
+    if (typeof window.__boisCloseGuideSilently === 'function') window.__boisCloseGuideSilently();
     closeFinder();
     if (tab === 'story' || tab === 'island' || tab === 'mine') activeTab = tab;
     else if (!hasCam) activeTab = 'mine';

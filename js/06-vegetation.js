@@ -154,7 +154,7 @@ function merge(parts){const gs=parts.map(p=>p.g.index?p.g.toNonIndexed():p.g);le
    const tc={m:im,s:new THREE.Sphere(new THREE.Vector3(Math.floor(a[0][0]/100)*100+50,25,Math.floor(a[0][2]/100)*100+50),115),a:a,hid:-1};
    /* v162e: el chunk se mantiene .visible (para que proyecte sombra), pero en el pase PRINCIPAL no se dibuja si queda fuera del frustum de la cámara
       (count=0 → three.js omite el draw call; onAfterRender lo restaura antes del siguiente pase de sombras). El pase de sombras no llama a onBeforeRender. */
-   im.onBeforeRender=(r_,sc_,cm_)=>{TW.t.value=performance.now()/1000;const fr_=R.info.render.frame;if(fr_!==__tcF){__tcF=fr_;__tcM.multiplyMatrices(cm_.projectionMatrix,cm_.matrixWorldInverse);__tcFr.setFromProjectionMatrix(__tcM)}
+   im.onBeforeRender=(r_,sc_,cm_)=>{const fr_=R.info.render.frame;if(fr_!==__tcF){__tcF=fr_;TW.t.value=performance.now()/1000;__tcM.multiplyMatrices(cm_.projectionMatrix,cm_.matrixWorldInverse);__tcFr.setFromProjectionMatrix(__tcM)}
     if(!__tcFr.intersectsSphere(tc.s)){tc.hid=im.count;im.count=0}};
    im.onAfterRender=()=>{if(tc.hid>=0){im.count=tc.hid;tc.hid=-1}};
    treeChunks.push(tc)}}

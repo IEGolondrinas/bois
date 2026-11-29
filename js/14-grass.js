@@ -44,9 +44,10 @@ const gSph=new THREE.Sphere();
 /* v139: las briznas se descartan en el shader si el splat map no indica césped; ya no invaden arena, tierra ni caminos.
    v132: grass() NO se llamaba desde el bucle principal (solo quedaba el comentario "grass static"): las matas 3D no se dibujaban.
    Se reactiva, ahora con culling por celda (frustum + radio de desvanecido) para dibujar solo ~la mitad de las 25 celdas. */
-function grass(dt,tt){GU.t.value=tt;GU.w.value=.7+(WX.st.rain||0)*1.6+(WX.st.sc||0)*1.1;const au=WX.st.aut||0;gMat.color.setRGB(1+.5*au,1-.12*au,1-.5*au);
+let _lastGrassAu=-1;
+function grass(dt,tt){GU.t.value=tt;GU.w.value=.7+(WX.st.rain||0)*1.6+(WX.st.sc||0)*1.1;const au=WX.st.aut||0;if(Math.abs(au-_lastGrassAu)>1e-4){_lastGrassAu=au;gMat.color.setRGB(1+.5*au,1-.12*au,1-.5*au)}
  const gx=(typeof S!=='undefined'&&S.on)?S.x:cam.position.x,gy=(typeof S!=='undefined'&&S.on)?S.y:cam.position.y,gz=(typeof S!=='undefined'&&S.on)?S.z:cam.position.z;
- if(AP.lock||uw||PR.on||gy-Math.max(hAt(gx,gz),WL)>28||qi===0){if(gVis){for(const p of gPool)p.m.visible=false;gVis=false;gcx=1e9}return}
+ if(AP.lock||uw||PR.on||!!(window.__boisCh6&&window.__boisCh6.on)||gy-Math.max(hAt(gx,gz),WL)>28||qi===0){if(gVis){for(const p of gPool)p.m.visible=false;gVis=false;gcx=1e9}return}
  const cx=Math.floor(gx/CSZ),cz=Math.floor(gz/CSZ),ca=AP.cr||[],lc=ca[ca.length-1];
  if(!(gVis&&cx===gcx&&cz===gcz&&lc===gLc)){
   const force=lc!==gLc;gLc=lc;gcx=cx;gcz=cz;gVis=true;const have=new Set(),free=[];
