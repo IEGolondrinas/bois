@@ -182,17 +182,17 @@
 </svg>
 <div id="menuShade"></div>
 <main id="card">
-<header class="mHead"><p class="mEyebrow">Aventura narrativa</p><h1>BOIS<span>.IO</span></h1><p class="mSub">Los lugares que dejamos atrás</p><div id="menuProgressBadge" class="mBadge" hidden></div></header>
+<header class="mHead"><p class="mEyebrow">Aventura narrativa · Lago de los Cisnes</p><h1>BOIS<span>.IO</span></h1><p class="mSub">Los lugares que dejamos atrás</p><div id="menuProgressBadge" class="mBadge" hidden></div></header>
 <div id="ld" style="display:none"><i></i></div>
 <nav class="mNav" aria-label="Menú principal">
-<button id="go" class="mPrimary" type="button" disabled>Cargando…</button>
-<button id="resetProgress" type="button">Nueva partida</button>
-<button id="menuSettings" type="button">Configuración</button>
-<button id="controlsToggle" type="button" aria-expanded="false" aria-controls="controlsPanel">Controles</button>
-<button id="menuHistory" type="button">Historia</button>
-<button id="menuCredits" type="button">Créditos</button>
-<button id="menuExit" type="button">Salir</button>
+<button id="go" class="mPrimary" data-start="true" type="button" disabled>Cargando…</button>
+<button id="resetProgress" class="mLink" type="button">Nueva partida</button>
+<button id="menuSettings" class="mLink" type="button">Configuración</button>
+<button id="controlsToggle" class="mLink" type="button" aria-expanded="false" aria-controls="controlsPanel">Controles</button>
+<button id="menuHistory" class="mLink" type="button">Historia</button>
+<button id="menuCredits" class="mLink" type="button">Créditos</button>
 </nav>
+<div class="mUtilRow"><p id="menuMotto" class="mMotto">Algunos lugares… no se olvidan.</p><button id="menuExit" class="mExitLink" type="button">Salir</button></div>
 <div id="controlsPanel" role="region" aria-label="Guía de controles" aria-hidden="true">
   <h2>GUÍA DE CONTROLES</h2>
   <h3>Exploración a pie</h3>
@@ -253,7 +253,6 @@
   </div>
   <p class="ctrlNote">En pantallas táctiles: usa el joystick virtual del lado izquierdo para moverte, arrastra el lado derecho para mirar y pulsa «Saltar» para saltar o subir en el agua. Al conducir, aparecerá un botón «Freno» para mantener el freno de mano.</p>
  </div>
-<p class="mMotto">Algunos lugares…<br>no se olvidan.</p>
 </main>
 <footer id="menuVer">v189 · BOIS Telemetry y modo desarrollador</footer>
 </div>
@@ -274,17 +273,14 @@
  </section>
  <section class="menuModal storyModal" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
   <button class="modalClose" type="button" data-close="historyModal" aria-label="Cerrar">×</button>
-  <h2 id="historyTitle">BOIS.IO</h2><p class="modalLead">Los lugares que dejamos atrás · Historia</p>
-  <p class="storyIntro">Hay lugares a los que no llegas por azar. Cuando regresas a esta isla, cada orilla, objeto y silencio te devuelve el pulso de lo que viviste y lo que imaginaste.</p>
-  <div class="storyChapter"><b>I. El regreso a la orilla</b><p>Despiertas en una playa familiar con tu cámara y una libreta casi en blanco. No vienes a resolver un misterio, sino a distinguir entre lo que pasó y lo que sentiste.</p></div>
-  <div class="storyChapter"><b>II. Los recuerdos de la isla</b><p>Recorres bosques, senderos y ruinas —a pie o en tu auto— siguiendo seis cápsulas de memoria entre el bus de las 6:30, las graderías de décimo y la mezcla para «Toro».</p></div>
-  <div class="storyChapter"><b>III. El Parque de los Cisnes</b><p>Encuentras tus gafas, archivas la presencia silenciosa de un cachorro y te sientas junto al lago con Katherin, escuchando «El lago de los cisnes» sin adornos.</p></div>
-  <div class="storyChapter"><b>IV. El Colegio</b><p>Desde el bus de las 06:27 hasta la espera de las 16:12 («Ya puedes subir»), revives la exigencia del 382 en el ICFES, la pizarra de álgebra y la espera frente al espejo medio abierto.</p></div>
-  <div class="storyChapter"><b>V. El portal liminal: los Poolrooms</b><p>Al terminar el Capítulo IV se abre un portal hacia un laberinto silencioso de luces que se encienden a tu paso hasta revelar la hoja real de Cátedra de Paz («Sé algo bueno de ti · 9 y 9») y las cinco palabras en tu cuaderno.</p></div>
-  <div class="storyChapter"><b>VI. Las torres gemelas</b><p>Recorres lo que fuiste, el silencio de la habitación de Valeria, las dos ventanas opuestas y tus posibles futuros. No todo problema tiene una fórmula.</p></div>
-  <div class="storyChapter"><b>VII. La diferencia entre saber y creer</b><p>De vuelta junto al lago, defiendes al chico de dieciséis años que estaba aprendiendo a vivir y te sientas simplemente a mirar sin buscar señales.</p></div>
-  <p class="storyMotto">«No tenías que hacerlo perfectamente. Estabas aprendiendo a vivir.»</p>
-  <p class="modalFoot">Historia completa (Capítulos I–VII y Epílogo de Presencia) jugable de principio a fin.</p>
+  <h2 id="historyTitle">BOIS.IO</h2><p class="modalLead">Los lugares que dejamos atrás · Diario de capítulos</p>
+  <p class="storyIntro">Hay lugares a los que no llegas por azar. Cada capítulo se revela aquí conforme lo vives en la isla, para no adelantar lo que aún falta por recordar.</p>
+  <div id="historyChapters" aria-live="polite">
+   <div class="storyChapter"><b>I. El regreso a la orilla</b><p>Despiertas en una playa familiar con una cámara dañada y una libreta casi en blanco. La historia comienza cuando das tus primeros pasos.</p></div>
+   <div class="storyChapter locked"><b>II–VII · Por recordar…</b><p>Explora la isla para desbloquear cada capítulo sin adelantos.</p></div>
+  </div>
+  <p class="storyMotto" id="historyMotto">Explora la isla para descubrir lo que quedó guardado en ella.</p>
+  <p class="modalFoot" id="historyProgressFoot">1 de 7 capítulos desbloqueados.</p>
  </section>
  <section class="menuModal" id="creditsModal" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
   <button class="modalClose" type="button" data-close="creditsModal" aria-label="Cerrar">×</button>

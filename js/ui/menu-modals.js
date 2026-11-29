@@ -1,7 +1,7 @@
 window.addEventListener('load',()=>{(()=>{
  const layer=document.getElementById('menuModalLayer');
  const modals=['settingsModal','historyModal','creditsModal','exitModal'].map(id=>document.getElementById(id));
- const openModal=id=>{if(id==='settingsModal'&&typeof sync==='function')sync();/* v181: refleja cambios hechos en partida (N, U, clima) */modals.forEach(m=>m.classList.toggle('open',m.id===id));layer.classList.add('open');const close=layer.querySelector('#'+id+' .modalClose');close&&close.focus()};
+ const openModal=id=>{if(id==='settingsModal'&&typeof sync==='function')sync();/* v181: refleja cambios hechos en partida (N, U, clima) */if(id==='historyModal'&&typeof window.__boisSyncMenuMeta==='function')window.__boisSyncMenuMeta();modals.forEach(m=>m.classList.toggle('open',m.id===id));layer.classList.add('open');const close=layer.querySelector('#'+id+' .modalClose');close&&close.focus()};
  const closeModal=()=>{layer.classList.remove('open');modals.forEach(m=>m.classList.remove('open'))};
  document.getElementById('menuSettings').addEventListener('click',()=>openModal('settingsModal'));
  document.getElementById('menuHistory').addEventListener('click',()=>openModal('historyModal'));
