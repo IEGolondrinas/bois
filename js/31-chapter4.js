@@ -435,10 +435,10 @@ try {
         mFrame.rotation.y = 0.34;
         const mGlass = addBox(0.14, 0.24, 0.012, lx - 0.105, F + 1.56, 11.068, glass, false);
         mGlass.rotation.y = 0.34;
-        // Puerta entreabierta rotada desde la bisagra derecha
+        // Puerta entreabierta rotada hacia AFUERA (-z) desde la bisagra derecha
         const doorPivot = new THREE.Group();
         doorPivot.position.set(lx + 0.22, F + 1.15, 10.97);
-        doorPivot.rotation.y = 0.48;
+        doorPivot.rotation.y = -0.82;
         const dm1 = new THREE.Mesh(chapterBoxGeometry, locker);
         dm1.position.set(-0.22, 0, 0); dm1.scale.set(0.44, 2.24, 0.04); dm1.castShadow = !isTouch;
         const dm2 = new THREE.Mesh(chapterBoxGeometry, brass);
@@ -452,8 +452,16 @@ try {
         addBox(0.02, 2.2, 0.03, lx + 0.24, F + 1.15, 10.96, dark, false);
         addBox(0.3, 0.04, 0.02, lx, F + 2.0, 10.96, dark, false);
         addBox(0.05, 0.12, 0.03, lx + 0.14, F + 1.2, 10.96, brass, false);
+        addBox(0.09, 0.04, 0.015, lx, F + 1.72, 10.96, paper, false);
       }
     }
+
+    // Podio y escritorio docente frente a la pizarra
+    addBox(1.5, 0.14, 1.1, -3.1, F + 0.07, -8.5, wood2);
+    addBox(1.36, 0.72, 0.7, -3.1, F + 0.50, -8.5, wood);
+    addBox(1.44, 0.06, 0.78, -3.1, F + 0.89, -8.5, wood2);
+    addBox(0.32, 0.03, 0.42, -3.25, F + 0.93, -8.45, lockerCoverMat, false);
+    addBox(0.28, 0.02, 0.38, -3.25, F + 0.945, -8.45, paper, false);
 
     // Reloj de pared detenido
     {
@@ -1652,9 +1660,43 @@ try {
       return oldTarget();
     };
 
+    // Precalentar shaders y texturas del Capítulo IV en segundo plano para evitar tirones al hablar con Katherin
+    let ch4Warmed = false;
+    function warmupCh4Gpu() {
+      if (ch4Warmed || STORY.flags.metKatherin || g.visible) return;
+      if (typeof R === 'undefined' || !R || typeof R.render !== 'function' || typeof R.getRenderTarget !== 'function') return;
+      ch4Warmed = true;
+      try {
+        const rt = new THREE.WebGLRenderTarget(16, 16);
+        const prev = R.getRenderTarget();
+        g.visible = true;
+        R.compile?.(g, cam);
+        R.setRenderTarget(rt);
+        R.render(scene, cam);
+        R.setRenderTarget(prev);
+        rt.dispose();
+        g.visible = !!STORY.flags.metKatherin;
+      } catch (e) {
+        g.visible = !!STORY.flags.metKatherin;
+      }
+    }
+    if (!STORY.flags.metKatherin && typeof setTimeout === 'function') {
+      const schedWarm = () => {
+        if (STORY.flags.metKatherin || ch4Warmed) return;
+        if (typeof window !== 'undefined' && window.__boisPoolPreloadReady && S && S.on) {
+          if (typeof requestIdleCallback === 'function') requestIdleCallback(() => warmupCh4Gpu(), { timeout: 1500 });
+          else setTimeout(warmupCh4Gpu, 250);
+          return;
+        }
+        setTimeout(schedWarm, 1200);
+      };
+      setTimeout(schedWarm, 2400);
+    }
+
     // Hacer visible el edificio y activar sus colisiones al conocer a Katherin
     const oldInteractK = typeof interactKatherin === 'function' ? interactKatherin : () => false;
     interactKatherin = function () {
+      if (!ch4Warmed && !g.visible) warmupCh4Gpu();
       const r = oldInteractK();
       if (STORY.flags.metKatherin) {
         g.visible = true;

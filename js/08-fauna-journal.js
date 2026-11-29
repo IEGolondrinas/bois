@@ -83,14 +83,9 @@ for(let i=0;i<5&&i<shoreP.length;i++)mk(gTu,'Tortuga','tu',shoreP[i][0],shoreP[i
 for(let i=0;i<7&&i+5<shoreP.length+5;i++){const p=shoreP[(i*3+2)%Math.max(1,shoreP.length)];if(p)mk(gFr,'Rana','fr',p[0],p[1],{b:1.5,hp:0,yo:0,cr:0,rg:16,sg:8,x0:0,z0:0,x1:0,z1:0})}
 for(let i=0;i<10;i++){const p=land();if(p)mk(gBf[i%3],'Mariposa','bf',p[0],p[1],{b:1.6,ax:p[0],az:p[1],a:rnd()*6.28,w:.5+rnd()*.5,r:2.5+rnd()*3,rg:22,sg:10})}
 for(let i=0;i<4;i++){const p=land();if(!p)continue;const st=new THREE.Mesh(gSt,cm);st.position.set(p[0],hAt(p[0],p[1]),p[1]);st.castShadow=st.receiveShadow=true;scene.add(st);const c=mk(gOw,'Lechuza','ow',p[0],p[1],{b:1.2,rg:45,sg:20});c.m.position.y=hAt(p[0],p[1])+1.55*1;c.m.scale.setScalar(1.2);c.m.position.y=hAt(p[0],p[1])+1.4}
-// Medusas y notas de los Poolrooms (se crean al entrar por primera vez)
-window.__prInit=sc=>{if(sc.__med)return;sc.__med=1;const PYy=-300,bm=new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:true}),tm=new THREE.MeshBasicMaterial({color:0x6fd0ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}),bellGeo=new THREE.SphereGeometry(.9,12,7,0,6.283,0,1.75),tentGeo=new THREE.BoxGeometry(.06,1.7,.06).translate(0,-.85,0);
- for(let k=0;k<4;k++){const g=new THREE.Group();g.add(new THREE.Mesh(bellGeo,bm));const tn=[];for(let t=0;t<7;t++){const a=t/7*6.283,m=new THREE.Mesh(tentGeo,tm);m.position.set(Math.cos(a)*.55,0,Math.sin(a)*.55);g.add(m);tn.push(m)}
-  const x=k===0?10:(rnd()*2-1)*100,z=k===0?-9:(rnd()*2-1)*100,y=PYy+2.6+rnd()*1.6;g.position.set(x,y,z);g.scale.setScalar(1.4);sc.add(g);CR.push({nm:'Medusa',m:g,k:'me',tn,x,z,y0:y,hd:rnd()*6.28,ph:rnd()*6.28,pr:1,rg:40,sg:16})}
- };
+// Sin criaturas en los Poolrooms
 window.__life2=(dt,tt)=>{const pr=typeof PR!=='undefined'&&PR.on,nt=(typeof PC!=='undefined'&&PC&&PC.night)||0,rn=(WX.st&&WX.st.rain)||0;
- for(const c of CR){if(!!c.pr!==pr)continue;const p=c.m.position,dx=(c.k==='me'?p.x:c.x)-S.x,dz=(c.k==='me'?p.z:c.z)-S.z,d2=dx*dx+dz*dz;
-  if(c.k==='me'){c.hd+=Math.sin(tt*.2+c.ph)*dt*.5;p.x+=Math.sin(c.hd)*.9*dt;p.z+=Math.cos(c.hd)*.9*dt;if(Math.abs(p.x)>118||Math.abs(p.z)>118)c.hd+=3.14*dt*2;p.y=c.y0+Math.sin(tt*.6+c.ph)*.5;c.m.scale.y=1.4*(1+.12*Math.sin(tt*2+c.ph));for(let i=0;i<c.tn.length;i++){const m=c.tn[i];m.rotation.x=Math.sin(tt*1.6+i)*.25;m.rotation.z=Math.cos(tt*1.3+i*1.7)*.25}continue}
+ for(const c of CR){if(pr||c.pr){c.m.visible=false;continue}const p=c.m.position,dx=c.x-S.x,dz=c.z-S.z,d2=dx*dx+dz*dz;
   if(d2>40000){c.m.visible=false;continue}c.m.visible=true;
   if(c.k==='tu'){c.t-=dt;if(c.t<=0){c.t=4+rnd()*8;c.hd+=(rnd()-.5)*2.4;c.mv=rnd()<.65}c.sq+=((d2<16?.55:1)-c.sq)*Math.min(1,dt*4);const sp=d2<16?0:c.mv?.35:0;
    if(sp){const nx=c.x+Math.sin(c.hd)*sp*dt,nz=c.z+Math.cos(c.hd)*sp*dt,h=hAt(nx,nz);if(h>WL-.5&&h<WL+2.4&&!nearB(nx,nz)){c.x=nx;c.z=nz}else c.hd+=1.7}

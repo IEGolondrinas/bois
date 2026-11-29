@@ -2126,25 +2126,7 @@ try {
         mats.push({ m, u, o: L[1], v: L[3] });
       }
 
-      const gz = txtTex(8, 256, (c, w, h) => {
-        const gr = c.createLinearGradient(0, 0, 0, h);
-        gr.addColorStop(0, 'rgba(255,255,255,0)');
-        gr.addColorStop(0.45, 'rgba(255,255,255,.28)');
-        gr.addColorStop(1, 'rgba(255,255,255,.95)');
-        c.fillStyle = gr;
-        c.fillRect(0, 0, w, h);
-      });
       const gauze = [];
-      for (const [x, o] of [[140, 0.68], [420, 0.78]]) {
-        const m = new THREE.MeshBasicMaterial({ map: gz, color: 0xdfe9f0, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide });
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(1800, 230), m);
-        pl.rotation.y = Math.PI / 2;
-        pl.position.set(x, SEAL + 105, 0);
-        pl.renderOrder = -1;
-        pl.frustumCulled = false;
-        g.add(pl);
-        gauze.push({ m, o });
-      }
 
       const bk = txtTex(8, 256, (c, w, h) => {
         const gr = c.createLinearGradient(0, 0, 0, h);
@@ -2254,11 +2236,6 @@ try {
           q.u.value.z = (t * q.v) % 1;
           q.u.value.w = (t * q.v * 0.6) % 1;
         }
-        for (let i = 0; i < gauze.length; i++) {
-          const q = gauze[i];
-          q.m.color.copy(tint);
-          q.m.opacity = Math.min(0.92, q.o * (0.55 + 0.45 * f));
-        }
         for (let i = 0; i < bank.length; i++) bank[i].color.copy(tint);
         for (let i = 0; i < pm.length; i++) pm[i].color.copy(tint).lerp(wh, 0.35);
         for (let i = 0; i < pf.length; i++) pf[i].s.position.x = XMIN + ((((pf[i].x0 - XMIN + t * pf[i].v) % SPAN) + SPAN) % SPAN);
@@ -2269,9 +2246,9 @@ try {
           q.u.value.z = (t * q.v) % 1;
         }
         if (scene.fog) {
-          const hz = Math.min(0.7, 0.22 + 0.35 * (st.fog || 0) + 0.15 * (st.rain || 0)) * (1 - nt);
-          if (M6.city) M6.city.material.color.setRGB(0.8, 0.82, 0.85).lerp(scene.fog.color, hz);
-          if (M6.decorCity) M6.decorCity.material.color.setRGB(0.8, 0.82, 0.85).lerp(scene.fog.color, Math.min(0.82, hz + 0.08));
+          const hz = Math.min(0.28, 0.08 + 0.14 * (st.fog || 0) + 0.08 * (st.rain || 0)) * (1 - nt);
+          if (M6.city) M6.city.material.color.setRGB(0.85, 0.87, 0.9).lerp(scene.fog.color, hz);
+          if (M6.decorCity) M6.decorCity.material.color.setRGB(0.85, 0.87, 0.9).lerp(scene.fog.color, Math.min(0.36, hz + 0.05));
         }
       });
     }
@@ -2628,6 +2605,7 @@ try {
         [imA, imB, imN].forEach((im) => {
           if (im.instanceMatrix) im.instanceMatrix.needsUpdate = true;
           safeInstBounds(im);
+          im.frustumCulled = false;
           im.updateMatrix();
           im.matrixAutoUpdate = false;
           g.add(im);
@@ -2655,10 +2633,10 @@ try {
 
       const pg = new THREE.BoxGeometry(RUN, 3.2, 0.08);
       for (const s of [-1, 1]) {
-        inst(arch, pg, gl, NST, (i) => [12 + RUN * (i + 0.5), (i + 1) * RISE + 1.6, s * 2.5]);
-        inst(arch, new THREE.BoxGeometry(RUN, 0.1, 0.1), steel, NST, (i) => [12 + RUN * (i + 0.5), (i + 1) * RISE + 3.2, s * 2.5]);
+        inst(arch, pg, gl, NST, (i) => [12 + RUN * (i + 0.5), (i + 1) * RISE + 1.6, s * 2.5]).frustumCulled = false;
+        inst(arch, new THREE.BoxGeometry(RUN, 0.1, 0.1), steel, NST, (i) => [12 + RUN * (i + 0.5), (i + 1) * RISE + 3.2, s * 2.5]).frustumCulled = false;
       }
-      inst(arch, new THREE.BoxGeometry(RUN, 0.12, 5.2), gl, NST, (i) => [12 + RUN * (i + 0.5), (i + 1) * RISE + 3.5, 0]);
+      inst(arch, new THREE.BoxGeometry(RUN, 0.12, 5.2), gl, NST, (i) => [12 + RUN * (i + 0.5), (i + 1) * RISE + 3.5, 0]).frustumCulled = false;
 
       // === Último piso ===
       bx(arch, 22, 0.4, 18, 45, TOP - 0.2, 0, stdM(0x2a3036, 0.35));
@@ -3400,29 +3378,29 @@ try {
       });
 
       alcove('gente', 'ch6_gente', 'Un futuro: compañía', 7, 1, (p) => {
-        const plateM = stdM(0xedf2f5, 0.22), napM = stdM(0x9ab0c2, 0.2), brass = cmat(0xc29e5a, 0.3);
-        cyl(p, 1.2, 1.2, 0.04, 0, 0.77, 0, wood, 24);
-        cyl(p, 1.15, 1.15, 0.04, 0, 0.73, 0, wood, 24);
-        cyl(p, 0.2, 0.3, 0.73, 0, 0.365, 0, steel, 14);
-        cyl(p, 0.14, 0.18, 0.05, 0, 0.8, 0, brass, 12);
-        cyl(p, 0.025, 0.03, 0.22, 0, 0.92, 0, brass, 8);
+        const plateM = stdM(0xedf2f5, 0.22), napM = stdM(0x9ab0c2, 0.2), brass = cmat(0xc29e5a, 0.3), oz = 1.45;
+        cyl(p, 0.88, 0.88, 0.04, 0, 0.77, oz, wood, 24);
+        cyl(p, 0.84, 0.84, 0.04, 0, 0.73, oz, wood, 24);
+        cyl(p, 0.18, 0.26, 0.73, 0, 0.365, oz, steel, 14);
+        cyl(p, 0.13, 0.16, 0.05, 0, 0.8, oz, brass, 12);
+        cyl(p, 0.025, 0.03, 0.22, 0, 0.92, oz, brass, 8);
         for (let k = 0; k < 3; k++) {
           const a = (k / 3) * Math.PI * 2;
-          const cx = Math.cos(a) * 0.14, cz = Math.sin(a) * 0.14;
-          bx(p, 0.14, 0.02, 0.02, cx * 0.5, 0.96, cz * 0.5, brass);
-          const cd = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), glowM(0xffd998, 0.95));
+          const cx = Math.cos(a) * 0.13, cz = oz + Math.sin(a) * 0.13;
+          bx(p, 0.13, 0.02, 0.02, cx * 0.5, 0.96, oz + Math.sin(a) * 0.065, brass);
+          const cd = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), glowM(0xffd998, 0.95));
           cd.position.set(cx, 1.03, cz);
           p.add(cd);
         }
-        const centerHalo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), glowM(0xffd998, 0.35));
-        centerHalo.position.set(0, 1.04, 0);
+        const centerHalo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), glowM(0xffd998, 0.35));
+        centerHalo.position.set(0, 1.04, oz);
         p.add(centerHalo);
 
         for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2 + 0.3, x = Math.cos(a) * 1.65, z = Math.sin(a) * 1.65;
-          cyl(p, 0.15, 0.12, 0.015, Math.cos(a) * 0.95, 0.795, Math.sin(a) * 0.95, plateM, 14);
-          bx(p, 0.08, 0.014, 0.12, Math.cos(a + 0.2) * 0.92, 0.796, Math.sin(a + 0.2) * 0.92, napM);
-          cyl(p, 0.03, 0.03, 0.08, Math.cos(a - 0.18) * 0.8, 0.82, Math.sin(a - 0.18) * 0.8, glassM(0xffffff, 0.4), 8);
+          const a = (i / 6) * Math.PI * 2 + 0.3, x = Math.cos(a) * 1.32, z = oz + Math.sin(a) * 1.32;
+          cyl(p, 0.13, 0.1, 0.015, Math.cos(a) * 0.68, 0.795, oz + Math.sin(a) * 0.68, plateM, 14);
+          bx(p, 0.07, 0.014, 0.11, Math.cos(a + 0.22) * 0.66, 0.796, oz + Math.sin(a + 0.22) * 0.66, napM);
+          cyl(p, 0.028, 0.028, 0.08, Math.cos(a - 0.18) * 0.56, 0.82, oz + Math.sin(a - 0.18) * 0.56, glassM(0xffffff, 0.4), 8);
           chair(p, x, z, -a - Math.PI / 2, wood);
           if (i === 2) continue;
           const fg = figure(p, x, z, 1.3, [0xcfe3f2, 0xf7e2a8, 0xe8cfe3][i % 3], -a - Math.PI / 2, 0.62, 'sit', true);
@@ -3569,14 +3547,23 @@ try {
         topGrp.position.y = TOP;
         g.add(topGrp);
         const oppKat = figure(topGrp, 42.5, -7.8, 1.62, 0xcfe3f2, Math.PI, 0.58, null, true);
-        const oppRing = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.18, 28), glowM(0xffe1a8, 0.24));
+        const oppRing = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.24, 28), glowM(0xffe1a8, 0.28));
         oppRing.rotation.x = -Math.PI / 2;
         oppRing.position.set(42.5, TOP + 0.032, 6.6);
         oppRing.userData.dyn = true;
         g.add(oppRing);
+        const oppBeam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.56, 5.2, 16, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xffe1a8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })
+        );
+        oppBeam.position.set(42.5, TOP + 2.6, 6.6);
+        oppBeam.userData.dyn = true;
+        g.add(oppBeam);
         M6.an.push((t) => {
           oppKat.visible = !!FL().ch6_frase && !FL().ch6_complete;
-          oppRing.material.opacity = FL().ch6_frase && !FL().ch6_ventanas ? 0.16 + 0.1 * Math.sin(t * 1.5) : 0;
+          const showOpp = !!(FL().ch6_frase && !FL().ch6_ventanas);
+          oppRing.material.opacity = showOpp ? 0.24 + 0.14 * Math.sin(t * 1.9) : 0;
+          oppBeam.material.opacity = showOpp ? 0.10 + 0.05 * Math.sin(t * 1.9) : 0;
         });
         M6.pts.push({
           id: 'ventanas',
@@ -3760,20 +3747,20 @@ try {
       chime(330);
       cine(
         [
-          { pause: 800 },
-          { t: 'Al fondo hay otras escenas. A cada una le falta un poco más de luz que a la anterior.' },
-          { pause: 2200 },
-          { label: 'INCOMPRENSIÓN', t: 'Voces adultas que solo preguntan por notas o por lo que hiciste bien. Ningún abrazo cuando te dolía por dentro.' },
+          { pause: 700 },
+          { t: 'Al fondo hay cuatro escenas en fila. A cada una le falta un poco más de luz que a la anterior.', lookAt: worldOf(-41.0, 1.45, 6.6), camSpeed: 2.0 },
+          { pause: 2100 },
+          { label: 'INCOMPRENSIÓN', t: 'Voces adultas que solo preguntan por notas o por lo que hiciste bien. Ningún abrazo cuando te dolía por dentro.', lookAt: worldOf(-45.0, 1.45, 6.5), camSpeed: 2.3 },
           { pause: 2900 },
-          { label: 'VERGÜENZA', t: 'Burlarse por llorar de niño. Aprender a tragar el nudo en la garganta para no emitir ni un sonido.' },
+          { label: 'VERGÜENZA', t: 'Burlarse por llorar de niño. Aprender a tragar el nudo en la garganta para no emitir ni un sonido.', lookAt: worldOf(-41.5, 1.35, 6.45), camSpeed: 2.2 },
           { pause: 2900 },
-          { label: 'AISLAMIENTO', t: 'Un pupitre al fondo del salón. Hacerlo todo perfecto —una carta, una tarea, una recarga— para merecer cariño.' },
+          { label: 'AISLAMIENTO', t: 'Un pupitre al fondo del salón. Hacerlo todo perfecto —una carta, una tarea, una recarga— para merecer cariño.', lookAt: worldOf(-38.0, 1.15, 7.15), camSpeed: 2.2 },
           { pause: 2800 },
-          { label: 'SILENCIO', t: 'Una silla vacía junto a una ventana encendida. Ya nadie pregunta nada.' },
+          { label: 'SILENCIO', t: 'Una silla vacía junto a una ventana encendida. Ya nadie pregunta nada.', lookAt: worldOf(-34.5, 1.35, 7.75), camSpeed: 2.1 },
           { pause: 2900 },
-          { t: 'No fue frialdad. Fue un niño sensible aprendiendo a no dar problemas mientras por dentro sentía demasiado.' },
+          { t: 'No fue frialdad. Fue un niño sensible aprendiendo a no dar problemas mientras por dentro sentía demasiado.', lookAt: worldOf(-39.5, 1.35, 6.9), camSpeed: 1.7 },
           { pause: 2900 },
-          { who: 'Tú', t: 'Me volví callado… como quien cuida algo frágil para que nadie más lo juzgue.' },
+          { who: 'Tú', t: 'Me volví callado… como quien cuida algo frágil para que nadie más lo juzgue.', lookAt: worldOf(-39.5, 1.35, 6.9), camSpeed: 1.6 },
           { pause: 2800 },
         ],
         () => {
@@ -3782,7 +3769,7 @@ try {
           chime(560);
           showMsg('Torre del pasado · Un recuerdo de 01/11/2025 brilla junto a la ventana (E)');
         },
-        { x: -39.8, y: 1.35, z: 6.7 }
+        { x: -45.0, y: 1.45, z: 6.5 }
       );
     }
 
@@ -4022,7 +4009,7 @@ try {
           storyFlag('ch6_gente', 1);
           doneMsg(left('Identidad observada'));
         },
-        { x: 7, y: 1.35, z: 7.9 }
+        { x: 7, y: 1.35, z: 6.45 }
       );
     }
 
@@ -4091,12 +4078,12 @@ try {
           { pause: 2400 },
           { who: 'Inscripción', t: '«No puedes recordar el futuro porque todavía no ha ocurrido.»' },
           { pause: 3800 },
-          { t: 'Al fondo, dos ventanales opuestos miran al cielo abierto, y al este se extiende la ciudad.', lookAt: worldOf(56, TOP + 2.0, 0) },
+          { t: 'Junto al barandal del sur brilla el recuerdo de dos ventanas opuestas; después podrás acercarte al ventanal del este.', lookAt: worldOf(42.5, TOP + 1.4, 6.6) },
           { pause: 2300 },
         ],
         () => {
           storyFlag('ch6_frase', 1);
-          showMsg('Mira el recuerdo de las ventanas opuestas junto al barandal · E');
+          showMsg('Primero mira el recuerdo de las ventanas opuestas junto al barandal sur (E)');
         },
         { x: 47.2, y: TOP + 0.15, z: 0 }
       );
@@ -4322,6 +4309,13 @@ try {
             e.preventDefault();
             e.stopPropagation();
             p.run();
+          } else {
+            const vp = P('ventana');
+            if (vp && FL().ch6_frase && !FL().ch6_ventanas && Math.hypot(S.x - wx(vp), S.z - wz(vp)) < vp.r + 1.2) {
+              e.preventDefault();
+              e.stopPropagation();
+              showMsg('Primero examina el recuerdo de las dos ventanas opuestas junto al barandal sur (E)');
+            }
           }
         } else if (active() && nearGap()) {
           e.preventDefault();
@@ -4386,8 +4380,10 @@ try {
         }
         if (!S.on || CIN.on || PR.on || M6.busy) return;
         if (!M6.on) {
+          if (isAct && !M6.built && !M6.preloadStarted && !M6.busy) {
+            preloadChapter().catch((e) => console.warn('Capítulo VI (precarga):', e));
+          }
           if (isAct && nearGap()) {
-            if (!M6.built && !M6.preloadStarted && !M6.busy) preloadChapter().catch((e) => console.warn('Capítulo VI (precarga):', e));
             if (M6.near !== 'gap') {
               M6.near = 'gap';
               showMsg('Torres de cristal · E: entrar');
@@ -4408,11 +4404,19 @@ try {
             showMsg(p.name + ' · E: examinar');
           }
         } else {
-          M6.near = '';
-          if (performance.now() > M6.hintAt) {
-            M6.hintAt = performance.now() + 14000;
-            const t = nearestPend();
-            if (t && !FL().ch6_complete) showMsg('Algo espera ' + dirTxt(wx(t) - S.x, wz(t) - S.z) + ' · ' + Math.round(Math.hypot(wx(t) - S.x, wz(t) - S.z)) + ' m');
+          const vp = P('ventana');
+          if (vp && FL().ch6_frase && !FL().ch6_ventanas && Math.hypot(S.x - wx(vp), S.z - wz(vp)) < vp.r + 0.8) {
+            if (M6.near !== 'need_ventanas') {
+              M6.near = 'need_ventanas';
+              showMsg('Antes de mirar al horizonte, examina las dos ventanas opuestas (luz dorada al sur · E)');
+            }
+          } else {
+            M6.near = '';
+            if (performance.now() > M6.hintAt) {
+              M6.hintAt = performance.now() + 14000;
+              const t = nearestPend();
+              if (t && !FL().ch6_complete) showMsg('Algo espera ' + dirTxt(wx(t) - S.x, wz(t) - S.z) + ' · ' + Math.round(Math.hypot(wx(t) - S.x, wz(t) - S.z)) + ' m');
+            }
           }
         }
       } catch (e) {
@@ -4552,7 +4556,7 @@ try {
       if (!f.ch6_bridge) return 'Cruza el puente de cristal hacia la segunda torre.';
       if (futN() < 4) return 'Mira cada uno de los cuatro futuros. Observa cómo cambian. (' + futN() + '/4)';
       if (!f.ch6_frase) return 'Sube la escalera de cristal hasta el último piso.';
-      return f.ch6_ventanas ? 'Acércate al ventanal del este y mira hacia el horizonte (E).' : 'Mira el recuerdo de las ventanas opuestas junto al barandal (E).';
+      return f.ch6_ventanas ? 'Acércate al ventanal del este y mira hacia el horizonte (E).' : 'Paso obligado: ve al barandal sur y examina las dos ventanas opuestas (luz dorada · E).';
     };
 
     const oM = typeof bgMission === 'function' ? bgMission : () => ({ title: 'Explora la isla', clue: '' });

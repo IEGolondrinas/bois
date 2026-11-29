@@ -233,3 +233,19 @@ window.__boisMergeStaticGroup=function(rootGroup){
  });
  return mergedMeshes;
 };
+
+// Parche r128: THREE.Frustum.intersectsObject ignora im.boundingSphere y usa geometry.boundingSphere en (0,0,0),
+// lo que ocultaba bancos del parque, puertas/ventanas de casas y escaleras cuando el origen salía de pantalla.
+if(typeof THREE!=='undefined'&&THREE.Frustum&&THREE.Frustum.prototype&&!THREE.Frustum.prototype.__boisInstPatched){
+ const _origIntersectsObject=THREE.Frustum.prototype.intersectsObject;
+ const _instWorldSphere=new THREE.Sphere();
+ THREE.Frustum.prototype.intersectsObject=function(object){
+  if(object&&object.isInstancedMesh&&object.boundingSphere){
+   _instWorldSphere.copy(object.boundingSphere).applyMatrix4(object.matrixWorld);
+   return this.intersectsSphere(_instWorldSphere);
+  }
+  return _origIntersectsObject.call(this,object);
+ };
+ THREE.Frustum.prototype.__boisInstPatched=true;
+}
+

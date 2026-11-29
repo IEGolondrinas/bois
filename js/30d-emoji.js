@@ -55,7 +55,7 @@ ejEl.querySelector('#ejClose').onclick=ejHide;
 document.addEventListener('keydown',e=>{if(ej.open&&e.code==='Escape'){e.preventDefault();e.stopPropagation();ejHide()}});
 function ejBuild(){
   if(ej.board||typeof PR==='undefined'||!PR.geo||!PR.scene)return;
-  const g=PR.geo,c={i:5,j:4};let x=g.O+c.i*g.CW+g.CW/2,z=g.O+c.j*g.CW+g.CW/2;
+  const g=PR.geo,c=(g.rooms&&g.rooms.emoji)?g.rooms.emoji:(g.N<=7?{i:4,j:2}:{i:5,j:4}),sc_c=(g.N/2|0);let x=g.O+c.i*g.CW+g.CW/2,z=g.O+c.j*g.CW+g.CW/2;
   const nearCh5=(px,pz)=>Array.isArray(window.__boisCh5Pts)&&window.__boisCh5Pts.some(p=>Math.hypot(px-p.x,pz-p.z)<6);
   const O=[[0,0],[2.6,0],[-2.6,0],[0,2.6],[0,-2.6],[4,4],[-4,4]];for(const o of O)if(!g.hit(x+o[0],z+o[1])&&!nearCh5(x+o[0],z+o[1])){x+=o[0];z+=o[1];break}
   const fy=g.fyAt(x,z),cv=document.createElement('canvas');cv.width=280;cv.height=400;
@@ -66,7 +66,7 @@ function ejBuild(){
   const gl=new THREE.Mesh(new THREE.SphereGeometry(.9,12,10),new THREE.MeshBasicMaterial({color:0xffe3a8,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false}));gl.position.y=1.45;
   const sh=new THREE.Mesh(new THREE.CircleGeometry(.52,14),new THREE.MeshBasicMaterial({color:0x050b0d,transparent:true,opacity:.32,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;
   for(const sx of[-.4,.4]){const l=new THREE.Mesh(legGeo,wood);l.position.set(sx,.4,-.05);grp.add(l)}
-  grp.add(sh,bk,pan,gl);grp.position.set(x,fy,z);grp.rotation.y=Math.atan2(g.O+5*g.CW+g.CW/2-x,g.O+5*g.CW+g.CW/2-z);
+  grp.add(sh,bk,pan,gl);grp.position.set(x,fy,z);grp.rotation.y=Math.atan2(g.O+sc_c*g.CW+g.CW/2-x,g.O+sc_c*g.CW+g.CW/2-z);
   grp.traverse(o=>{if(o.isMesh){o.updateMatrix();o.matrixAutoUpdate=false}});grp.updateMatrix();grp.matrixAutoUpdate=false;
   PR.scene.add(grp);g.CB.push([x-.5,x+.5,z-.3,z+.3]);ej.board={x,z,grp};
 }

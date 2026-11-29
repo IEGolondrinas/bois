@@ -138,6 +138,12 @@ function bgBuildBase(){
  x.fillStyle='rgba(150,70,55,.95)';x.strokeStyle='rgba(60,25,20,.8)';x.lineWidth=.6;
  for(let v=0;v<NV;v++){if(wmRaw[v]<248)continue;const bx=P(pos[v*3]),bz=P(pos[v*3+2]);x.fillRect(bx-1.6,bz-1.6,3.4,3.4)}
  x.fillStyle='rgba(205,232,238,.95)';x.strokeStyle='#27414a';x.lineWidth=1.5;for(const t of[[-46.67,-24.97,-27.23,-6.53],[-10.09,11.61,-26.6,-5.9]]){x.fillRect(P(t[0]),P(t[2]),(t[1]-t[0])/k,(t[3]-t[2])/k);x.strokeRect(P(t[0]),P(t[2]),(t[1]-t[0])/k,(t[3]-t[2])/k)}
+ // Puente vehicular y peatonal sobre el mar (visible en el mapa y el minimapa)
+ x.save();x.translate(P(99),P(-174.4));x.rotate(-.98283);
+ const brL=140.7/k,brW=Math.max(3,9.8/k);
+ x.fillStyle='#343b42';x.strokeStyle='#e5dfd0';x.lineWidth=1.1;x.fillRect(-brL/2,-brW/2,brL,brW);x.strokeRect(-brL/2,-brW/2,brL,brW);
+ x.fillStyle='#f0c93a';x.fillRect(-brL/2+2,-.45,brL-4,.9);
+ x.restore();
  x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;for(let g=100;g<1000;g+=100){x.beginPath();x.moveTo(g/k,0);x.lineTo(g/k,W);x.moveTo(0,g/k);x.lineTo(W,g/k);x.stroke()}
  return c}
 function bgSyncFog(force){

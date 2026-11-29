@@ -15,7 +15,7 @@ ok(/ground\s*=\s*__g0/.test(c6)&&/blocked\s*=\s*__b0/.test(c6)&&/stepSurface\s*=
 ok(/function floorY\(x,\s*z\)[\s\S]*?\(k\s*\+\s*f\)\s*\*\s*RISE/.test(c6),'primer escalón progresivo');
 ok(/function chair\(p,\s*x,\s*z,\s*ry,\s*m,\s*collide\s*=\s*false\)/.test(c6)&&/if\s*\(collide\)\s*M6\.props\.push/.test(c6),'sillas con colisión opcional');
 ok(/M6\.decorCity\s*=\s*im/.test(c6)&&/M6\.decorCity\.material\.color/.test(c6),'segunda fila de ciudad sigue la niebla');
-ok(/const gauze\s*=[\s\S]*?\[140,\s*0?\.68\][\s\S]*?\[420,\s*0?\.78\]/.test(c6),'reducción de capas verticales de niebla');
+ok(/const gauze\s*=\s*\[\s*\]/.test(c6)&&!/\[140,\s*0?\.68\]/.test(c6),'se eliminan las capas verticales de niebla sobre la ciudad lejana');
 ok(/const PN\s*=\s*tc\s*\?\s*24\s*:\s*48/.test(c6),'nubes ambientales reducidas');
 ok(/M6\.markerRAF/.test(c6)&&/startMarkerSpin/.test(c6),'marcador no mantiene RAF permanente');
 ok(/function preloadChapter/.test(c6)&&/requestIdleCallback/.test(c6)&&/M6\.preloadPerf/.test(c6),'Capítulo VI tiene precarga anticipada en idle con perfil');

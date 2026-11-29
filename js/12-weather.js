@@ -70,7 +70,7 @@ function strike(){const cp=cam.position,far=Math.random()<.3,ang=Math.random()*6
    if(d<180||d>950)continue;const gy=ground(qx,qz,500);if(gy-hAt(qx,qz)>14){x=qx;z=qz;ey=gy;roof=true;break}}}
  const dx=x-cp.x,dz=z-cp.z,d=Math.hypot(dx,dz),top=[x+(Math.random()-.5)*120,440+Math.random()*80,z+(Math.random()-.5)*120],end=[x,ey,z],segs=[];
  if(!far){jag(top,end,70,6,segs);for(let b=0;b<3;b++){const i=2*(Math.random()*(segs.length/2-4)|0)+2,p=segs[i],e=[p[0]+(Math.random()-.5)*160,Math.max(ey,p[1]-90-Math.random()*160),p[2]+(Math.random()-.5)*160];jag(p,e,45,4,segs)}
-  const pos=[],w=1.6+d*.0055;for(let i=0;i<segs.length;i+=2){const a=segs[i],b=segs[i+1],mx=(a[0]+b[0])/2-cp.x,my=(a[1]+b[1])/2-cp.y,mz=(a[2]+b[2])/2-cp.z,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+  const pos=[],w=.26+d*.0011;for(let i=0;i<segs.length;i+=2){const a=segs[i],b=segs[i+1],mx=(a[0]+b[0])/2-cp.x,my=(a[1]+b[1])/2-cp.y,mz=(a[2]+b[2])/2-cp.z,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
    let sx=uy*mz-uz*my,sy=uz*mx-ux*mz,sz=ux*my-uy*mx;const l=Math.hypot(sx,sy,sz)||1;sx=sx/l*w;sy=sy/l*w;sz=sz/l*w;
    pos.push(a[0]-sx,a[1]-sy,a[2]-sz,a[0]+sx,a[1]+sy,a[2]+sz,b[0]+sx,b[1]+sy,b[2]+sz,a[0]-sx,a[1]-sy,a[2]-sz,b[0]+sx,b[1]+sy,b[2]+sz,b[0]-sx,b[1]-sy,b[2]-sz)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));

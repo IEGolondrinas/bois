@@ -7,6 +7,8 @@ const CAR = {
   frontWheels: [],
   lights: [],
   wipers: [],
+  windshield: null,
+  windshieldTrim: null,
   eyeAnchor: null,
   steerPivot: null,
   speedNeedle: null,
@@ -417,20 +419,20 @@ function buildCar() {
     add(new THREE.BoxGeometry(0.028, 0.032, 0.84), trim, sx * 0.61, 1.48, 0.28);
   }
 
-  // Parabrisas y medallón
-  add(new THREE.BoxGeometry(1.18, 0.60, 0.016), glassMat, 0, 1.26, -0.325, 0.76, 0, 0);
-  add(new THREE.BoxGeometry(1.20, 0.032, 0.032), trim, 0, 1.065, -0.525, 0.76, 0, 0);
+  // Parabrisas y medallón (se amplían al llover para mejor visibilidad en cabina)
+  CAR.windshield = add(new THREE.BoxGeometry(1.24, 0.66, 0.016), glassMat, 0, 1.27, -0.33, 0.76, 0, 0);
+  CAR.windshieldTrim = add(new THREE.BoxGeometry(1.26, 0.032, 0.032), trim, 0, 1.055, -0.53, 0.76, 0, 0);
   add(new THREE.BoxGeometry(1.14, 0.56, 0.016), glassMat, 0, 1.27, 0.87, -0.73, 0, 0);
   add(new THREE.BoxGeometry(1.16, 0.032, 0.032), trim, 0, 1.065, 1.05, -0.73, 0, 0);
 
-  // Limpiaparabrisas articulados (se mueven con la lluvia)
-  for (const wx of [-0.26, 0.18]) {
+  // Limpiaparabrisas articulados (se mueven y alargan barrido con la lluvia)
+  for (const wx of [-0.28, 0.18]) {
     const wp = new THREE.Group();
     wp.userData.noMerge = true;
-    wp.position.set(wx, 1.075, -0.55);
+    wp.position.set(wx, 1.06, -0.55);
     wp.rotation.set(0.76, 0, 0);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.015, 0.018), trim);
-    arm.position.set(0.18, 0.02, 0.01);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.015, 0.018), trim);
+    arm.position.set(0.22, 0.02, 0.01);
     wp.add(arm);
     body.add(wp);
     CAR.wipers.push(wp);
@@ -917,10 +919,10 @@ function carEvaluateSpot(x, z, yaw, yRef) {
     const qx = x + wx, qz = z + wz;
     let bad = Math.abs(qx) > 490 || Math.abs(qz) > 490;
     if (!bad && gyFn) {
-      const surface = gyFn(qx, qz, yRef + 0.85);
-      if (!Number.isFinite(surface) || surface < WL - 0.35 || surface - yRef > 1.15) bad = true;
+      const surface = gyFn(qx, qz, yRef + 2.2);
+      if (!Number.isFinite(surface) || surface < WL - 0.35 || surface - yRef > 2.05) bad = true;
     }
-    if (!bad && blFn && blFn(qx, yRef, qz)) bad = true;
+    if (!bad && blFn && blFn(qx, yRef + 0.55, qz)) bad = true;
     if (bad) {
       hits++;
       if (lz < -0.5) frontHit++;
@@ -1266,18 +1268,18 @@ function radioFrame() {
 
 const CAR_CFG = {
   m: 1100, Iz: 1650, a: 1.15, b: 1.19, L: 2.34, h: 0.52, R: 0.32, Cf: 64000, Cr: 72000,
-  idle: 900, redline: 6600, eff: 0.85, gears: [0, 13.5, 9.0, 6.6, 5.4, 4.5], rev: 11, vmax: 35, revMax: 9,
+  idle: 900, redline: 6600, eff: 0.88, gears: [0, 15.6, 10.2, 7.2, 5.7, 4.7], rev: 13.0, vmax: 35, revMax: 9.5,
   kd: 0.52, rr: 0.018, brakeG: 8.6
 };
 function carTorque(rpm) {
   const x = (rpm - 4200) / 4200;
-  return 150 * Math.max(0.3, 1 - 0.55 * x * x);
+  return 175 * Math.max(0.36, 1 - 0.52 * x * x);
 }
 function carSurface(x, z) {
-  let mu = 0.92, rr = CAR_CFG.rr;
-  if (hAt(x, z) < WL + 0.55) { mu = 0.72; rr = 0.045; }
+  let mu = 0.94, rr = CAR_CFG.rr;
+  if (hAt(x, z) < WL + 0.55) { mu = 0.76; rr = 0.042; }
   const w = (typeof WX !== 'undefined' && WX.st && WX.st.rain) || 0;
-  if (w > 0) mu *= 1 - 0.3 * Math.min(1, w);
+  if (w > 0) mu = Math.max(0.74, mu * (1 - 0.2 * Math.min(1, w)));
   return { mu: mu, rr: rr, sand: rr > 0.03 };
 }
 function carResetDyn() {
@@ -1294,8 +1296,8 @@ function carWheelGround() {
   let sum = 0;
   for (let i = 0; i < 4; i++) {
     const p = carWheelWorld(i, __cwwTmp);
-    let h = ground(p[0], p[1], CAR.y + 0.75);
-    if (!isFinite(h) || h - CAR.y > 1.05) h = CAR.y;
+    let h = ground(p[0], p[1], CAR.y + 1.85);
+    if (!isFinite(h) || h - CAR.y > 1.95) h = CAR.y;
     __cwh[i] = h;
     sum += h;
   }
@@ -1382,7 +1384,7 @@ function carStep(dt) {
     const Fzr = Math.max(m * g9 * 0.18, m * g9 * C.a / C.L + m * CAR.ax * C.h / C.L);
     const Fmf = sf.mu * Fzf, Fmr = sf.mu * Fzr;
     let Fxr = Fd;
-    if (Math.abs(Fxr) > Fmr * 0.96) { Fxr = Math.sign(Fxr) * Fmr * 0.88; spin = true; }
+    if (Math.abs(Fxr) > Fmr * 1.12) { Fxr = Math.sign(Fxr) * Fmr * 1.05; spin = true; }
     const FbT = brk * C.brakeG * m, shR = 0.85 * Fzr / (Fzf + Fzr);
     const Fbf = Math.min(FbT * (1 - shR), Fmf * 0.97);
     let Fbr = Math.min(FbT * shR, Fmr * 0.97);
@@ -1400,7 +1402,7 @@ function carStep(dt) {
       Fyr = lockR ? -Fmr * latR / Math.hypot(latR, Math.max(au, 0.8)) : -capR * Math.tanh(C.Cr * ar / capR);
       slipMax = Math.max(slipMax, Math.abs(ar), Math.abs(af) * 0.8);
     }
-    const drag = C.kd * u * au, slope = grounded ? m * g9 * Math.sin(pitchT) : 0;
+    const drag = C.kd * u * au, slope = grounded ? m * g9 * Math.sin(pitchT) * 0.78 : 0;
     const aU = ((grounded ? Fxr : 0) - drag - slope - Fyf * sd) / m + v * r;
     const dec = (grounded ? ((Fbf + Fbr) + sf.rr * m * g9) : 0) / m * h;
     const uNB = u + aU * h;
@@ -1524,7 +1526,7 @@ function carStep(dt) {
 
   if (grounded && hitN < 1) {
     const g2 = carWheelGround();
-    if (g2 - CAR.y > 0.95 + Math.abs(CAR.speed) * dt * 0.85) {
+    if (g2 - CAR.y > 1.75 + Math.abs(CAR.speed) * dt * 1.25) {
       CAR.x = ox; CAR.z = oz; hitN = Math.abs(CAR.speed); CAR.speed *= -0.18; CAR.v *= 0.3;
     }
   }
@@ -1577,11 +1579,26 @@ function carStep(dt) {
   if (CAR.radioLedMat) {
     CAR.radioLedMat.emissiveIntensity = CAR.radio > 0 ? 0.95 : 0;
   }
+  const rain = (typeof WX !== 'undefined' && WX.st && WX.st.rain) || 0;
+  const rainGrow = rain > 0.15 ? Math.min(1, (rain - 0.15) / 0.45) : 0;
+  if (CAR.windshield) {
+    const tgtSx = 1 + 0.16 * rainGrow, tgtSy = 1 + 0.24 * rainGrow;
+    CAR.windshield.scale.x += (tgtSx - CAR.windshield.scale.x) * Math.min(1, dt * 4);
+    CAR.windshield.scale.y += (tgtSy - CAR.windshield.scale.y) * Math.min(1, dt * 4);
+    CAR.windshield.position.y += ((1.27 + 0.045 * rainGrow) - CAR.windshield.position.y) * Math.min(1, dt * 4);
+  }
+  if (CAR.windshieldTrim) {
+    CAR.windshieldTrim.scale.x += ((1 + 0.16 * rainGrow) - CAR.windshieldTrim.scale.x) * Math.min(1, dt * 4);
+    CAR.windshieldTrim.position.y += ((1.055 - 0.035 * rainGrow) - CAR.windshieldTrim.position.y) * Math.min(1, dt * 4);
+  }
   if (CAR.wipers.length) {
-    const rain = (typeof WX !== 'undefined' && WX.st && WX.st.rain) || 0;
+    for (const wp of CAR.wipers) {
+      const ws = 1 + 0.22 * rainGrow;
+      wp.scale.x += (ws - wp.scale.x) * Math.min(1, dt * 4);
+    }
     if (rain > 0.15) {
-      CAR.wiperPhase += dt * (2.6 + rain * 2.2);
-      const ang = (Math.sin(CAR.wiperPhase) * 0.5 + 0.5) * 0.85;
+      CAR.wiperPhase += dt * (2.8 + rain * 2.2);
+      const ang = (Math.sin(CAR.wiperPhase) * 0.5 + 0.5) * (0.95 + 0.16 * rainGrow);
       for (const wp of CAR.wipers) wp.rotation.z = ang;
     } else if (Math.abs(CAR.wipers[0].rotation.z) > 0.01) {
       for (const wp of CAR.wipers) wp.rotation.z *= Math.max(0, 1 - dt * 6);

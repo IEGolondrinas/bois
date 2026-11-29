@@ -44,7 +44,7 @@ t(meshes(sb.figure(P,4,0,1.7,0xcfe3f2,0,.3)).length===21,'las siluetas muy tenue
  t(/function floorY\(x,\s*z\)[\s\S]*?\(k\s*\+\s*f\)\s*\*\s*RISE/.test(c6),'la primera parte de la escalera tiene transición progresiva');
  t(/function chair\(p,\s*x,\s*z,\s*ry,\s*m,\s*collide\s*=\s*false\)/.test(c6)&&/if\s*\(collide\)\s*M6\.props\.push/.test(c6),'la colisión de sillas es opcional');
  t(/M6\.decorCity\s*=\s*im/.test(c6)&&/M6\.decorCity\.material\.color/.test(c6),'la segunda fila de ciudad recibe atenuación de niebla');
- t(/const gauze\s*=[\s\S]*?\[140,\s*0?\.68\][\s\S]*?\[420,\s*0?\.78\]/.test(c6),'se reducen las capas verticales de niebla');
+ t(/const gauze\s*=\s*\[\s*\]/.test(c6)&&!/\[140,\s*0?\.68\]/.test(c6),'se eliminan las capas verticales de niebla sobre la ciudad lejana');
  t(/const PN\s*=\s*tc\s*\?\s*24\s*:\s*48/.test(c6),'se reduce el número de nubes móviles');
  t(/M6\.markerRAF/.test(c6)&&/startMarkerSpin/.test(c6),'el marcador no mantiene un RAF infinito');
  t(/setValueAtTime\(0,\s*t\)/.test(c6)&&/setValueAtTime\(v,\s*t\)/.test(c6),'el audio ambiente evita ramps desde un valor indefinido');

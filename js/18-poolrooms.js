@@ -1,36 +1,65 @@
-/* BOIS.IO · 18-poolrooms.js — Poolrooms Remastered (Nivel 37 · Dream Pools)
-   Arquitectura surrealista y liminal: mega-atrios de 48×48 m con bóvedas de 10.6 m, galerías de columnatas
-   inundadas, pasillos estrechos laberínticos, piscinas escalonadas estilo baño romano, tobogán/chute acuático,
-   puentes sobre el agua, escaleras imposibles, tragaluces solares dorados y neblina turquesa luminosa.
+/* BOIS.IO · 18-poolrooms.js — Poolrooms Remastered (Nivel 37 · Laberinto de Checkpoints)
+   Versión v194 · Laberinto prediseñado de 7×7 salas (126×126 m) hacia el santuario de las 5 Palabras:
+   luces fluorescentes progresivas que funcionan como checkpoints luminosos etapa por etapa,
+   atrio de llegada, pasillos estrechos con arcos, piscinas romanas escalonadas, columnata inundada,
+   cúpula de reflejo celeste y santuario cálido final. Sin animales ni colisiones rotas.
    Optimizado: pilares instanciados (3 llamadas), agua/cáusticas/haces por chunk, culling espacial,
    selección de luces sin asignaciones y precarga completa sin tirones. */
 const PR=(()=>{
- const PY=-300,CW=24,N=11,O=-N*CW/2,WH=5.8,WH_ATRIUM=10.6,WH_GALLERY=7.2,WH_CORR=3.9,TW=.45,K=touch?3:6;
+ const PY=-300,CW=18,N=7,O=-N*CW/2,WH=5.8,WH_ATRIUM=9.2,WH_GALLERY=7.0,WH_CORR=4.2,TW=.45,K=touch?3:6;
  const hs=(a,b)=>{const s=Math.sin(a*127.1+b*311.7+7.7)*43758.5453;return s-Math.floor(s)};
- // Mega-atrios (2×2 celdas abiertas) y galerías largas (2×1 o 1×2 celdas abiertas)
- const atriumId=(i,j)=>(i>=2&&i<=3&&j>=2&&j<=3)?'NW':(i>=7&&i<=8&&j>=7&&j<=8)?'SE':null;
- const galleryId=(i,j)=>((i===3||i===4)&&j===5)?'GW':((i===6||i===7)&&j===5)?'GE':(i===5&&(j===2||j===3))?'GN':null;
- const macroId=(i,j)=>atriumId(i,j)||galleryId(i,j)||null;
- const roomH=(i,j)=>atriumId(i,j)?WH_ATRIUM:galleryId(i,j)?WH_GALLERY:(ty(i,j)===4?WH_CORR:WH);
+
+ // Mapa prediseñado 7×7 (i=col X, j=row Z):
  // Tipos: 0=sala seca/paseo, 1=piscina escalonada baja, 2=piscina profunda/tobogán, 3=columnata inundada, 4=pasillo estrecho, 5=plataforma escalonada
- const ty=(i,j)=>{
-  if(i===5&&j===5)return 0;
-  if(i===5&&j===4)return 0;
-  if(atriumId(i,j))return 3;
-  const g=galleryId(i,j);
-  if(g==='GW'||g==='GN')return 3;
-  if(g==='GE')return 1;
-  const r=hs(i+2,j+5);
-  return r<.17?0:r<.41?1:r<.60?2:r<.77?3:r<.90?4:5;
+ const ROOM_TYPE={
+  '3,3':0,'3,2':0,'2,2':4,'1,2':0,
+  '4,2':0,'4,1':5,'2,1':1,
+  '1,3':3,'0,3':2,'1,4':1,
+  '1,5':4,'1,6':1,'2,6':0,'2,5':3,'3,5':3,
+  '4,5':5,'5,5':2,'5,4':3,'5,3':4,'5,2':0,
+  '6,3':1,'6,2':0
  };
- const INS=[0,3.2,2.2],DEP=[0,1.65,2.75];
- const skyRoom=(i,j,t)=>{
-  if(i===5&&j===5)return true;
-  if(atriumId(i,j))return true;
-  if(galleryId(i,j))return true;
-  return (t===0||t===3)&&hs(i+11,j+17)>.72;
+ // Etapa de checkpoint (0=inicio siempre iluminado, 1=tramo sala vacía, 2=tramo piscina pequeña, 3=tramo cielo reflejado, 4=tramo santuario 5 palabras)
+ const ROOM_CP={
+  '3,3':0,'3,2':0,'4,2':0,'4,1':0,
+  '2,2':1,'2,1':1,'1,2':1,'1,3':1,'0,3':1,
+  '1,4':2,'1,5':2,'1,6':2,'2,6':2,'2,5':2,
+  '3,5':3,'4,5':3,'5,5':3,'5,4':3,
+  '5,3':4,'5,2':4,'6,3':4,'6,2':4
  };
- const P={on:false,D:6.5,ret:[0,0],scene:null,built:false,loadState:'idle',loadPromise:null,chunks:[],pillars:null};
+ // Aristas abiertas entre celdas adyacentes del laberinto (sin atajos accidentales)
+ const EDGE_SET=new Set([
+  '3,3|3,2','3,2|2,2','2,2|1,2',
+  '3,2|4,2','4,2|4,1','2,2|2,1',
+  '1,2|1,3','1,3|0,3','1,3|1,4',
+  '1,4|1,5','1,5|1,6','1,6|2,6','1,5|2,5','2,5|3,5',
+  '3,5|4,5','4,5|5,5','5,5|5,4','5,4|5,3','5,3|5,2',
+  '5,3|6,3','6,3|6,2'
+ ]);
+ const hasEdge=(i0,j0,i1,j1)=>EDGE_SET.has(i0+','+j0+'|'+i1+','+j1)||EDGE_SET.has(i1+','+j1+'|'+i0+','+j0);
+ const keyIJ=(i,j)=>i+','+j;
+ const cpAt=(i,j)=>{const k=keyIJ(i,j);return ROOM_CP[k]!==undefined?ROOM_CP[k]:1};
+ const atriumId=(i,j)=>(i===3&&j===3)?'START':(i===5&&j===2)?'SANCTUARY':null;
+ const galleryId=(i,j)=>(i===3&&j===5)?'SKY':null;
+ const ty=(i,j)=>{const k=keyIJ(i,j);if(ROOM_TYPE[k]!==undefined)return ROOM_TYPE[k];const r=hs(i+2,j+5);return r<.3?0:r<.65?1:4};
+ const roomH=(i,j)=>atriumId(i,j)?WH_ATRIUM:galleryId(i,j)?WH_GALLERY:(ty(i,j)===4?WH_CORR:WH);
+ const INS=[0,2.5,1.9],DEP=[0,1.45,2.25];
+ const skyRoom=(i,j,t)=>!!(atriumId(i,j)||galleryId(i,j)||(i===5&&j===5));
+
+ const ROOMS={
+  start:{i:3,j:3},
+  empty:{i:1,j:2},
+  small:{i:1,j:4},
+  sky:{i:3,j:5},
+  table:{i:5,j:2},
+  emoji:{i:4,j:2},
+  note_steven:{i:4,j:1},
+  note_sara:{i:2,j:1},
+  note_valeria:{i:2,j:6},
+  note_prof:{i:6,j:2}
+ };
+
+ const P={on:false,D:6.5,ret:[0,0],retYaw:0,scene:null,built:false,loadState:'idle',loadPromise:null,chunks:[],pillars:null};
  const loadLog=window.__boisPoolroomsLoad=window.__boisPoolroomsLoad||{version:'v194',state:'idle',stages:[],started:0,ended:0,totalMs:0,error:null};
  const loadMark=(name,ms,extra)=>{const e={name,ms:+ms.toFixed(2)};if(extra&&typeof extra==='object')Object.assign(e,extra);loadLog.stages.push(e);return e};
 
@@ -41,7 +70,7 @@ const PR=(()=>{
  const G={},CB=[],WT=[],FXS=[],SKY=[],CYL=[],STP=[],keyOf=(ci,cj)=>ci+'_'+cj;
  const grpOf=(ci,cj,k)=>{const kk=keyOf(ci,cj);let c=G[kk];if(!c)c=G[kk]={ci,cj,g:{}};let g=c.g[k];if(!g)g=c.g[k]={p:[],n:[],u:[],c:[]};return g};
  const chunkOf=(x,z)=>[Math.max(0,Math.min(2,Math.floor((x-O)/(3*CW)))),Math.max(0,Math.min(2,Math.floor((z-O)/(3*CW))))];
- let curY=PY;
+ let curY=PY,cpStage=0;
  const stp=(x0,x1,z0,z1,top)=>STP.push([x0,x1,z0,z1,top]);
  const ts=2,vw=y=>(y-PY)/4;
  const quad=(g,A,B,C,D,nx,ny,nz,uv,col)=>{
@@ -62,10 +91,10 @@ const PR=(()=>{
  }
  const col_=(a,b,c,d)=>CB.push([a,b,c,d]);
  const rimk={t:'rim',s:'rim',b:'rim'};
- const pil=(cx,cz,top,base,r)=>{const rr=r||.56;CYL.push({x:cx,z:cz,top,r:rr,base:base===undefined?PY:base});col_(cx-rr-.14,cx+rr+.14,cz-rr-.14,cz+rr+.14)};
+ const pil=(cx,cz,top,base,r)=>{const rr=r||.52;CYL.push({x:cx,z:cz,top,r:rr,base:base===undefined?PY:base});col_(cx-rr-.14,cx+rr+.14,cz-rr-.14,cz+rr+.14)};
  const mbox=(x0,y0,z0,x1,y1,z1,c)=>box('m',x0,y0,z0,x1,y1,z1,false,c);
  const sign=(x,y,z,face,idx)=>{
-  const[ci,cj]=chunkOf(x,z),g=grpOf(ci,cj,'sg'),w=.92,h=.24,u0=(idx%2)*.5,v0=1-(1+(idx>>1))*.5,uv=[[u0,v0],[u0+.5,v0],[u0+.5,v0+.5],[u0,v0+.5]];
+  const[ci,cj]=chunkOf(x,z),g=grpOf(ci,cj,'sg'),w=.86,h=.22,u0=(idx%2)*.5,v0=1-(1+(idx>>1))*.5,uv=[[u0,v0],[u0+.5,v0],[u0+.5,v0+.5],[u0,v0+.5]];
   if(face==='z+')quad(g,[x-w,y-h,z],[x+w,y-h,z],[x+w,y+h,z],[x-w,y+h,z],0,0,1,uv);
   else if(face==='z-')quad(g,[x+w,y-h,z],[x-w,y-h,z],[x-w,y+h,z],[x+w,y+h,z],0,0,-1,uv);
   else if(face==='x+')quad(g,[x,y-h,z+w],[x,y-h,z-w],[x,y+h,z-w],[x,y+h,z+w],1,0,0,uv);
@@ -82,50 +111,34 @@ const PR=(()=>{
  }
 
  function archX(a,b,zc,mid,topH,rad,rise,springY){
-  const z0=zc-TW/2,z1=zc+TW/2,m=(a+b)/2,r=rad||5.0,spring=PY+(springY||2.65),top=PY+(topH||WH),rs=rise||1.65,n=22;
+  const z0=zc-TW/2,z1=zc+TW/2,m=(a+b)/2,r=rad||3.8,spring=PY+(springY||2.55),top=PY+(topH||WH),rs=rise||1.45,n=20;
   const F=u=>spring+rs*Math.sqrt(Math.max(0,1-Math.pow((u-m)/r,2)));
   if(m-r>a+.05){box('w',a,PY-3.2,z0,m-r,top,z1,true,null,mid);col_(a,m-r,z0-.1,z1+.1)}
   if(b>m+r+.05){box('w',m+r,PY-3.2,z0,b,top,z1,true,null,mid);col_(m+r,b,z0-.1,z1+.1)}
   for(let q=0;q<n;q++){const u0=m-r+2*r*q/n,u1=m-r+2*r*(q+1)/n;archSeg(true,u0,F(u0),u1,F(u1),top,z0,z1,mid)}
  }
  function archZ(a,b,xc,mid,topH,rad,rise,springY){
-  const x0=xc-TW/2,x1=xc+TW/2,m=(a+b)/2,r=rad||5.0,spring=PY+(springY||2.65),top=PY+(topH||WH),rs=rise||1.65,n=22;
+  const x0=xc-TW/2,x1=xc+TW/2,m=(a+b)/2,r=rad||3.8,spring=PY+(springY||2.55),top=PY+(topH||WH),rs=rise||1.45,n=20;
   const F=u=>spring+rs*Math.sqrt(Math.max(0,1-Math.pow((u-m)/r,2)));
   if(m-r>a+.05){box('w',x0,PY-3.2,a,x1,top,m-r,true,null,mid);col_(x0-.1,x1+.1,a,m-r)}
   if(b>m+r+.05){box('w',x0,PY-3.2,m+r,x1,top,b,true,null,mid);col_(x0-.1,x1+.1,m+r,b)}
   for(let q=0;q<n;q++){const u0=m-r+2*r*q/n,u1=m-r+2*r*(q+1)/n;archSeg(false,u0,F(u0),u1,F(u1),top,x0,x1,mid)}
  }
- // Arcada doble (dos arcos elegantes con pilar central) para variar los umbrales
- function twinArchX(a,b,zc,mid,topH){
-  const z0=zc-TW/2,z1=zc+TW/2,m=(a+b)/2,top=PY+(topH||WH),r=2.8,sp=PY+2.4,rs=1.35,n=14;
-  box('w',a,PY-3.2,z0,m-6.4,top,z1,true,null,mid);col_(a,m-6.4,z0-.1,z1+.1);
-  box('w',m-.8,PY-3.2,z0,m+.8,top,z1,true,null,mid);col_(m-.8,m+.8,z0-.1,z1+.1);
-  box('w',m+6.4,PY-3.2,z0,b,top,z1,true,null,mid);col_(m+6.4,b,z0-.1,z1+.1);
-  for(const c of[m-3.6,m+3.6]){const F=u=>sp+rs*Math.sqrt(Math.max(0,1-Math.pow((u-c)/r,2)));for(let q=0;q<n;q++){const u0=c-r+2*r*q/n,u1=c-r+2*r*(q+1)/n;archSeg(true,u0,F(u0),u1,F(u1),top,z0,z1,mid)}}
- }
- function twinArchZ(a,b,xc,mid,topH){
-  const x0=xc-TW/2,x1=xc+TW/2,m=(a+b)/2,top=PY+(topH||WH),r=2.8,sp=PY+2.4,rs=1.35,n=14;
-  box('w',x0,PY-3.2,a,x1,top,m-6.4,true,null,mid);col_(x0-.1,x1+.1,a,m-6.4);
-  box('w',x0,PY-3.2,m-.8,x1,top,m+.8,true,null,mid);col_(x0-.1,x1+.1,m-.8,m+.8);
-  box('w',x0,PY-3.2,m+6.4,x1,top,b,true,null,mid);col_(x0-.1,x1+.1,m+6.4,b);
-  for(const c of[m-3.6,m+3.6]){const F=u=>sp+rs*Math.sqrt(Math.max(0,1-Math.pow((u-c)/r,2)));for(let q=0;q<n;q++){const u0=c-r+2*r*q/n,u1=c-r+2*r*(q+1)/n;archSeg(false,u0,F(u0),u1,F(u1),top,x0,x1,mid)}}
- }
 
- // Piscina escalonada reutilizable (3 peldaños concéntricos de baño romano hacia el fondo)
+ // Piscina escalonada reutilizable (peldaños concéntricos de baño romano hacia el fondo)
  function buildTerracedPool(x0,x1,z0,z1,a,b,c,e,P_,mid,isWide){
   const dk={t:'fd',s:'pw',b:'pw'};
   box(dk,x0,PY-P_-.3,z0,x1,PY,c,false,null,mid);
   box(dk,x0,PY-P_-.3,e,x1,PY,z1,false,null,mid);
   box(dk,x0,PY-P_-.3,c,a,PY,e,false,null,mid);
   box(dk,b,PY-P_-.3,c,x1,PY,e,false,null,mid);
-  // 3 escalones perimetrales dentro de la piscina
-  const sw=1.15,st=Math.min(3,Math.floor(Math.min(b-a,e-c)/(sw*3)));
+  const sw=1.05,st=Math.min(3,Math.floor(Math.min(b-a,e-c)/(sw*3)));
   let ia=a,ib=b,ic=c,ie=e;
   for(let s=0;s<st;s++){
-   const yTop=PY-.38*(s+1),yBot=PY-P_-.3;
+   const yTop=PY-.36*(s+1),yBot=PY-P_-.3;
    if(yTop<=PY-P_+.18)break;
    const na=ia+sw,nb=ib-sw,nc=ic+sw,ne=ie-sw;
-   if(nb-na<2.5||ne-nc<2.5)break;
+   if(nb-na<2.2||ne-nc<2.2)break;
    const m={t:'pb',s:'pb',b:'pb'};
    box(m,ia,yBot,ic,ib,yTop,nc,false,null,mid);
    box(m,ia,yBot,ne,ib,yTop,ie,false,null,mid);
@@ -135,121 +148,69 @@ const PR=(()=>{
   }
   box({t:'pb',s:'pb',b:'pb'},ia,PY-P_-.35,ic,ib,PY-P_,ie,false,null,mid);
   WT.push([(a+b)/2,(c+e)/2,b-a,e-c,PY-P_,isWide?1:2]);
-  box(rimk,a-.34,PY,c-.34,b+.34,PY+.06,c,false,null,mid);
-  box(rimk,a-.34,PY,e,b+.34,PY+.06,e+.34,false,null,mid);
-  box(rimk,a-.34,PY,c,a,PY+.06,e,false,null,mid);
-  box(rimk,b,PY,c,b+.34,PY+.06,e,false,null,mid);
+  box(rimk,a-.32,PY,c-.32,b+.32,PY+.06,c,false,null,mid);
+  box(rimk,a-.32,PY,e,b+.32,PY+.06,e+.32,false,null,mid);
+  box(rimk,a-.32,PY,c,a,PY+.06,e,false,null,mid);
+  box(rimk,b,PY,c,b+.32,PY+.06,e,false,null,mid);
  }
 
- // Tragaluz en el techo con pozo vertical y haz solar
- function buildSkylight(x0,x1,z0,z1,cx,cz,ch,hw,warm,mid){
+ // Tragaluz en el techo con pozo vertical y luz checkpoint
+ function buildSkylight(x0,x1,z0,z1,cx,cz,ch,hw,warm,mid,cp){
   const a=cx-hw,b=cx+hw,c=cz-hw,e=cz+hw;
   box('c',x0,PY+ch,z0,x1,PY+ch+.35,c,false,null,mid);
   box('c',x0,PY+ch,e,x1,PY+ch+.35,z1,false,null,mid);
   box('c',x0,PY+ch,c,a,PY+ch+.35,e,false,null,mid);
   box('c',b,PY+ch,c,x1,PY+ch+.35,e,false,null,mid);
-  for(const[ax,ay,bx,by]of[[a,c,b,c+.25],[a,e-.25,b,e],[a,c,a+.25,e],[b-.25,c,b,e]])box('w',ax,PY+ch+.35,ay,bx,PY+ch+2.4,by,false,null,mid);
-  const g=grpOf(...chunkOf(cx,cz),'l'),y=PY+ch+2.15;
-  quad(g,[a,y,c],[b,y,c],[b,y,e],[a,y,e],0,-1,0,[[0,0],[1,0],[1,1],[0,1]],warm?[1.0,.96,.86]:[.86,.97,1.05]);
-  SKY.push({x:cx,z:cz,y:PY+ch,h:ch,w:hw*1.9});
-  FXS.push({x:cx,y:PY+ch-.25,z:cz,col:warm?0xfff1d4:0xc8efff,int:warm?2.0:1.75,sky:true,f:1,dead:false,flick:false});
- }
-
- // Mega-atrio 2×2 (48×48 m, techo de 10.6 m, gran piscina escalonada con isla central y pasarelas)
- function buildAtrium(i0,j0){
-  const x0=O+i0*CW,x1=x0+2*CW,z0=O+j0*CW,z1=z0+2*CW,cx=(x0+x1)/2,cz=(z0+z1)/2,mid=[cx,cz],ch=WH_ATRIUM;
-  const I=10,P_=1.65,a=x0+I,b=x1-I,c=z0+I,e=z1-I;
-  buildTerracedPool(x0,x1,z0,z1,a,b,c,e,P_,mid,true);
-  // Isla central elevada con puente norte y sur (walkable con stp)
-  box({t:'fd',s:'rim',b:'rim'},cx-3.4,PY-P_-.3,cz-3.4,cx+3.4,PY+.08,cz+3.4,false,null,mid);
-  stp(cx-3.4,cx+3.4,cz-3.4,cz+3.4,PY+.08);
-  // Dos pasarelas de losa blanca cruzando la piscina (Norte y Sur hacia la isla)
-  box({t:'fd',s:'rim',b:'rim'},cx-1.6,PY-.12,c-.4,cx+1.6,PY+.05,cz-3.4,false,null,mid);
-  stp(cx-1.6,cx+1.6,c-.4,cz-3.4,PY+.05);
-  box({t:'fd',s:'rim',b:'rim'},cx-1.6,PY-.12,cz+3.4,cx+1.6,PY+.05,e+.4,false,null,mid);
-  stp(cx-1.6,cx+1.6,cz+3.4,e+.4,PY+.05);
-  // Columnata monumental perimetral (12 pilares altos de 10.6 m)
-  for(const px of[cx-17,cx-7,cx+7,cx+17])for(const pz of[cz-17,cz+17])pil(px,pz,PY+ch,PY,.84);
-  for(const pz of[cz-7,cz+7])for(const px of[cx-17,cx+17])pil(px,pz,PY+ch,PY,.84);
-  // Pilares sumergidos flanqueando la isla central
-  for(const sx of[-3.1,3.1])for(const sz of[-3.1,3.1])pil(cx+sx,cz+sz,PY+ch,PY+.08,.52);
-  // Galería alta decorativa (cornisa inalcanzable a 6.4 m)
-  for(const[ax,az,bx,bz]of[[x0,z0,x1,z0+1.1],[x0,z1-1.1,x1,z1],[x0,z0+1.1,x0+1.1,z1-1.1],[x1-1.1,z0+1.1,x1,z1-1.1]]){
-   box('rim',ax,PY+6.3,az,bx,PY+6.65,bz,false,null,mid);
-  }
-  // Tragaluz gigantesco de 14×14 m con luz solar dorada
-  buildSkylight(x0,x1,z0,z1,cx,cz,ch,7,true,mid);
-  // Focos extra en los cuatro cuadrantes del atrio
-  for(const sx of[-13,13])for(const sz of[-13,13])FXS.push({x:cx+sx,y:PY+ch-.4,z:cz+sz,col:0xeef9ff,int:1.45,sky:true,f:1,dead:false,flick:false});
- }
-
- // Galerías largas de 2 celdas (48×24 m)
- function buildGallery(id,i0,j0){
-  const horiz=(id==='GW'||id==='GE');
-  const x0=O+i0*CW,x1=x0+(horiz?2:1)*CW,z0=O+j0*CW,z1=z0+(horiz?1:2)*CW,cx=(x0+x1)/2,cz=(z0+z1)/2,mid=[cx,cz],ch=WH_GALLERY;
-  if(id==='GW'||id==='GN'){
-   // Columnata inundada espejada (agua poco profunda y dos filas de pilares altos)
-   box({t:'fw',s:'fw',b:'fw'},x0,PY-1.2,z0,x1,PY-.9,z1,false,null,mid);
-   WT.push([cx,cz,x1-x0,z1-z0,PY-.9,3]);
-   if(horiz){
-    for(const px of[-18,-9,0,9,18])for(const pz of[-5.8,5.8])pil(cx+px,cz+pz,PY+ch,PY-.9,.64);
-    buildSkylight(x0,x1,z0,z1,cx,cz,ch,4.2,false,mid);
-   }else{
-    for(const pz of[-18,-9,0,9,18])for(const px of[-5.8,5.8])pil(cx+px,cz+pz,PY+ch,PY-.9,.64);
-    buildSkylight(x0,x1,z0,z1,cx,cz,ch,4.2,true,mid);
-   }
-  }else{
-   // Galería Este: piscina olímpica escalonada de 40 m + trampolín y corcheras
-   const a=x0+3.5,b=x1-3.5,c=z0+4.2,e=z1-4.2;
-   buildTerracedPool(x0,x1,z0,z1,a,b,c,e,1.75,mid,true);
-   for(const rx of[cz-2.4,cz+2.4])for(let x=a+2.2;x<b-2.2;x+=.85)mbox(x-.13,PY-.55,rx-.13,x+.13,PY-.32,rx+.13,((x/.85|0)%2)?[.95,.97,.98]:[.18,.72,.82]);
-   for(const px of[x0+2,cx,x1-2])for(const pz of[z0+2,z1-2])pil(px,pz,PY+ch,PY,.56);
-   buildSkylight(x0,x1,z0,z1,cx,cz,ch,4.5,true,mid);
-  }
-  for(const off of[-14,14])FXS.push({x:horiz?cx+off:cx,y:PY+ch-.35,z:horiz?cz:cz+off,col:0xeaf9ff,int:1.4,sky:true,f:1,dead:false,flick:false});
+  for(const[ax,ay,bx,by]of[[a,c,b,c+.24],[a,e-.24,b,e],[a,c,a+.24,e],[b-.24,c,b,e]])box('w',ax,PY+ch+.35,ay,bx,PY+ch+2.1,by,false,null,mid);
+  const ck=chunkOf(cx,cz),g=grpOf(ck[0],ck[1],'l'),y=PY+ch+1.95,base=warm?[1.0,.94,.78]:[.86,.97,1.05],st=g.p.length/3;
+  quad(g,[a,y,c],[b,y,c],[b,y,e],[a,y,e],0,-1,0,[[0,0],[1,0],[1,1],[0,1]],base);
+  SKY.push({x:cx,z:cz,y:PY+ch,h:ch,w:hw*1.85});
+  FXS.push({x:cx,y:PY+ch-.25,z:cz,col:warm?0xffe8b5:0xbfefff,int:warm?2.1:1.8,sky:true,cp:cp||0,f:1,dead:false,flick:false,ck,st,base});
  }
 
  function geometry(){
-  const doneMacro=new Set();
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
-   const mac=macroId(i,j);
-   if(mac){
-    if(!doneMacro.has(mac)){
-     doneMacro.add(mac);
-     const at=atriumId(i,j);
-     if(at)buildAtrium(i,j);else buildGallery(mac,i,j);
-    }
-    continue;
-   }
-   const x0=O+i*CW,x1=x0+CW,z0=O+j*CW,z1=z0+CW,cx=(x0+x1)/2,cz=(z0+z1)/2,t=ty(i,j),sk=skyRoom(i,j,t),ch=roomH(i,j),mid=[cx,cz];
-   if(t===1||t===2){
+   const x0=O+i*CW,x1=x0+CW,z0=O+j*CW,z1=z0+CW,cx=(x0+x1)/2,cz=(z0+z1)/2,t=ty(i,j),sk=skyRoom(i,j,t),ch=roomH(i,j),mid=[cx,cz],cp=cpAt(i,j);
+   if(i===3&&j===3){
+    // Atrio de llegada (3,3): piso seco cerámico, bordes suaves de agua perimetral y 4 pilares altos
+    box('fd',x0,PY-.3,z0,x1,PY,z1,false,null,mid);
+    for(const[px,pz]of[[-5.2,-5.2],[5.2,-5.2],[-5.2,5.2],[5.2,5.2]])pil(cx+px,cz+pz,PY+ch,PY,.58);
+   }else if(i===5&&j===2){
+    // Santuario final (5,2): cúpula dorada para la mesa de las 5 Palabras
+    box('fd',x0,PY-.3,z0,x1,PY,z1,false,null,mid);
+    for(const[px,pz]of[[-5.4,-5.4],[5.4,-5.4],[-5.4,5.4],[5.4,5.4]])pil(cx+px,cz+pz,PY+ch,PY,.62);
+    // Peldaño sutil central enmarcado con ribete claro
+    box(rimk,cx-3.2,PY,cz-2.6,cx+3.2,PY+.06,cz+2.6,false,null,mid);
+    stp(cx-3.2,cx+3.2,cz-2.6,cz+2.6,PY+.06);
+   }else if(t===1||t===2){
     const I=INS[t],P_=DEP[t],a=x0+I,b=x1-I,c=z0+I,e=z1-I;
     buildTerracedPool(x0,x1,z0,z1,a,b,c,e,P_,mid,t===1);
-    const lx=cx+3.2;
-    for(const dx of[-.32,.32])mbox(lx+dx-.03,PY-P_*.55,c+.02,lx+dx+.03,PY+.95,c+.08,[.84,.88,.9]);
-    for(let s=0;s<3;s++)mbox(lx-.32,PY-.25-s*.5,c+.02,lx+.32,PY-.2-s*.5,c+.14,[.84,.88,.9]);
-    mbox(cx-.3,PY-P_-.28,cz-.3,cx+.3,PY-P_-.24,cz+.3,[.08,.18,.22]);
-    sign(cx-7.5,PY+2.15,z0+TW/2+.01,'z+',t===1?0:1);
+    const lx=cx+2.6;
+    for(const dx of[-.3,.3])mbox(lx+dx-.03,PY-P_*.55,c+.02,lx+dx+.03,PY+.95,c+.08,[.84,.88,.9]);
+    for(let s=0;s<3;s++)mbox(lx-.3,PY-.25-s*.48,c+.02,lx+.3,PY-.2-s*.48,c+.14,[.84,.88,.9]);
+    mbox(cx-.28,PY-P_-.28,cz-.28,cx+.28,PY-P_-.24,cz+.28,[.08,.18,.22]);
+    sign(cx-5.5,PY+2.1,z0+TW/2+.02,'z+',t===1?0:1);
     if(t===2){
-     // Trampolín o chute/tobogán escalonado a un lado (dejando el centro libre para la boya del Cap. V)
-     mbox(cx-4.2,PY,c-1.7,cx-2.8,PY+.85,c-.5,[.85,.88,.92]);
-     mbox(cx-3.75,PY+.85,c-1.55,cx-3.25,PY+.95,c+2.3,[.26,.72,.86]);
-     // Pequeño tobogán curvo de cerámica en el borde derecho que desciende hacia el agua
-     if(hs(i+19,j+23)>.45){
-      const sx=b-1.8;
-      for(let st=0;st<7;st++){const zz=z0+.30+st*.26,yy=PY+.16+st*.22;mbox(sx-.55,PY,zz,sx+.55,yy+.22,zz+.28,[.9,.93,.92]);stp(sx-.55,sx+.55,zz,zz+.28,yy+.22)}
-      for(let chs=0;chs<7;chs++){const zz=c+chs*.42,yy=PY+1.56-chs*.27;mbox(sx-.55,yy-.16,zz,sx+.55,yy,zz+.46,[.28,.76,.86]);stp(sx-.55,sx+.55,zz,zz+.46,yy)}
-     }
-     for(const rx of[-2.2,2.2])for(let z=c+1.6;z<e-1.4;z+=.68)mbox(cx+rx-.12,PY-.55,z-.12,cx+rx+.12,PY-.31,z+.12,((z/.68|0)%2)?[.95,.97,.98]:[.18,.72,.82]);
+     mbox(cx-3.6,PY,c-1.5,cx-2.4,PY+.82,c-.4,[.85,.88,.92]);
+     mbox(cx-3.2,PY+.82,c-1.35,cx-2.8,PY+.92,c+1.9,[.26,.72,.86]);
+     // Tobogán escalonado cerámico a un lado
+     const sx=b-1.5;
+     for(let st=0;st<6;st++){const zz=z0+.30+st*.24,yy=PY+.16+st*.21;mbox(sx-.48,PY,zz,sx+.48,yy+.21,zz+.26,[.9,.93,.92]);stp(sx-.48,sx+.48,zz,zz+.26,yy+.21)}
+     for(let chs=0;chs<6;chs++){const zz=c+chs*.38,yy=PY+1.35-chs*.24;mbox(sx-.48,yy-.16,zz,sx+.48,yy,zz+.42,[.28,.76,.86]);stp(sx-.48,sx+.48,zz,zz+.42,yy)}
+     for(const rx of[-1.9,1.9])for(let z=c+1.3;z<e-1.2;z+=.66)mbox(cx+rx-.11,PY-.55,z-.11,cx+rx+.11,PY-.31,z+.11,((z/.66|0)%2)?[.95,.97,.98]:[.18,.72,.82]);
     }
    }else if(t===3){
     box({t:'fw',s:'fw',b:'fw'},x0,PY-1.2,z0,x1,PY-.9,z1,false,null,mid);
     WT.push([cx,cz,CW,CW,PY-.9,3]);
-    for(const[dx,dz]of[[-6.2,-6.2],[6.2,-6.2],[-6.2,6.2],[6.2,6.2],[-3.2,0],[3.2,0],[0,-3.2],[0,3.2]])pil(cx+dx,cz+dz,PY+ch,PY-.9);
+    for(const[dx,dz]of[[-5.0,-5.0],[5.0,-5.0],[-5.0,5.0],[5.0,5.0]])pil(cx+dx,cz+dz,PY+ch,PY-.9,.52);
+    if(i===3&&j===5){
+     // Galería del cielo reflejado: pasarela central baja hasta la orilla luminosa
+     for(const[dx,dz]of[[-2.8,-2.8],[2.8,-2.8],[-2.8,2.8],[2.8,2.8]])pil(cx+dx,cz+dz,PY+ch,PY-.9,.48);
+    }
    }else if(t===4){
-    // Pasillos estrechos laberínticos: bloques cerámicos en las 4 esquinas formando pasadizos de 5.2 m de ancho y techos bajos
+    // Pasillo estrecho laberíntico: bloques en las 4 esquinas formando pasadizos ortogonales de 4.6 m
     box('fd',x0,PY-.3,z0,x1,PY,z1,false,null,mid);
-    const cw=2.8;
+    const cw=2.45;
     for(const[bx0,bx1,bz0,bz1]of[
      [x0+.2,cx-cw,z0+.2,cz-cw],[cx+cw,x1-.2,z0+.2,cz-cw],
      [x0+.2,cx-cw,cz+cw,z1-.2],[cx+cw,x1-.2,cz+cw,z1-.2]
@@ -257,86 +218,85 @@ const PR=(()=>{
      box('w',bx0,PY,bz0,bx1,PY+ch,bz1,true,null,mid);
      col_(bx0-.08,bx1+.08,bz0-.08,bz1+.08);
     }
-    if(hs(i+7,j+13)>.5)pil(cx,cz,PY+ch,PY,.45);
    }else{
     box('fd',x0,PY-.3,z0,x1,PY,z1,false,null,mid);
     if(t===5){
-     // Pirámide escalonada de azulejos con baño superior
-     box({t:'fd',s:'rim',b:'rim'},cx-3.4,PY-.3,cz-3.4,cx+3.4,PY+1.2,cz+3.4,false,null,mid);
-     stp(cx-3.4,cx+3.4,cz-3.4,cz+3.4,PY+1.2);
-     for(let s=0;s<4;s++){const sx0=cx-3.4-.45*(s+1),sy=PY+.3*(s+1)-.04;box('rim',sx0,PY-.3,cz-3.4,cx-3.4,sy,cz+3.4,false,null,mid);stp(sx0,cx-3.4,cz-3.4,cz+3.4,sy)}
-    }else if(i===5&&j===5){
-     // Sala de llegada (0,0): 4 pilares en esquina y reborde de agua ornamental sutil en el perímetro
-     for(const[px,pz]of[[-5.8,-5.8],[5.8,-5.8],[-5.8,5.8],[5.8,5.8]])pil(cx+px,cz+pz,PY+ch,PY,.62);
-    }else if(!(i===5&&j===4)&&hs(i+9,j+3)>.60&&!(i>0&&i<N-1&&j>0&&j<N-1&&hs(i+47,j+83)>.82)){
-     pil(cx,cz,PY+ch,PY,.58);
-    }
-    if(t===0&&!(i===5&&j===5)&&!(i===5&&j===4)&&hs(i+31,j+19)>.72){
-     // Escaleras monumentales imposibles que suben hacia el techo o pared ciega
-     for(let st=0;st<10;st++){const xx=x0+1.6+st*.6,yy=PY+.16+st*.26;mbox(xx,PY,cz-1.6,xx+.68,yy+.26,cz+1.6,[.88,.91,.90]);stp(xx,xx+.68,cz-1.6,cz+1.6,yy+.26)}
+     box({t:'fd',s:'rim',b:'rim'},cx-2.6,PY-.3,cz-2.6,cx+2.6,PY+1.0,cz+2.6,false,null,mid);
+     stp(cx-2.6,cx+2.6,cz-2.6,cz+2.6,PY+1.0);
+     for(let s=0;s<4;s++){const sx0=cx-2.6-.42*(s+1),sy=PY+.25*(s+1)-.04;box('rim',sx0,PY-.3,cz-2.6,cx-2.6,sy,cz+2.6,false,null,mid);stp(sx0,cx-2.6,cz-2.6,cz+2.6,sy)}
+    }else if(i===2&&j===6){
+     // Escaleras surrealistas hacia la nada en la galería norte
+     for(let st=0;st<9;st++){const xx=x0+2.0+st*.56,yy=PY+.15+st*.25;mbox(xx,PY,cz-1.4,xx+.64,yy+.25,cz+1.4,[.88,.91,.90]);stp(xx,xx+.64,cz-1.4,cz+1.4,yy+.25)}
+    }else if(i===6&&j===2){
+     for(const[px,pz]of[[-4.8,-4.8],[4.8,-4.8],[-4.8,4.8],[4.8,4.8]])pil(cx+px,cz+pz,PY+ch,PY,.48);
+    }else if(i===1&&j===2){
+     // Sala vacía (checkpoint 1): arquitectura minimalista intencionalmente desnuda
+     sign(cx,PY+2.3,z0+TW/2+.02,'z+',0);
+    }else if(i!==4||j!==2){
+     if(hs(i+9,j+3)>.6)pil(cx,cz,PY+ch,PY,.5);
     }
    }
 
-   // Techo: tragaluz abierto o paneles luminosos empotrados
+   // Techo: tragaluz o paneles fluorescentes etiquetados con el checkpoint (cp) de la sala
    if(sk){
-    buildSkylight(x0,x1,z0,z1,cx,cz,ch,(i===5&&j===5)?3.8:3.1,hs(i+3,j+9)>.45,mid);
+    buildSkylight(x0,x1,z0,z1,cx,cz,ch,(i===5&&j===2)?3.5:2.9,(i===5&&j===2)||(i===3&&j===5),mid,cp);
    }else{
     box('c',x0,PY+ch,z0,x1,PY+ch+.3,z1,false,null,mid);
     for(let q=0;q<2;q++){
-     const lx=x0+CW*(q?.7:.3),ly=PY+ch-.08,g=grpOf(...chunkOf(cx,cz),'l'),hx=1.7,hz=.55,c0=hs(i*13+q,j*7+3),dead=c0>.96,flick=!dead&&c0>.89,base=dead?[.22,.26,.28]:[1.0,.99,.92],st=g.p.length/3;
+     const lx=x0+CW*(q?.68:.32),ly=PY+ch-.08,ck=chunkOf(cx,cz),g=grpOf(ck[0],ck[1],'l'),hx=1.55,hz=.5,dead=false,flick=(cp>0&&q===1&&hs(i*13+q,j*7+3)>.82),base=[1.0,.99,.92],st=g.p.length/3;
      quad(g,[lx-hx,ly-.012,cz-hz],[lx+hx,ly-.012,cz-hz],[lx+hx,ly-.012,cz+hz],[lx-hx,ly-.012,cz+hz],0,-1,0,[[0,0],[1,0],[1,1],[0,1]],base);
      mbox(lx-hx-.1,ly,cz-hz-.1,lx+hx+.1,ly+.1,cz+hz+.1,[.82,.86,.86]);
-     FXS.push({x:lx,y:PY+ch-.35,z:cz,col:q?0xfff6e0:0xecfaff,int:dead?0:1.25,sky:false,f:1,dead,flick,ck:chunkOf(cx,cz),st,base,pt:0,on:1});
+     FXS.push({x:lx,y:PY+ch-.35,z:cz,col:(i===5&&j===2)?0xffe6b3:(q?0xfff6e0:0xe2f9ff),int:1.35,sky:false,cp,f:1,dead,flick,ck,st,base,pt:0,on:1});
     }
    }
   }
 
-  // Paredes y arcos entre celdas (se omiten dentro de mega-atrios y galerías!)
+  // Paredes y arcos entre celdas del laberinto prediseñado
   for(let i=0;i<=N;i++)for(let j=0;j<N;j++){
-   if(i>0&&i<N){const m1=macroId(i-1,j),m2=macroId(i,j);if(m1&&m1===m2)continue}
    const out=i===0||i===N,xc=O+i*CW,a=O+j*CW,b=a+CW,mid=[xc,(a+b)/2];
    const hL=i>0?roomH(i-1,j):WH,hR=i<N?roomH(i,j):WH,topH=Math.max(hL,hR),minH=Math.min(hL,hR);
-   const open=!out&&(hs(i*3+1,j*7+2)>.08||i===5||j===5||(i>0&&macroId(i-1,j))||(i<N&&macroId(i,j)));
+   const open=!out&&hasEdge(i-1,j,i,j);
    if(!open){box('w',xc-TW/2,PY-3.2,a,xc+TW/2,PY+topH,b,true,null,mid);col_(xc-TW/2-.1,xc+TW/2+.1,a,b)}
-   else if(minH<=WH_CORR)archZ(a,b,xc,mid,topH,2.7,1.05,2.35);
-   else if(hs(i*11+3,j*5+1)>.62&&hL>=WH&&hR>=WH&&i!==5&&j!==5)twinArchZ(a,b,xc,mid,topH);
-   else archZ(a,b,xc,mid,topH,topH>7?5.6:4.8,topH>7?2.1:1.55);
+   else if(minH<=WH_CORR)archZ(a,b,xc,mid,topH,2.45,1.0,2.35);
+   else archZ(a,b,xc,mid,topH,topH>7?4.3:3.8,topH>7?1.85:1.45);
   }
   for(let j=0;j<=N;j++)for(let i=0;i<N;i++){
-   if(j>0&&j<N){const m1=macroId(i,j-1),m2=macroId(i,j);if(m1&&m1===m2)continue}
    const out=j===0||j===N,zc=O+j*CW,a=O+i*CW,b=a+CW,mid=[(a+b)/2,zc];
    const hD=j>0?roomH(i,j-1):WH,hU=j<N?roomH(i,j):WH,topH=Math.max(hD,hU),minH=Math.min(hD,hU);
-   const open=!out&&(hs(i*5+4,j*3+9)>.08||i===5||j===5||(j>0&&macroId(i,j-1))||(j<N&&macroId(i,j)));
+   const open=!out&&hasEdge(i,j-1,i,j);
    if(!open){box('w',a,PY-3.2,zc-TW/2,b,PY+topH,zc+TW/2,true,null,mid);col_(a,b,zc-TW/2-.1,zc+TW/2+.1)}
-   else if(minH<=WH_CORR)archX(a,b,zc,mid,topH,2.7,1.05,2.35);
-   else if(hs(i*7+2,j*13+4)>.62&&hD>=WH&&hU>=WH&&i!==5&&j!==5)twinArchX(a,b,zc,mid,topH);
-   else archX(a,b,zc,mid,topH,topH>7?5.6:4.8,topH>7?2.1:1.55);
+   else if(minH<=WH_CORR)archX(a,b,zc,mid,topH,2.45,1.0,2.35);
+   else archX(a,b,zc,mid,topH,topH>7?4.3:3.8,topH>7?1.85:1.45);
   }
-
-  // Detalles interiores en salas amplias que no son macro-zonas ni pasillos
-  for(let i=1;i<N-1;i++)for(let j=1;j<N-1;j++){
-   if(macroId(i,j))continue;
-   const x=O+i*CW+CW/2,z=O+j*CW+CW/2,t=ty(i,j),seed=hs(i+47,j+83);
-   if(t===0&&seed>.52&&!(i===5&&j===5)&&!(i===5&&j===4)){
-    if(seed>.76)archX(x-8.4,x+8.4,z-4.4,[x,z-4.4],WH,4.2,1.5);
-    else archZ(z-8.4,z+8.4,x+4.4,[x+4.4,z],WH,4.2,1.5);
-   }
-   if((t===0||t===3)&&seed>.64&&!(i===5&&j===5)){
-    pil(x-7.2,z+6.8,PY+WH,t===3?PY-.9:PY);
-    pil(x+7.2,z+6.8,PY+WH,t===3?PY-.9:PY);
-   }
-  }
-  sign(-6.4,PY+2.45,O+5*CW+TW/2+.02,'z+',3);
+  sign(0,PY+2.45,O+3*CW+TW/2+.02,'z+',3);
  }
+
+ function applyCheckpointPanels(){
+  for(let i=0;i<FXS.length;i++){
+   const f=FXS[i];
+   if(!f.attr)continue;
+   const k=f.cp<=cpStage?1.0:(f.cp===cpStage+1?.46:.14);
+   const a=f.attr.array,s=f.st*3,b=f.base;
+   for(let j=0;j<6;j++){a[s+j*3]=b[0]*k;a[s+j*3+1]=b[1]*k;a[s+j*3+2]=b[2]*k}
+   f.attr.needsUpdate=true;
+  }
+ }
+ window.__boisPrSetCheckpoint=(st)=>{
+  const next=Math.max(0,Math.min(4,st|0));
+  if(next===cpStage&&P.built)return cpStage;
+  cpStage=next;
+  if(P.built){applyCheckpointPanels();lights(true)}
+  return cpStage;
+ };
 
  function build(){
   if(P.built)return;
   loadLog.state='building';loadLog.started=performance.now();loadLog.ended=0;loadLog.totalMs=0;loadLog.error=null;loadLog.stages=[];
   try{
   const sc=new THREE.Scene();P.scene=sc;
-  // Atmósfera Nivel 37: neblina turquesa-niebla luminosa y limpia, nunca cueva oscura
-  sc.background=new THREE.Color(0x6398a4);
-  sc.fog=new THREE.FogExp2(0x6398a4,.0155);
+  // Atmósfera Nivel 37: neblina turquesa luminosa y limpia
+  sc.background=new THREE.Color(0x5b909d);
+  sc.fog=new THREE.FogExp2(0x5b909d,.0165);
   let t0=performance.now();geometry();loadMark('geometry_generation',performance.now()-t0,{rooms:N*N});
   t0=performance.now();
   const T={
@@ -378,7 +338,7 @@ const PR=(()=>{
    P.pillars=[imPlinth,imShaft,imCap];
   }
   loadMark('decor_geometry',performance.now()-t0);t0=performance.now();
-  for(const f of FXS)if(!f.sky&&f.ck){f.attr=G[keyOf(f.ck[0],f.ck[1])].g.l.geo.attributes.color}
+  for(const f of FXS)if(f.ck&&G[keyOf(f.ck[0],f.ck[1])]&&G[keyOf(f.ck[0],f.ck[1])].g.l){f.attr=G[keyOf(f.ck[0],f.ck[1])].g.l.geo.attributes.color}
   for(const k in G)delete G[k];CYL.length=0;
 
   // Agua cristalina aguamarina + cáusticas luminosas + haces solares agrupados por chunk
@@ -398,7 +358,7 @@ const PR=(()=>{
    }
   }
   for(const s of SKY){
-   const[ci,cj]=chunkOf(s.x,s.z),g=wGrpOf(ci,cj,'sk'),y0=PY,y1=PY+s.h+1.4,hw=(s.w||5.6)*.5;
+   const[ci,cj]=chunkOf(s.x,s.z),g=wGrpOf(ci,cj,'sk'),y0=PY,y1=PY+s.h+1.4,hw=(s.w||5.2)*.5;
    quad(g,[s.x-hw,y0,s.z],[s.x+hw,y0,s.z],[s.x+hw,y1,s.z],[s.x-hw,y1,s.z],0,0,1,[[0,0],[1,0],[1,1],[0,1]]);
    quad(g,[s.x,y0,s.z-hw],[s.x,y0,s.z+hw],[s.x,y1,s.z+hw],[s.x,y1,s.z-hw],1,0,0,[[0,0],[1,0],[1,1],[0,1]]);
   }
@@ -412,12 +372,13 @@ const PR=(()=>{
   for(const k in WG)delete WG[k];
   loadMark('water_fx',performance.now()-t0);WT.length=0;SKY.length=0;t0=performance.now();
 
-  // Iluminación Nivel 37: luz ambiente celeste-turquesa que llena la cerámica blanca + focos con sombra
-  const hm=new THREE.HemisphereLight(0xe4f9ff,0x357c8a,.72);sc.add(hm);P.hm=hm;P.L=[];
-  for(let i=0;i<K;i++){const l=new THREE.SpotLight(0xfff6e2,0,40,1.02,.82,1.15);l.castShadow=true;l.shadow.mapSize.set(touch?256:512,touch?256:512);l.shadow.camera.near=.4;l.shadow.camera.far=40;l.shadow.bias=-.0006;l.shadow.normalBias=.04;sc.add(l,l.target);P.L.push({l,fx:-1})}
+  // Iluminación Nivel 37: ambiente celeste + focos de checkpoint dinámicos
+  const hm=new THREE.HemisphereLight(0xdaf5ff,0x2f6e7c,.62);sc.add(hm);P.hm=hm;P.L=[];
+  for(let i=0;i<K;i++){const l=new THREE.SpotLight(0xfff6e2,0,36,1.02,.82,1.15);l.castShadow=true;l.shadow.mapSize.set(touch?256:512,touch?256:512);l.shadow.camera.near=.4;l.shadow.camera.far=36;l.shadow.bias=-.0006;l.shadow.normalBias=.04;sc.add(l,l.target);P.L.push({l,fx:-1})}
 
-  const NDU=touch?55:130,dp=new Float32Array(NDU*3);for(let i=0;i<NDU*3;i++)dp[i]=(Math.random()*2-1)*(i%3===1?2.6:19);P.du=dp;const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+  const NDU=touch?55:120,dp=new Float32Array(NDU*3);for(let i=0;i<NDU*3;i++)dp[i]=(Math.random()*2-1)*(i%3===1?2.6:16);P.du=dp;const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
   const du=new THREE.Points(dg,new THREE.PointsMaterial({size:.055,color:0xf2fdff,transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));du.frustumCulled=false;sc.add(du);P.dust=du;P.dg=dg;
+  applyCheckpointPanels();
   loadMark('lighting_fx',performance.now()-t0);
   P.built=true;P.shOn=typeof R!=='undefined'?R.shadowMap.enabled:true;loadLog.state='built';loadLog.ended=performance.now();loadLog.totalMs=+(loadLog.ended-loadLog.started).toFixed(2);loadLog.resources={
    geometries:R&&R.info&&R.info.memory?R.info.memory.geometries:null,
@@ -454,36 +415,24 @@ const PR=(()=>{
   }
  }
 
- // ---------- Altura del suelo y colisiones (fiel a atrios escalonados, galerías y piscinas)
+ // ---------- Altura del suelo y colisiones del laberinto
  const fy0=(x,z)=>{
   const i=Math.floor((x-O)/CW),j=Math.floor((z-O)/CW);
   if(i<0||j<0||i>=N||j>=N)return PY;
-  const at=atriumId(i,j);
-  if(at){
-   const acx=at==='NW'?O+3*CW:O+8*CW,acz=at==='NW'?O+3*CW:O+8*CW;
-   const dx=Math.abs(x-acx),dz=Math.abs(z-acz),I=10,hw=CW-I; // 14 m radio interno de la piscina del atrio
-   const d=Math.min(hw-dx,hw-dz);
-   return d<=0?PY:d<1.15?PY-.38:d<2.30?PY-.76:d<3.45?PY-1.14:PY-1.65;
-  }
-  const g=galleryId(i,j);
-  if(g==='GW'||g==='GN')return PY-.9;
-  if(g==='GE'){
-   const x0=O+6*CW,x1=O+8*CW,z0=O+5*CW,z1=O+6*CW,d=Math.min(x-(x0+3.5),(x1-3.5)-x,z-(z0+4.2),(z1-4.2)-z);
-   return d<=0?PY:d<1.15?PY-.38:d<2.30?PY-.76:d<3.45?PY-1.14:PY-1.75;
-  }
+  if((i===3&&j===3)||(i===5&&j===2))return PY;
   const k=ty(i,j),lx=x-(O+i*CW),lz=z-(O+j*CW);
   if(k===1||k===2){
    const ins=INS[k],d=Math.min(lx-ins,CW-ins-lx,lz-ins,CW-ins-lz);
    if(d<=0)return PY;
-   if(d<1.15)return PY-.38;
-   if(d<2.30)return PY-.76;
-   if(d<3.45&&DEP[k]>1.5)return PY-1.14;
+   if(d<1.05)return PY-.36;
+   if(d<2.10)return PY-.72;
+   if(d<3.15&&DEP[k]>1.4)return PY-1.08;
    return PY-DEP[k];
   }
   if(k===3)return PY-.9;
-  if(k===5&&Math.abs(lz-12)<3.4){
-   const dx=lx-12;if(Math.abs(dx)<3.4)return PY+1.2;
-   const d=-3.4-dx;if(d>0&&d<1.8)return PY+1.16-.3*Math.floor(d/.45);
+  if(k===5&&Math.abs(lz-CW*.5)<2.6){
+   const dx=lx-CW*.5;if(Math.abs(dx)<2.6)return PY+1.0;
+   const d=-2.6-dx;if(d>0&&d<1.68)return PY+.96-.25*Math.floor(d/.42);
   }
   return PY;
  };
@@ -532,7 +481,7 @@ const PR=(()=>{
   const px=S.x,pz=S.z;
   for(let i=0;i<K;i++){_topD[i]=1e18;_topI[i]=-1;_keep[i]=0;_taken[i]=0}
   for(let i=0;i<FXS.length;i++){
-   const f=FXS[i],dx=f.x-px,dz=f.z-pz,d=dx*dx+dz*dz+(f.dead?1e5:0);
+   const f=FXS[i],dx=f.x-px,dz=f.z-pz,cpPen=f.cp>cpStage+1?600:0,d=dx*dx+dz*dz+cpPen+(f.dead?1e5:0);
    if(d>=_topD[K-1])continue;
    let p=K-1;while(p>0&&d<_topD[p-1]){_topD[p]=_topD[p-1];_topI[p]=_topI[p-1];p--}_topD[p]=d;_topI[p]=i;
   }
@@ -557,10 +506,15 @@ const PR=(()=>{
   tt_+=dt;lt_-=dt;
   if(P.shOn!==R.shadowMap.enabled){P.shOn=R.shadowMap.enabled;P.scene.traverse(o=>{const m=o.material;if(!m)return;const ms=Array.isArray(m)?m:[m];for(const mat of ms)if(mat&&!mat.isMeshBasicMaterial)mat.needsUpdate=true});for(const L of P.L)L.l.castShadow=P.shOn;lights(true)}
   if(lt_<=0){lt_=.35;lights(false);cullChunks()}
-  for(const f of FXS){if(f.dead||f.sky||!f.flick)continue;f.pt-=dt;if(f.pt<=0){const burst=Math.random()<.35;f.on=burst?(Math.random()<.5?0:1):(Math.random()<.9?1:0);f.pt=burst?.03+Math.random()*.09:.4+Math.random()*3.5;setPanel(f,f.on?1:.22)}f.f=f.on?1:.08}
-  for(const L of P.L){if(L.fx<0)continue;const f=FXS[L.fx];L.l.intensity=f.dead?0:f.int*(f.sky?(1+.04*Math.sin(tt_*.6)):f.f)}
+  for(const f of FXS){if(f.dead||f.sky||!f.flick||f.cp>cpStage+1)continue;f.pt-=dt;if(f.pt<=0){const burst=Math.random()<.35;f.on=burst?(Math.random()<.5?0:1):(Math.random()<.9?1:0);f.pt=burst?.03+Math.random()*.09:.4+Math.random()*3.5;setPanel(f,(f.on?1:.22)*(f.cp<=cpStage?1:.5))}f.f=f.on?1:.15}
+  for(const L of P.L){
+   if(L.fx<0)continue;
+   const f=FXS[L.fx];
+   const cpMul=f.cp<=cpStage?1:(f.cp===cpStage+1?(.52+.22*Math.sin(tt_*2.2+f.x*.15)):.16);
+   L.l.intensity=f.dead?0:f.int*cpMul*(f.sky?(1+.04*Math.sin(tt_*.6)):f.f);
+  }
   P.rip.offset.x+=dt*.012;P.rip.offset.y+=dt*.006;P.ca.offset.x+=dt*.02;P.ca.offset.y+=dt*.013;P.cb.offset.x-=dt*.015;P.cb.offset.y+=dt*.019;P.sm.opacity=.19+.04*Math.sin(tt_*.5);
-  const dp=P.du,cx=S.x,cz=S.z;for(let i=0;i<dp.length/3;i++){let x=dp[i*3]+Math.sin(tt_*.3+i)*.05*dt*10,y=dp[i*3+1]-.03*dt*10,z=dp[i*3+2]+Math.cos(tt_*.27+i*1.3)*.05*dt*10;if(y<-.4)y=WH-.6;if(x>19)x-=38;else if(x<-19)x+=38;if(z>19)z-=38;else if(z<-19)z+=38;dp[i*3]=x;dp[i*3+1]=y;dp[i*3+2]=z}
+  const dp=P.du,cx=S.x,cz=S.z;for(let i=0;i<dp.length/3;i++){let x=dp[i*3]+Math.sin(tt_*.3+i)*.05*dt*10,y=dp[i*3+1]-.03*dt*10,z=dp[i*3+2]+Math.cos(tt_*.27+i*1.3)*.05*dt*10;if(y<-.4)y=WH-.6;if(x>16)x-=32;else if(x<-16)x+=32;if(z>16)z-=32;else if(z<-16)z+=32;dp[i*3]=x;dp[i*3+1]=y;dp[i*3+2]=z}
   P.dust.position.set(cx,PY+.3,cz);P.dg.attributes.position.needsUpdate=true;
   const muted=document.hidden||!!window.__boisGuideOverlayOpen||!!window.__boisEmojiOpen;
   if(AU.ctx&&AU.on&&!muted){if(!A.nodes)ambOn();A.drip-=dt;if(A.drip<=0){A.drip=2.4+Math.random()*5.6;dripSnd()}}
@@ -578,7 +532,6 @@ const PR=(()=>{
   P.loadPromise=new Promise((resolve,reject)=>{
    const run=()=>{preloadQueued=false;if(P.built){P.loadState='ready';resolve(loadLog);return}if(preloadStarted)return;preloadStarted=true;P.loadState='building';try{
     build();
-    try{if(typeof window.__prInit==='function')window.__prInit(P.scene)}catch(e){__bw('18-poolrooms#preload-medusa',e)}
     try{if(typeof window.__boisCh5Preload==='function')window.__boisCh5Preload()}catch(e){__bw('18-poolrooms#preload-ch5',e)}
     try{if(typeof window.__boisEmojiPreload==='function')window.__boisEmojiPreload()}catch(e){__bw('18-poolrooms#preload-emoji',e)}
     warmup();
@@ -600,20 +553,27 @@ const PR=(()=>{
   return P.loadPromise;
  };
 
- P.enter=()=>{
+ P.enter=(retPos,retYaw)=>{
   if(P.on)return;if(!P.built){build()}
   window.__boisSitting=false;for(const k in keys)keys[k]=0;jumpQ=false;
-  P.on=true;P.ret=[S.x,S.z];S.x=0;S.z=0;S.y=PY+.02;S.vy=0;S.sw=false;S.fly=false;A.lx=S.x;A.lz=S.z;A.step=0;
-  try{if(typeof window.__prInit==='function')window.__prInit(P.scene);if(typeof window.__boisCh5Preload==='function')window.__boisCh5Preload();if(typeof window.__boisEmojiPreload==='function')window.__boisEmojiPreload()}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#enter-init',e)}
+  P.on=true;
+  if(Array.isArray(retPos)&&retPos.length>=2){P.ret=[retPos[0],retPos[1]];P.retYaw=typeof retYaw==='number'?retYaw:S.yaw}
+  else{P.ret=[S.x,S.z];P.retYaw=S.yaw}
+  S.x=0;S.z=0;S.y=PY+.02;S.vy=0;S.yaw=0;S.pitch=0;S.sw=false;S.fly=false;A.lx=S.x;A.lz=S.z;A.step=0;
+  try{if(typeof window.__boisCh5Preload==='function')window.__boisCh5Preload();if(typeof window.__boisEmojiPreload==='function')window.__boisEmojiPreload()}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#enter-init',e)}
   cam.far=115;cam.updateProjectionMatrix();eb.style.display='block';flash(true);
   try{if(AU.wg&&AU.ctx)AU.wg.gain.setTargetAtTime(0,AU.ctx.currentTime,.12);if(AU.wf&&AU.ctx)AU.wf.frequency.setTargetAtTime(180,AU.ctx.currentTime,.2)}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#3',e)}
-  showMsg('🏊 Nivel 37 · Poolrooms · silencio, eco y galerías infinitas · Retroceso para salir');
+  showMsg('🏊 Laberinto de los Poolrooms · sigue las luces de checkpoint · Retroceso para volver al portal');
   cullChunks();lights(true);
  };
 
  P.exit=()=>{
-  if(!P.on)return;P.on=false;S.x=P.ret[0];S.z=P.ret[1];S.y=WL-1.6;S.vy=0;S.sw=true;
-  cam.far=2600;cam.updateProjectionMatrix();eb.style.display='none';flash(false);showMsg('De vuelta en el lago');ambOff();
+  if(!P.on)return;P.on=false;
+  S.x=P.ret[0];S.z=P.ret[1];
+  const gh=typeof hAt==='function'?hAt(S.x,S.z):WL+.5;
+  S.y=Math.max((typeof WL==='number'?WL:1.4)+.15,gh+.08);
+  S.vy=0;S.sw=false;if(typeof P.retYaw==='number')S.yaw=P.retYaw;
+  cam.far=2600;cam.updateProjectionMatrix();eb.style.display='none';flash(false);showMsg('De vuelta junto al lago');ambOff();
   try{window.__boisCh5Exit&&window.__boisCh5Exit();window.__boisEmojiExit&&window.__boisEmojiExit()}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#5',e)}
   try{if(AU.wg&&AU.ctx)AU.wg.gain.setTargetAtTime(0,AU.ctx.currentTime,.35)}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#4',e)}
  };
@@ -631,5 +591,5 @@ const PR=(()=>{
 
  eb.onclick=()=>P.exit();
  addEventListener('keydown',e=>{if(e.code==='Backspace'&&P.on){e.preventDefault();P.exit()}});
- P.geo={O,CW,N,PY,WH,ty,fyAt,hit,CB};return P;
+ P.geo={O,CW,N,PY,WH,ty,fyAt,hit,CB,cpAt,rooms:ROOMS};return P;
 })();

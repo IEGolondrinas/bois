@@ -11,7 +11,7 @@ ok(/for\(const k in G\)delete G\[k\]/.test(pool),'libera buffers de construcció
 ok(/CYL\.length=0/.test(pool),'libera arrays de cilindros tras build');
 ok(/WT\.length=0/.test(pool),'libera arrays de agua después de construir el agua');
 ok(/SKY\.length=0/.test(pool),'libera arrays de tragaluces después de construirlos');
-ok(/window\.__prInit/.test(pool),'precarga medusas del Poolrooms');
+ok(!/window\.__prInit/.test(pool),'sin medusas en los Poolrooms');
 ok(/window\.__boisCh5Preload/.test(pool),'precarga contenido del capítulo V');
 ok(/window\.__boisCh5Preload=/.test(c5),'capítulo V expone hook de precarga');
 ok(/warmup\(\)/.test(pool),'preload ejecuta warmup antes de ready');

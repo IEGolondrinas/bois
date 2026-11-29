@@ -82,7 +82,9 @@ at('cierre'); key('KeyE'); assert(!pending, 'cierre no debe estar disponible sin
 at('aula'); key('KeyE'); endCine(); assert(flags.ch6_aula, 'aula'); at('nino'); key('KeyE'); endCine(); assert(flags.ch6_nino, 'niño');
 assert(ctx.blocked(O.x - 30, 0, O.z) === true, 'la compuerta debe estar cerrada'); ok('la puerta del puente sigue cerrada hasta terminar las tres escenas');
 at('cierre'); key('KeyE'); const lc = endCine(); assert(lc.lines.some(l => l.label === 'SILENCIO') && lc.lines.some(l => l.label === 'INCOMPRENSIÓN'), 'etiquetas'); assert(flags.ch6_cierre, 'cierre');
-assert(ctx.blocked(O.x - 30, 0, O.z) === false, 'la compuerta debe abrirse'); ok('terminar la Torre del pasado abre el puente');
+assert(ctx.blocked(O.x - 30, 0, O.z) === true, 'sin valeria la compuerta debe seguir cerrada');
+at('valeria'); key('KeyE'); endCine(); assert(flags.ch6_valeria, 'valeria');
+assert(ctx.blocked(O.x - 30, 0, O.z) === false, 'la compuerta debe abrirse'); ok('terminar la Torre del pasado y Valeria abre el puente');
 // 4) puente
 walk(-45, 0, -29, 0, 'torre A → puente'); S.x = O.x - 15; S.z = O.z; tick(); assert(pending, 'cinemática del puente'); endCine(); assert(flags.ch6_bridge, 'puente'); ok('cruzar el puente dispara la reflexión una sola vez');
 S.x = O.x - 14; tick(); assert(!pending, 'no repetir'); walk(-29, 0, 0, 0, 'puente → torre B'); ok('el recorrido puente → Torre de los futuros es transitable');
@@ -101,11 +103,14 @@ assert(ctx.blocked(O.x + 12, 0, O.z) === false, 'la escalera debe abrirse'); ok(
 const top = walk(3, 0, 40, 0, 'escalera'); assert(Math.abs(top - (O.y + 12)) < 1e-6, 'altura del último piso ' + top); ok('la escalera es transitable (peldaños de 0,3 m) y llega al último piso a +12 m');
 walk(40, 0, 53, 0, 'último piso'); assert(ctx.blocked(O.x + 57.5, 0, O.z) === true && ctx.blocked(O.x + 45, 0, O.z - 9.6) === true, 'el ventanal y los muros deben contener al jugador'); ok('el ventanal y los muros del último piso contienen al jugador');
 at('ventana'); key('KeyE'); assert(!pending, 'la ventana exige leer antes la inscripción'); ok('la ventana exige leer antes la inscripción');
-at('frase'); key('KeyE'); endCine(); assert(flags.ch6_frase); at('ventana'); key('KeyE'); const fin = pending.lines.map(l => l.t || '').join(' '); assert(/problema matemático/.test(fin) && /posibilidades/.test(fin), 'texto final'); endCine();
+at('frase'); key('KeyE'); endCine(); assert(flags.ch6_frase);
+at('ventana'); key('KeyE'); assert(!pending, 'la ventana exige ver antes las dos ventanas opuestas');
+at('ventanas'); key('KeyE'); endCine(); assert(flags.ch6_ventanas, 'ventanas opuestas');
+at('ventana'); key('KeyE'); const fin = pending.lines.map(l => l.t || '').join(' '); assert(/problema matemático/.test(fin) && /posibilidades/.test(fin), 'texto final'); endCine();
 assert(flags.ch6_complete && !M6.on, 'debe terminar y volver a la isla'); assert(S.x === -17.5 && S.z === -16.8 && ctx.ground(S.x, S.z, 0) === 4, 'regreso a la isla'); ok('la escena final completa el capítulo y devuelve al jugador a la isla');
 assert(/completado/.test(ctx.bgMission().title) && ctx.bgTarget().name === 'base', 'misión final'); S.x = -17.5; S.z = -16.8; tick(); const nm = msgs.length; key('KeyE'); assert(!pending, 'no repetir'); ok('con el capítulo terminado la puerta ya no se reactiva');
 // 7) reanudación y reinicio
-ctx.__boisCh6Reset(); assert(!flags.ch6_complete && !flags.ch6_started); flags.ch6_bridge = 1; flags.ch6_cierre = 1; flags.ch6_aula = 1; flags.ch6_nino = 1; flags.ch6_started = 1;
+ctx.__boisCh6Reset(); assert(!flags.ch6_complete && !flags.ch6_started); flags.ch6_bridge = 1; flags.ch6_valeria = 1; flags.ch6_cierre = 1; flags.ch6_aula = 1; flags.ch6_nino = 1; flags.ch6_started = 1;
 S.x = -17.5; S.z = -16.8; key('KeyE'); runTimers(); assert(M6.on && Math.abs(S.x - (O.x - 4)) < 1e-6, 'reanuda en la torre B: ' + (S.x - O.x)); ok('con progreso guardado se reanuda al otro lado del puente');
 key('Backspace'); runTimers(); assert(!M6.on && S.x === -17.5, 'Retroceso vuelve a la isla'); ok('Retroceso permite volver a la isla en cualquier momento');
 // 8) estructura del texto

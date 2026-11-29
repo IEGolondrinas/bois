@@ -22,7 +22,7 @@
     else if(f.ch7_complete)label='Capítulo VII completado · Epílogo de Presencia junto al lago';
     else if(f.ch6_complete)label='Capítulo VII disponible · Lago de los Cisnes';
     else if(f.ch5_complete)label='Capítulo VI · Las torres de cristal';
-    else if(f.ch4_complete)label='Capítulo V · Bajo el lago';
+    else if(f.ch4_complete)label='Capítulo V · El portal liminal';
     else if(f.metKatherin)label='Capítulo IV · Parque de los Cisnes';
     else if(photos>=6)label='6/6 fotografías · Katherin aguarda en el parque';
     else if(photos>0)label='Capítulo II · '+photos+'/6 fotografías recuperadas';

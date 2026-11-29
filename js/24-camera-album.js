@@ -123,7 +123,7 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
 #camFinder .cf-btn{border:1px solid rgba(240,230,205,.35);background:rgba(255,255,255,.07);color:#f5eedc;padding:6px 11px;font:12px system-ui,sans-serif;cursor:pointer}
 #camFinder .cf-btn.cf-shoot{background:rgba(228,182,111,.25);border-color:#e4b66f;font-weight:600}
 
-#camAlbum{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,34px);background:rgba(5,8,10,.84);backdrop-filter:blur(9px);color:#eee8d9;font-family:Georgia,serif}
+#camAlbum{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,34px);background:rgba(5,8,10,.94);color:#eee8d9;font-family:Georgia,serif}
 #camAlbum .cam-sheet{width:min(100%,1040px);max-height:94vh;overflow:auto;background:linear-gradient(145deg,rgba(29,31,30,.98),rgba(12,15,17,.98));border:1px solid rgba(218,202,166,.32);box-shadow:0 24px 90px #000;padding:clamp(18px,3vw,32px)}
 #camAlbum .cam-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(218,202,166,.2);padding-bottom:16px;margin-bottom:16px}
 #camAlbum .cam-kicker{font:10px/1.4 system-ui,sans-serif;letter-spacing:2.5px;color:#b9a98a}
@@ -372,7 +372,7 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
   camAlbum.innerHTML =
     '<section class="cam-sheet">' +
     '<header class="cam-head"><div><div class="cam-kicker">CÁPSULAS DE MEMORIA · BOIS.IO</div><h2>Álbum de la cámara</h2><p id="camSubtitle">Lo que ocurrió, lo que pensaste en 2025 y lo que sabes hoy.</p></div><button class="cam-close" type="button" aria-label="Cerrar álbum">× <span>Cerrar</span></button></header>' +
-    '<div class="cam-tabs" role="tablist"><button type="button" class="cam-tab" data-tab="story" role="tab">Cámara antigua (<span id="camStoryCount">4</span>)</button><button type="button" class="cam-tab" data-tab="island" role="tab">Cápsulas de la isla (<span id="camIslandCount">0</span>/6)</button><button type="button" class="cam-tab" data-tab="mine" role="tab">Mis fotos de la isla (<span id="camMineCount">0</span>)</button></div>' +
+    '<div class="cam-tabs" role="tablist"><button type="button" class="cam-tab" data-tab="story" role="tab">Cámara antigua (<span id="camStoryCount">3</span>)</button><button type="button" class="cam-tab" data-tab="island" role="tab">Cápsulas de la isla (<span id="camIslandCount">0</span>/6)</button><button type="button" class="cam-tab" data-tab="mine" role="tab">Mis fotos de la isla (<span id="camMineCount">0</span>)</button></div>' +
     '<div class="cam-grid" id="camGrid"></div>' +
     '<footer class="cam-foot"><span>«No confundir las interpretaciones con los hechos. Estaba aprendiendo a vivir.»</span><kbd>P</kbd> visor y foto · <kbd>V</kbd> volver a abrir · <kbd>ESC</kbd> cerrar</footer>' +
     '</section>';
@@ -476,9 +476,9 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
     });
 
     if (activeTab === 'story') {
-      if (subEl) subEl.textContent = camList.length > 4
-        ? 'Tres recuerdos simbólicos, una escena real de Cátedra de Paz y un instante guardado en presencia.'
-        : 'Tres imágenes simbólicas de tu memoria y un hecho real fechado el 29 / 10 / 2025.';
+      if (subEl) subEl.textContent = camList.length > 3
+        ? 'Tres recuerdos simbólicos de tu memoria y un instante guardado en presencia.'
+        : 'Tres imágenes simbólicas de lo que cargabas contigo al volver a la isla.';
       if (typeof STORY !== 'undefined' && !STORY.flags.gotCam) {
         grid.innerHTML = '<div class="cam-empty">Todavía no has recogido la cámara antigua en la playa del despertar.</div>';
         return;

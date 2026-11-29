@@ -83,7 +83,6 @@ function frame(){
     }
     jumpQ=false;stepFx(px0,pz0,sw0);
   }
-  if(S.on&&!PR.on&&S.sw&&S.y<WL-PR.D)PR.enter();
   if(PR.on)PR.step(dt);
   const ch6On=!!(window.__boisCh6&&window.__boisCh6.on);
   const inSubZone=PR.on||ch6On;
@@ -155,10 +154,10 @@ function frame(){
     if(window.__boisKatherinFrame)__safeRun('katherin',()=>window.__boisKatherinFrame(dt,tt));
     if(window.__boisChapter4Ambience)__safeRun('ch4amb',()=>window.__boisChapter4Ambience(dt,tt));
     if(window.__boisGlassesAnim)__safeRun('glassesAnim',()=>window.__boisGlassesAnim(dt,tt));
+    if(window.__boisPuppyTick)__safeRun('puppy',()=>window.__boisPuppyTick(dt,tt));
     __safeRun('life2',()=>window.__life2&&window.__life2(dt,tt));
     if(skyTick)animateAwakeItems(tt);
     if(skyTick)animatePhotos(tt);
-    if(PERF.aux200>=.20){PERF.aux200=0;__safeRun('aux200',()=>window.__boisPuppyTick?.())}
   }
   if(PERF.aux120>=.12){PERF.aux120=0;__safeRun('aux120',()=>{window.__boisGlassesTick?.();window.__boisSwanBoxTick?.();window.__boisWorldMemoriesTick?.(.12,tt)})}
   if(PERF.aux400>=.40){PERF.aux400=0;__safeRun('aux400',()=>{window.__boisEmojiTick?.();window.__boisCamFinderUpdate?.()})}
