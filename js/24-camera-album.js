@@ -369,6 +369,7 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
   // ---------- Modal del Álbum ----------
   const camAlbum = document.createElement('div');
   camAlbum.id = 'camAlbum';
+  camAlbum.setAttribute?.('aria-hidden', 'true');
   camAlbum.innerHTML =
     '<section class="cam-sheet">' +
     '<header class="cam-head"><div><div class="cam-kicker">CÁPSULAS DE MEMORIA · BOIS.IO</div><h2>Álbum de la cámara</h2><p id="camSubtitle">Lo que ocurrió, lo que pensaste en 2025 y lo que sabes hoy.</p></div><button class="cam-close" type="button" aria-label="Cerrar álbum">× <span>Cerrar</span></button></header>' +
@@ -382,6 +383,7 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
   // ---------- Lightbox para ver fotos personales en grande ----------
   const lightEl = document.createElement('div');
   lightEl.id = 'camLight';
+  lightEl.setAttribute?.('aria-hidden', 'true');
   lightEl.innerHTML =
     '<div class="cl-wrap">' +
     '<img id="clImg" src="" alt="Fotografía personal de BOIS.IO">' +
@@ -392,6 +394,7 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
   function renderLightbox() {
     if (lightIndex < 0 || lightIndex >= userPhotos.length) {
       lightEl.classList.remove('on');
+      lightEl.setAttribute?.('aria-hidden', 'true');
       lightIndex = -1;
       return;
     }
@@ -405,11 +408,13 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
     document.getElementById('clPrev').disabled = lightIndex <= 0;
     document.getElementById('clNext').disabled = lightIndex >= userPhotos.length - 1;
     lightEl.classList.add('on');
+    lightEl.setAttribute?.('aria-hidden', 'false');
   }
 
   function closeLightbox() {
     lightIndex = -1;
     lightEl.classList.remove('on');
+    lightEl.setAttribute?.('aria-hidden', 'true');
   }
 
   document.getElementById('clPrev').addEventListener('click', () => { if (lightIndex > 0) { lightIndex--; renderLightbox(); } });
@@ -623,6 +628,7 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
     confirmDeleteId = null;
     renderAlbum();
     camAlbum.style.display = 'flex';
+    camAlbum.setAttribute?.('aria-hidden', 'false');
     if (typeof S !== 'undefined') S.on = false;
     if (document.pointerLockElement) {
       window.__boisGuideIgnoreNextUnlock = true;
@@ -636,7 +642,9 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
     editingId = null;
     confirmDeleteId = null;
     camAlbum.style.display = 'none';
+    camAlbum.setAttribute?.('aria-hidden', 'true');
     if (typeof S !== 'undefined') S.on = true;
+    window.__boisRequestFrame?.();
     if ((typeof touch === 'undefined' || !touch) && !window.__boisGuideOverlayOpen && !(typeof CIN !== 'undefined' && CIN.on)) {
       document.getElementById('c')?.requestPointerLock?.();
     }

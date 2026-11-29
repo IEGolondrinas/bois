@@ -42,13 +42,13 @@ const bgPhotoStyle=document.createElement('style');bgPhotoStyle.textContent=`
 .bgPhotoLayer.l2026{border-color:rgba(158,194,173,.6)}
 .bgPhotoLayer b{font:600 9px/1.2 system-ui;letter-spacing:1.3px;text-transform:uppercase;color:#dfd4bb;margin-right:5px}
 `;document.head.appendChild(bgPhotoStyle);
-const bgHud=document.createElement('div');bgHud.id='bgHud';bgHud.innerHTML='<small>BOIS.IO · LO QUE SIGUE</small><b id="bgObjective">Explora la isla</b><div id="bgClue" style="color:#c5c1b5;margin-top:3px"></div>';document.body.appendChild(bgHud);
-const bgCompass=document.createElement('div');bgCompass.id='bgCompass';bgCompass.innerHTML='<div class="bgDial"><div class="bgRose" id="bgRose"><b class="bgCardinal n">N</b><b class="bgCardinal e">E</b><b class="bgCardinal s">S</b><b class="bgCardinal w">O</b></div><i class="bgNeedle" id="bgNeedle"></i><i class="bgHub"></i></div><div class="bgCompText"><small>BRÚJULA · NORTE Y PISTA</small><strong id="bgCompassTarget">Explora</strong><span id="bgCompassInfo">Buscando dirección…</span></div>';document.body.appendChild(bgCompass);
-const bgMinimap=document.createElement('div');bgMinimap.id='gtaMinimap';bgMinimap.setAttribute('aria-hidden','true');bgMinimap.title='Abrir mapa completo (M)';bgMinimap.innerHTML='<div class="gtaMiniFrame"><canvas id="gtaMinimapCanvas" width="352" height="236"></canvas><div class="gtaMiniVignette"></div><span id="gtaMiniNorth">N</span></div><div class="gtaMiniBar"><span id="gtaMiniZone">Isla Bois</span><span class="gtaMiniHint">M · MAPA</span></div>';document.body.appendChild(bgMinimap);
+const bgHud=document.createElement('div');bgHud.id='bgHud';bgHud.setAttribute?.('aria-hidden','true');bgHud.innerHTML='<small>BOIS.IO · LO QUE SIGUE</small><b id="bgObjective">Explora la isla</b><div id="bgClue" style="color:#c5c1b5;margin-top:3px"></div>';document.body.appendChild(bgHud);
+const bgCompass=document.createElement('div');bgCompass.id='bgCompass';bgCompass.setAttribute?.('aria-hidden','true');bgCompass.innerHTML='<div class="bgDial"><div class="bgRose" id="bgRose"><b class="bgCardinal n">N</b><b class="bgCardinal e">E</b><b class="bgCardinal s">S</b><b class="bgCardinal w">O</b></div><i class="bgNeedle" id="bgNeedle"></i><i class="bgHub"></i></div><div class="bgCompText"><small>BRÚJULA · NORTE Y PISTA</small><strong id="bgCompassTarget">Explora</strong><span id="bgCompassInfo">Buscando dirección…</span></div>';document.body.appendChild(bgCompass);
+const bgMinimap=document.createElement('div');bgMinimap.id='gtaMinimap';bgMinimap.setAttribute?.('aria-hidden','true');bgMinimap.title='Abrir mapa completo (M)';bgMinimap.innerHTML='<div class="gtaMiniFrame"><canvas id="gtaMinimapCanvas" width="352" height="236"></canvas><div class="gtaMiniVignette"></div><span id="gtaMiniNorth">N</span></div><div class="gtaMiniBar"><span id="gtaMiniZone">Isla Bois</span><span class="gtaMiniHint">M · MAPA</span></div>';document.body.appendChild(bgMinimap);
 bgMinimap.addEventListener('click',e=>{e.stopPropagation();if(typeof S!=='undefined'&&S.on&&!(typeof CIN!=='undefined'&&CIN.on)&&!window.__boisGuideOverlayOpen)bgOpen('map')});
-const bgJournal=document.createElement('div');bgJournal.className='bgPanel';bgJournal.id='bgJournal';bgJournal.innerHTML='<section class="bgCard"><button class="bgClose" data-close="journal">CERRAR · J</button><h2>Diario de memoria</h2><p class="bgSub">Separar lo que pasó de lo que pensaste aquel día. Estabas aprendiendo a vivir.</p><div id="bgJournalBody"></div><div class="bgControls"><button data-open="map">CONSULTAR MAPA · M</button></div></section>';document.body.appendChild(bgJournal);
-const bgMap=document.createElement('div');bgMap.className='bgPanel';bgMap.id='bgMap';bgMap.innerHTML='<section class="bgCard"><button class="bgClose" data-close="map">CERRAR · M</button><h2>Mapa de la isla</h2><p class="bgSub">El mapa se revela a medida que recorres la isla. Las zonas punteadas con «?» son pistas aproximadas: la fotografía está en algún punto dentro de ellas.</p><div class="bgMapWrap"><canvas id="bgMapCanvas" width="800" height="800"></canvas></div><div class="bgLegend"><span><i class="bgDot" style="background:#fff4d4"></i>Tú (la flecha marca hacia dónde miras)</span><span><i class="bgDot" style="background:#4eb8a8"></i>Tu auto</span><span><i class="bgDot" style="background:#8fd0b0"></i>Fotografía recuperada</span><span><i class="bgDot" style="background:#ffcc76"></i>Zona de pista</span><span><i class="bgDot" style="background:#96463a"></i>Construcciones</span><span><i class="bgDot" style="background:#b89868"></i>Senderos</span><span><i class="bgDot" style="background:#d2a36f"></i>Punto personal (modo desarrollador)</span></div><div class="bgControls"><button type="button" id="bgCallCar">TRAER EL AUTO CERCA</button><button data-open="journal">ABRIR DIARIO · J</button></div><p class="bgMuted" style="margin-top:12px">Norte arriba · Lo oscuro aún no lo has recorrido · M o Esc para cerrar · J abre el diario con las pistas.</p></section>';document.body.appendChild(bgMap);
-const bgDev=document.createElement('div');bgDev.className='bgDev';bgDev.id='bgDev';bgDev.innerHTML='<div><b>BOIS.IO · HERRAMIENTAS PRIVADAS</b></div><div id="bgCoords">X: 0 · Y: 0 · Z: 0</div><div style="margin-top:6px;color:#c8d5ce">G · Activar/desactivar vuelo</div><div style="color:#aebbb5">WASD · desplazarse · Espacio subir · C bajar · Shift acelerar</div><div class="bgControls"><button id="bgSavePoint">GUARDAR ESTE LUGAR · F4</button><button id="bgShowPhotos">VER FOTOS · F5</button></div><div class="bgDevList" id="bgDevList"></div>';document.body.appendChild(bgDev);
+const bgJournal=document.createElement('div');bgJournal.className='bgPanel';bgJournal.id='bgJournal';bgJournal.setAttribute?.('aria-hidden','true');bgJournal.innerHTML='<section class="bgCard"><button class="bgClose" data-close="journal">CERRAR · J</button><h2>Diario de memoria</h2><p class="bgSub">Separar lo que pasó de lo que pensaste aquel día. Estabas aprendiendo a vivir.</p><div id="bgJournalBody"></div><div class="bgControls"><button data-open="map">CONSULTAR MAPA · M</button></div></section>';document.body.appendChild(bgJournal);
+const bgMap=document.createElement('div');bgMap.className='bgPanel';bgMap.id='bgMap';bgMap.setAttribute?.('aria-hidden','true');bgMap.innerHTML='<section class="bgCard"><button class="bgClose" data-close="map">CERRAR · M</button><h2>Mapa de la isla</h2><p class="bgSub">El mapa se revela a medida que recorres la isla. Las zonas punteadas con «?» son pistas aproximadas: la fotografía está en algún punto dentro de ellas.</p><div class="bgMapWrap"><canvas id="bgMapCanvas" width="800" height="800"></canvas></div><div class="bgLegend"><span><i class="bgDot" style="background:#fff4d4"></i>Tú (la flecha marca hacia dónde miras)</span><span><i class="bgDot" style="background:#4eb8a8"></i>Tu auto</span><span><i class="bgDot" style="background:#8fd0b0"></i>Fotografía recuperada</span><span><i class="bgDot" style="background:#ffcc76"></i>Zona de pista</span><span><i class="bgDot" style="background:#96463a"></i>Construcciones</span><span><i class="bgDot" style="background:#b89868"></i>Senderos</span><span><i class="bgDot" style="background:#d2a36f"></i>Punto personal (modo desarrollador)</span></div><div class="bgControls"><button type="button" id="bgCallCar">TRAER EL AUTO CERCA</button><button data-open="journal">ABRIR DIARIO · J</button></div><p class="bgMuted" style="margin-top:12px">Norte arriba · Lo oscuro aún no lo has recorrido · M o Esc para cerrar · J abre el diario con las pistas.</p></section>';document.body.appendChild(bgMap);
+const bgDev=document.createElement('div');bgDev.className='bgDev';bgDev.id='bgDev';bgDev.setAttribute?.('aria-hidden','true');bgDev.innerHTML='<div><b>BOIS.IO · HERRAMIENTAS PRIVADAS</b></div><div id="bgCoords">X: 0 · Y: 0 · Z: 0</div><div style="margin-top:6px;color:#c8d5ce">G · Activar/desactivar vuelo</div><div style="color:#aebbb5">WASD · desplazarse · Espacio subir · C bajar · Shift acelerar</div><div class="bgControls"><button id="bgSavePoint">GUARDAR ESTE LUGAR · F4</button><button id="bgShowPhotos">VER FOTOS · F5</button></div><div class="bgDevList" id="bgDevList"></div>';document.body.appendChild(bgDev);
 function bgCollected(){return PHOTOS.filter(p=>!!STORY.flags['photo_'+p.id]).length}
 function bgDirection(dx,dz){const a=(Math.atan2(dx,-dz)+Math.PI*2)%(Math.PI*2),dirs=['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'];return dirs[Math.round(a/(Math.PI/4))%8]}
 function bgDistance(d){return d<65?'relativamente cerca':d<190?'a cierta distancia':'lejos de aquí'}
@@ -122,19 +122,24 @@ function bgBuildBase(){
  const W=BGM.W,k=1000/W,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d'),im=x.createImageData(W,W),d=im.data,H=new Float32Array(W*W);
  for(let j=0;j<W;j++)for(let i=0;i<W;i++)H[j*W+i]=hAt((i+.5)*k-500,(j+.5)*k-500);
  const tb=atob(TRAIL_MASK_B64),trail=(X,Z)=>{const ix=Math.max(0,Math.min(511,Math.round((500-X)*.511))),iy=Math.max(0,Math.min(511,Math.round((500-Z)*.511))),q=iy*512+ix;return(tb.charCodeAt(q>>3)&(1<<(q&7)))!==0};
- const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
  for(let j=0;j<W;j++)for(let i=0;i<W;i++){
   const X=(i+.5)*k-500,Z=(j+.5)*k-500,h=H[j*W+i],o=(j*W+i)*4;
   const hx=H[j*W+Math.min(W-1,i+1)]-H[j*W+Math.max(0,i-1)],hz=H[Math.min(W-1,j+1)*W+i]-H[Math.max(0,j-1)*W+i];
-  const sh=Math.max(-.35,Math.min(.35,(-hx-hz)*.07));let c3;
-  if(h<WL){const t=Math.min(1,(WL-h)/8),lake=window.__inLake&&window.__inLake(X,Z);c3=lake?mix([66,128,156],[26,66,102],t):mix([70,118,152],[36,80,120],t)}
-  else{
-   if(h<3)c3=mix([222,208,158],[160,170,110],Math.max(0,(h-2.2)/.8));
-   else{const g=Math.min(1,(h-3)/32);c3=mix([88,132,72],[126,142,98],g);if(h>38)c3=mix(c3,[146,138,124],Math.min(1,(h-38)/10))}
-   if(h>=3&&trail(X,Z))c3=mix(c3,[184,152,104],.8);
-   c3=c3.map(v=>v*(1+sh));
-   const e=H[j*W+Math.min(W-1,i+2)]<WL||H[j*W+Math.max(0,i-2)]<WL||H[Math.min(W-1,j+2)*W+i]<WL||H[Math.max(0,j-2)*W+i]<WL;if(e)c3=mix(c3,[246,242,228],.55)}
-  d[o]=c3[0];d[o+1]=c3[1];d[o+2]=c3[2];d[o+3]=255}
+  const sh=Math.max(-.35,Math.min(.35,(-hx-hz)*.07));
+  let r,g,b;
+  if(h<WL){
+   const t=Math.min(1,(WL-h)/8),lake=window.__inLake&&window.__inLake(X,Z);
+   if(lake){r=66+(26-66)*t;g=128+(66-128)*t;b=156+(102-156)*t}
+   else{r=70+(36-70)*t;g=118+(80-118)*t;b=152+(120-152)*t}
+  }else{
+   if(h<3){const u=Math.max(0,(h-2.2)/.8);r=222+(160-222)*u;g=208+(170-208)*u;b=158+(110-158)*u}
+   else{const u=Math.min(1,(h-3)/32);r=88+(126-88)*u;g=132+(142-132)*u;b=72+(98-72)*u;if(h>38){const s=Math.min(1,(h-38)/10);r+=(146-r)*s;g+=(138-g)*s;b+=(124-b)*s}}
+   if(h>=3&&trail(X,Z)){r+=(184-r)*.8;g+=(152-g)*.8;b+=(104-b)*.8}
+   const ms=1+sh;r*=ms;g*=ms;b*=ms;
+   const e=H[j*W+Math.min(W-1,i+2)]<WL||H[j*W+Math.max(0,i-2)]<WL||H[Math.min(W-1,j+2)*W+i]<WL||H[Math.max(0,j-2)*W+i]<WL;
+   if(e){r+=(246-r)*.55;g+=(242-g)*.55;b+=(228-b)*.55}
+  }
+  d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
  x.putImageData(im,0,0);
  const P=v=>(v+500)/k;
  x.fillStyle='rgba(150,70,55,.95)';x.strokeStyle='rgba(60,25,20,.8)';x.lineWidth=.6;
@@ -192,18 +197,21 @@ function bgCurrentZone(x,z){
  if(typeof BEACH!=='undefined'&&Math.hypot(x-BEACH[0],z-BEACH[1])<95)return'Playa del regreso';
  return'Isla Bois';
 }
-function bgClampRect(px,py,cx,cy,w,h,pad){
- if(px>=pad&&px<=w-pad&&py>=pad&&py<=h-pad)return{x:px,y:py,clamped:false};
+const _miniNorthOut={x:0,y:0,clamped:false},_miniClampOut={x:0,y:0,clamped:false},_miniPt={x:0,y:0};
+function bgClampRect(px,py,cx,cy,w,h,pad,out){
+ const res=out||{x:0,y:0,clamped:false};
+ if(px>=pad&&px<=w-pad&&py>=pad&&py<=h-pad){res.x=px;res.y=py;res.clamped=false;return res}
  const dx=px-cx,dy=py-cy;
  let t=1;
  if(dx>1e-5)t=Math.min(t,(w-pad-cx)/dx);else if(dx<-1e-5)t=Math.min(t,(pad-cx)/dx);
  if(dy>1e-5)t=Math.min(t,(h-pad-cy)/dy);else if(dy<-1e-5)t=Math.min(t,(pad-cy)/dy);
- return{x:cx+dx*t,y:cy+dy*t,clamped:true};
+ res.x=cx+dx*t;res.y=cy+dy*t;res.clamped=true;
+ return res;
 }
 function bgUpdateMinimap(now){
  const tNow=now||performance.now();
  const vis=!!(typeof S!=='undefined'&&S.on&&!(typeof CIN!=='undefined'&&CIN.on)&&!window.__boisWakeLock&&!window.__boisGuideOverlayOpen&&!(typeof PR!=='undefined'&&PR.on)&&!(window.__boisCh6&&window.__boisCh6.on)&&!(window.__boisCamFinder&&window.__boisCamFinder.on));
- if(vis!==_bgMiniVis){_bgMiniVis=vis;bgMinimap.classList.toggle('on',vis)}
+ if(vis!==_bgMiniVis){_bgMiniVis=vis;bgMinimap.classList.toggle('on',vis);bgMinimap.setAttribute?.('aria-hidden',vis?'false':'true')}
  if(!vis)return;
  const inCar=typeof CAR!=='undefined'&&!!CAR.on;
  if(tNow-_bgMiniLast<(inCar?33:65))return;
@@ -222,7 +230,7 @@ function bgUpdateMinimap(now){
  }
  const nEl=document.getElementById('gtaMiniNorth');
  if(nEl){
-  const nPos=bgClampRect(_bgMiniFw*.5-Math.sin(heading)*400,_bgMiniFh*.5-Math.cos(heading)*400,_bgMiniFw*.5,_bgMiniFh*.5,_bgMiniFw,_bgMiniFh,10);
+  const nPos=bgClampRect(_bgMiniFw*.5-Math.sin(heading)*400,_bgMiniFh*.5-Math.cos(heading)*400,_bgMiniFw*.5,_bgMiniFh*.5,_bgMiniFw,_bgMiniFh,10,_miniNorthOut);
   const tr='translate3d('+nPos.x.toFixed(1)+'px,'+nPos.y.toFixed(1)+'px,0)';
   if(tr!==_bgMiniNorth){_bgMiniNorth=tr;nEl.style.transform=tr}
  }
@@ -241,7 +249,7 @@ function bgUpdateMinimap(now){
  if(BGM.fog){ctx.save();ctx.globalAlpha=.72;ctx.drawImage(BGM.fog,-500,-500,1000,1000);ctx.restore()}
  ctx.restore();
  const cs=Math.cos(-heading),sn=Math.sin(-heading);
- const toMini=(wx,wz)=>{const dx=wx-S.x,dz=wz-S.z;return{x:cx+(dx*cs-dz*sn)*sc,y:cy+(dx*sn+dz*cs)*sc}};
+ const toMini=(wx,wz)=>{const dx=wx-S.x,dz=wz-S.z;_miniPt.x=cx+(dx*cs-dz*sn)*sc;_miniPt.y=cy+(dx*sn+dz*cs)*sc;return _miniPt};
  // zonas de pista pendientes
  ctx.save();
  for(const p of bgKnownPending()){
@@ -264,7 +272,7 @@ function bgUpdateMinimap(now){
  }
  // auto estacionado (si no estás conduciendo)
  if(!inCar&&typeof CAR!=='undefined'&&CAR.g&&Number.isFinite(CAR.x)&&Number.isFinite(CAR.z)){
-  const mp=toMini(CAR.x,CAR.z),cp=bgClampRect(mp.x,mp.y,cx,cy,w,h,12);
+  const mp=toMini(CAR.x,CAR.z),cp=bgClampRect(mp.x,mp.y,cx,cy,w,h,12,_miniClampOut);
   ctx.save();ctx.translate(cp.x,cp.y);
   if(!cp.clamped){
    ctx.rotate(-CAR.yaw-heading);ctx.fillStyle='#4eb8a8';ctx.strokeStyle='#f5efe0';ctx.lineWidth=1.8;
@@ -280,7 +288,7 @@ function bgUpdateMinimap(now){
  // objetivo actual (diamante dorado tipo GTA, fijo al borde si está lejos)
  const target=bgTarget();
  if(target){
-  const mp=toMini(target.x,target.z),tp=bgClampRect(mp.x,mp.y,cx,cy,w,h,12);
+  const mp=toMini(target.x,target.z),tp=bgClampRect(mp.x,mp.y,cx,cy,w,h,12,_miniClampOut);
   ctx.save();ctx.translate(tp.x,tp.y);
   ctx.fillStyle='#f6cb78';ctx.strokeStyle='#0f171a';ctx.lineWidth=2.2;
   ctx.beginPath();ctx.moveTo(0,-7.5);ctx.lineTo(7.5,0);ctx.lineTo(0,7.5);ctx.lineTo(-7.5,0);ctx.closePath();
@@ -302,11 +310,11 @@ function bgUpdateMinimap(now){
 window.__boisUpdateMinimap=bgUpdateMinimap;
 if(typeof window!=='undefined')window.bgUpdate=bgUpdate;
 let _bgHudVis=null,_bgCmpVis=null,_bgLastObj='',_bgLastClue='',_bgLastRose='',_bgLastNeedle='',_bgLastTgt='',_bgLastInfo='';
-function bgCloseSilently(){bgJournal.classList.remove('open');bgMap.classList.remove('open');BOIS_GUIDE.journal=false;BOIS_GUIDE.map=false;window.__boisGuideOverlayOpen=false}
+function bgCloseSilently(){bgJournal.classList.remove('open');bgMap.classList.remove('open');BOIS_GUIDE.journal=false;BOIS_GUIDE.map=false;bgJournal.setAttribute?.('aria-hidden','true');bgMap.setAttribute?.('aria-hidden','true');window.__boisGuideOverlayOpen=false}
 window.__boisCloseGuideSilently=bgCloseSilently;
-function bgOpen(which){window.__boisGuideOverlayOpen=true;if(document.pointerLockElement)window.__boisGuideIgnoreNextUnlock=true;if(which==='journal'){bgMap.classList.remove('open');BOIS_GUIDE.map=false;bgRenderJournal();bgJournal.classList.add('open');BOIS_GUIDE.journal=true}else{bgJournal.classList.remove('open');BOIS_GUIDE.journal=false;bgDrawMap();bgMap.classList.add('open');BOIS_GUIDE.map=true}if(_bgMiniVis!==false){_bgMiniVis=false;bgMinimap.classList.remove('on')}if(document.pointerLockElement)document.exitPointerLock()}
-function bgClose(which){if(which==='journal'){bgJournal.classList.remove('open');BOIS_GUIDE.journal=false}else{bgMap.classList.remove('open');BOIS_GUIDE.map=false}window.__boisGuideOverlayOpen=BOIS_GUIDE.journal||BOIS_GUIDE.map;if(S.on&&!touch&&!window.__boisGuideOverlayOpen)document.getElementById('c').requestPointerLock?.()}
-function bgUpdate(){const now=performance.now();if(now-BOIS_GUIDE.lastUI<450)return;BOIS_GUIDE.lastUI=now;if(!S.on){if(_bgHudVis!==false){_bgHudVis=false;bgHud.classList.remove('on')}if(_bgCmpVis!==false){_bgCmpVis=false;bgCompass.classList.remove('on')}if(_bgMiniVis!==false){_bgMiniVis=false;bgMinimap.classList.remove('on')}return}try{bgExploreTick()}catch(e){typeof __bw==='function'&&__bw('26-guide-map#4',e)}const m=bgMission();if(m.title!==_bgLastObj){_bgLastObj=m.title;document.getElementById('bgObjective').textContent=m.title}if(m.clue!==_bgLastClue){_bgLastClue=m.clue;document.getElementById('bgClue').textContent=m.clue}if(_bgHudVis!==true){_bgHudVis=true;bgHud.classList.add('on')}const target=bgTarget();if(target){const dx=target.x-S.x,dz=target.z-S.z,dist=Math.hypot(dx,dz),bearing=Math.atan2(dx,-dz);cam.getWorldDirection(_bgViewDir);const heading=Math.atan2(_bgViewDir.x,-_bgViewDir.z),roseT='rotate('+(-heading).toFixed(3)+'rad)';if(roseT!==_bgLastRose){_bgLastRose=roseT;document.getElementById('bgRose').style.transform=roseT}let rel=bearing-heading;while(rel>Math.PI)rel-=Math.PI*2;while(rel<-Math.PI)rel+=Math.PI*2;const ndT='rotate('+rel.toFixed(3)+'rad)';if(ndT!==_bgLastNeedle){_bgLastNeedle=ndT;document.getElementById('bgNeedle').style.transform=ndT}if(target.name!==_bgLastTgt){_bgLastTgt=target.name;document.getElementById('bgCompassTarget').textContent=target.name}const inf=bgDirection(dx,dz)+' · '+Math.round(dist)+' u';if(inf!==_bgLastInfo){_bgLastInfo=inf;document.getElementById('bgCompassInfo').textContent=inf}if(_bgCmpVis!==true){_bgCmpVis=true;bgCompass.classList.add('on')}}else if(_bgCmpVis!==false){_bgCmpVis=false;bgCompass.classList.remove('on')}const ae=document.activeElement,jBusy=!!window.__boisNtbEditing||(ae&&bgJournal.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));if(BOIS_GUIDE.journal&&!jBusy)bgRenderJournal();if(BOIS_GUIDE.map)bgDrawMap();if(BOIS_GUIDE.dev){document.getElementById('bgCoords').textContent='X: '+S.x.toFixed(1)+' · Y: '+S.y.toFixed(1)+' · Z: '+S.z.toFixed(1)+(S.fly?' · VUELO':'');document.getElementById('bgDevList').textContent=BOIS_GUIDE.points.map((p,i)=>(i+1)+'. '+p.name+' ['+p.x+', '+p.z+']').join('\n')||'Sin puntos guardados.'}}
+function bgOpen(which){window.__boisGuideOverlayOpen=true;if(document.pointerLockElement)window.__boisGuideIgnoreNextUnlock=true;if(which==='journal'){bgMap.classList.remove('open');BOIS_GUIDE.map=false;bgMap.setAttribute?.('aria-hidden','true');bgRenderJournal();bgJournal.classList.add('open');BOIS_GUIDE.journal=true;bgJournal.setAttribute?.('aria-hidden','false')}else{bgJournal.classList.remove('open');BOIS_GUIDE.journal=false;bgJournal.setAttribute?.('aria-hidden','true');bgDrawMap();bgMap.classList.add('open');BOIS_GUIDE.map=true;bgMap.setAttribute?.('aria-hidden','false')}if(_bgMiniVis!==false){_bgMiniVis=false;bgMinimap.classList.remove('on');bgMinimap.setAttribute?.('aria-hidden','true')}if(document.pointerLockElement)document.exitPointerLock()}
+function bgClose(which){if(which==='journal'){bgJournal.classList.remove('open');BOIS_GUIDE.journal=false;bgJournal.setAttribute?.('aria-hidden','true')}else{bgMap.classList.remove('open');BOIS_GUIDE.map=false;bgMap.setAttribute?.('aria-hidden','true')}window.__boisGuideOverlayOpen=BOIS_GUIDE.journal||BOIS_GUIDE.map;if(!window.__boisGuideOverlayOpen)window.__boisRequestFrame?.();if(S.on&&!touch&&!window.__boisGuideOverlayOpen)document.getElementById('c').requestPointerLock?.()}
+function bgUpdate(){const now=performance.now();if(now-BOIS_GUIDE.lastUI<450)return;BOIS_GUIDE.lastUI=now;if(!S.on){if(_bgHudVis!==false){_bgHudVis=false;bgHud.classList.remove('on');bgHud.setAttribute?.('aria-hidden','true')}if(_bgCmpVis!==false){_bgCmpVis=false;bgCompass.classList.remove('on');bgCompass.setAttribute?.('aria-hidden','true')}if(_bgMiniVis!==false){_bgMiniVis=false;bgMinimap.classList.remove('on');bgMinimap.setAttribute?.('aria-hidden','true')}return}try{bgExploreTick()}catch(e){typeof __bw==='function'&&__bw('26-guide-map#4',e)}const m=bgMission();if(m.title!==_bgLastObj){_bgLastObj=m.title;document.getElementById('bgObjective').textContent=m.title}if(m.clue!==_bgLastClue){_bgLastClue=m.clue;document.getElementById('bgClue').textContent=m.clue}if(_bgHudVis!==true){_bgHudVis=true;bgHud.classList.add('on');bgHud.setAttribute?.('aria-hidden','false')}const target=bgTarget();if(target){const dx=target.x-S.x,dz=target.z-S.z,dist=Math.hypot(dx,dz),bearing=Math.atan2(dx,-dz);cam.getWorldDirection(_bgViewDir);const heading=Math.atan2(_bgViewDir.x,-_bgViewDir.z),roseT='rotate('+(-heading).toFixed(3)+'rad)';if(roseT!==_bgLastRose){_bgLastRose=roseT;document.getElementById('bgRose').style.transform=roseT}let rel=bearing-heading;while(rel>Math.PI)rel-=Math.PI*2;while(rel<-Math.PI)rel+=Math.PI*2;const ndT='rotate('+rel.toFixed(3)+'rad)';if(ndT!==_bgLastNeedle){_bgLastNeedle=ndT;document.getElementById('bgNeedle').style.transform=ndT}if(target.name!==_bgLastTgt){_bgLastTgt=target.name;document.getElementById('bgCompassTarget').textContent=target.name}const inf=bgDirection(dx,dz)+' · '+Math.round(dist)+' u';if(inf!==_bgLastInfo){_bgLastInfo=inf;document.getElementById('bgCompassInfo').textContent=inf}if(_bgCmpVis!==true){_bgCmpVis=true;bgCompass.classList.add('on');bgCompass.setAttribute?.('aria-hidden','false')}}else if(_bgCmpVis!==false){_bgCmpVis=false;bgCompass.classList.remove('on');bgCompass.setAttribute?.('aria-hidden','true')}const ae=document.activeElement,jBusy=!!window.__boisNtbEditing||(ae&&bgJournal.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));if(BOIS_GUIDE.journal&&!jBusy)bgRenderJournal();if(BOIS_GUIDE.map)bgDrawMap();if(BOIS_GUIDE.dev){document.getElementById('bgCoords').textContent='X: '+S.x.toFixed(1)+' · Y: '+S.y.toFixed(1)+' · Z: '+S.z.toFixed(1)+(S.fly?' · VUELO':'');document.getElementById('bgDevList').textContent=BOIS_GUIDE.points.map((p,i)=>(i+1)+'. '+p.name+' ['+p.x+', '+p.z+']').join('\n')||'Sin puntos guardados.'}}
 let bgPromptEl=null;
 function bgSavePoint(){
  if(bgPromptEl){bgPromptEl.querySelector('input').focus();return}
@@ -317,6 +325,7 @@ function bgSavePoint(){
  const inp=box.querySelector('input');inp.focus();inp.select();
  const finish=save=>{box.remove();bgPromptEl=null;window.__boisGuideOverlayOpen=BOIS_GUIDE.journal||BOIS_GUIDE.map;
   if(save){const name=inp.value.trim();if(name){const p={name:name.slice(0,48),x:+S.x.toFixed(1),y:+S.y.toFixed(1),z:+S.z.toFixed(1),yaw:+S.yaw.toFixed(3),date:new Date().toISOString()};BOIS_GUIDE.points.push(p);try{localStorage.setItem('bois_dev_points',JSON.stringify(BOIS_GUIDE.points))}catch(e){typeof __bw==='function'&&__bw('26-guide-map#5',e)}bgUpdate();showMsg('Lugar guardado: '+p.name)}}
+  if(!window.__boisGuideOverlayOpen)window.__boisRequestFrame?.();
   if(S.on&&!touch&&!window.__boisGuideOverlayOpen)document.getElementById('c').requestPointerLock?.()};
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)finish(b.dataset.ok==='1')});
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter'){e.preventDefault();finish(true)}else if(e.code==='Escape'){e.preventDefault();finish(false)}});
@@ -324,10 +333,11 @@ function bgSavePoint(){
 const __bgOnSavePoint=bgSavePoint;
 const __bgOnShowPhotos=()=>{BOIS_GUIDE.showPhotoCoords=!BOIS_GUIDE.showPhotoCoords;document.getElementById('bgShowPhotos').textContent=BOIS_GUIDE.showPhotoCoords?'OCULTAR FOTOS · F5':'VER FOTOS · F5';bgDrawMap()};
 const __bgOnCallCar=()=>{if(typeof window.__boisSummonCarNearPlayer==='function'&&window.__boisSummonCarNearPlayer()){bgDrawMap();bgClose('map')}};
-const __bgOnDocClick=e=>{const b=e.target.closest('[data-close],[data-open]');if(!b)return;if(b.dataset.close)bgClose(b.dataset.close);if(b.dataset.open){bgJournal.classList.remove('open');BOIS_GUIDE.journal=false;if(b.dataset.open==='journal')bgOpen('journal');else{bgMap.classList.remove('open');BOIS_GUIDE.map=false;bgOpen(b.dataset.open)}}};
-const __bgOnDocKeydown=e=>{if(e.repeat)return;if(e.code==='F3'&&window.BOIS_DEV!==false){e.preventDefault();BOIS_GUIDE.dev=!BOIS_GUIDE.dev;bgDev.classList.toggle('on',BOIS_GUIDE.dev);if(BOIS_GUIDE.dev)showMsg('Herramientas privadas activadas · G activa el vuelo');else{if(S.fly){S.fly=false;S.vy=0}showMsg('Herramientas privadas ocultas')}}
+const __bgOnDocClick=e=>{const b=e.target.closest('[data-close],[data-open]');if(!b)return;if(b.dataset.close)bgClose(b.dataset.close);if(b.dataset.open){bgJournal.classList.remove('open');BOIS_GUIDE.journal=false;bgJournal.setAttribute?.('aria-hidden','true');if(b.dataset.open==='journal')bgOpen('journal');else{bgMap.classList.remove('open');BOIS_GUIDE.map=false;bgMap.setAttribute?.('aria-hidden','true');bgOpen(b.dataset.open)}}};
+const __bgOnDocKeydown=e=>{if(e.repeat)return;if(e.code==='F3'&&window.BOIS_DEV!==false){e.preventDefault();BOIS_GUIDE.dev=!BOIS_GUIDE.dev;bgDev.classList.toggle('on',BOIS_GUIDE.dev);bgDev.setAttribute?.('aria-hidden',BOIS_GUIDE.dev?'false':'true');if(BOIS_GUIDE.dev)showMsg('Herramientas privadas activadas · G activa el vuelo');else{if(S.fly){S.fly=false;S.vy=0}showMsg('Herramientas privadas ocultas')}}
  if(e.code==='F4'&&BOIS_GUIDE.dev){e.preventDefault();bgSavePoint()}
  if(e.code==='F5'&&BOIS_GUIDE.dev){e.preventDefault();BOIS_GUIDE.showPhotoCoords=!BOIS_GUIDE.showPhotoCoords;document.getElementById('bgShowPhotos').textContent=BOIS_GUIDE.showPhotoCoords?'OCULTAR FOTOS · F5':'VER FOTOS · F5';bgDrawMap()}
+ if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  if(!S.on||CIN.on)return;if(e.code==='KeyG'&&BOIS_GUIDE.dev&&!PR.on&&!(window.__boisCh6&&window.__boisCh6.on)){e.preventDefault();S.fly=!S.fly;S.sw=false;S.vy=0;showMsg(S.fly?'✈ Vuelo de desarrollador activado · Espacio sube · C baja':'Vuelo de desarrollador desactivado')}if(e.code==='KeyO'){e.preventDefault();WX.season()}if(e.code==='KeyH'){e.preventDefault();todCycle()}if(e.code==='KeyJ'){e.preventDefault();if(BOIS_GUIDE.journal)bgClose('journal');else bgOpen('journal')}
  if(e.code==='KeyM'){e.preventDefault();if(BOIS_GUIDE.map)bgClose('map');else bgOpen('map')}
  if(e.code==='Escape'){if(BOIS_GUIDE.journal)bgClose('journal');if(BOIS_GUIDE.map)bgClose('map')}};

@@ -280,6 +280,7 @@ try {
     // Modal sereno para contemplar el recuerdo colocado en el parque
     const monModal = document.createElement('div');
     monModal.id = 'boisMonModal';
+    monModal.setAttribute?.('aria-hidden', 'true');
     monModal.style.cssText = 'position:fixed;inset:0;z-index:34;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,9,.92);color:#eee8d9;font-family:Georgia,serif';
     monModal.innerHTML =
       '<div style="width:min(560px,94vw);background:rgba(16,22,25,.97);border:1px solid rgba(220,205,175,.32);padding:20px;box-shadow:0 22px 80px #000">' +
@@ -293,7 +294,9 @@ try {
     function closeMonModal() {
       if (monModal.style.display === 'none') return;
       monModal.style.display = 'none';
+      monModal.setAttribute?.('aria-hidden', 'true');
       if (typeof S !== 'undefined') S.on = true;
+      window.__boisRequestFrame?.();
       if ((typeof touch === 'undefined' || !touch) && !window.__boisGuideOverlayOpen && !(typeof CIN !== 'undefined' && CIN.on)) {
         document.getElementById('c')?.requestPointerLock?.();
       }
@@ -316,6 +319,7 @@ try {
       document.getElementById('bmCap').textContent = mon.caption ? '«' + mon.caption + '»' : 'Un momento guardado junto al lago.';
       document.getElementById('bmMeta').textContent = [ph && ph.place, mon.date].filter(Boolean).join(' · ');
       monModal.style.display = 'flex';
+      monModal.setAttribute?.('aria-hidden', 'false');
       if (typeof S !== 'undefined') S.on = false;
       if (document.pointerLockElement) {
         window.__boisGuideIgnoreNextUnlock = true;

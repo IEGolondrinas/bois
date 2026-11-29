@@ -28,24 +28,54 @@
  window.__bkClean=bkClean;
  const $=id=>document.getElementById(id),msg=t=>{const m=$('bkMsg');if(m)m.textContent=t};
  const ex=$('bkExport'),im=$('bkImport'),fi=$('bkFile');if(!ex||!im||!fi)return;
- ex.addEventListener('click',()=>{try{
+ let pendingImport=null,pendingTimer=0,cancelBtn=null;
+ const defaultMsg='Guarda tu progreso en un archivo, por si se borran los datos del navegador.';
+ const resetPending=(restoreText)=>{
+  if(pendingTimer){clearTimeout(pendingTimer);pendingTimer=0}
+  pendingImport=null;
+  im.textContent='Importar';
+  if(cancelBtn&&cancelBtn.parentNode)cancelBtn.parentNode.removeChild(cancelBtn);
+  cancelBtn=null;
+  if(restoreText)msg(defaultMsg);
+ };
+ const applyImport=ok=>{
+  resetPending(false);
+  try{localStorage.removeItem('bois_story_bak')}catch(e){}
+  for(const k of BK_KEYS){if(typeof ok[k]==='string')localStorage.setItem(k,ok[k]);else localStorage.removeItem(k)}
+  msg('Progreso importado. Recargando…');setTimeout(()=>location.reload(),600);
+ };
+ window.__boisCancelBackupImport=()=>resetPending(true);
+ ex.addEventListener('click',()=>{resetPending(false);try{
   const data={};for(const k of BK_KEYS){const v=localStorage.getItem(k);if(v!==null)data[k]=v}
   if(!data.bois_story&&!data.bois_user_photos&&!data.bois_notebook_replies){msg('Todavía no hay progreso que guardar.');return}
   const blob=new Blob([JSON.stringify({juego:'BOIS.IO',version:1,fecha:new Date().toISOString(),datos:data})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bois_progreso_'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);if(typeof window.__boisMarkBackupClean==='function')window.__boisMarkBackupClean();msg('Progreso exportado.')
  }catch(e){msg('No se pudo exportar.');console.warn('Copia de seguridad:',e)}});
- im.addEventListener('click',()=>fi.click());
+ im.addEventListener('click',()=>{
+  if(pendingImport){applyImport(pendingImport);return}
+  fi.click();
+ });
  fi.addEventListener('change',()=>{const f=fi.files&&fi.files[0];fi.value='';if(!f)return;
   const r=new FileReader();r.onerror=()=>msg('No se pudo leer el archivo.');
   r.onload=()=>{try{
    const o=JSON.parse(r.result);if(!o||o.juego!=='BOIS.IO'||!o.datos||typeof o.datos!=='object')throw 0;
    const st=JSON.parse(o.datos.bois_story||'null');if(!st||typeof st.flags!=='object'||Array.isArray(st.flags))throw 0;
    const ok=bkClean(o.datos);
-   if(!confirm('Esto reemplazará tu progreso actual por el del archivo. ¿Continuar?'))return;
-   try{localStorage.removeItem('bois_story_bak')}catch(e){}
-   for(const k of BK_KEYS){if(typeof ok[k]==='string')localStorage.setItem(k,ok[k]);else localStorage.removeItem(k)}
-   msg('Progreso importado. Recargando…');setTimeout(()=>location.reload(),600)
-  }catch(e){msg('Ese archivo no es una copia válida de BOIS.IO.')}};
+   resetPending(false);
+   pendingImport=ok;
+   im.textContent='Confirmar';
+   if(im.parentNode&&typeof document.createElement==='function'){
+    cancelBtn=document.createElement('button');
+    cancelBtn.type='button';
+    cancelBtn.id='bkCancel';
+    cancelBtn.className='settingToggle';
+    cancelBtn.textContent='Cancelar';
+    cancelBtn.addEventListener('click',()=>resetPending(true));
+    im.parentNode.appendChild(cancelBtn);
+   }
+   msg('Esto reemplazará tu progreso actual por el del archivo. Pulsa «Confirmar» para continuar.');
+   pendingTimer=setTimeout(()=>resetPending(true),12000);
+  }catch(e){resetPending(false);msg('Ese archivo no es una copia válida de BOIS.IO.')}};
   r.readAsText(f)});
 })();

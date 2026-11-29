@@ -4,13 +4,28 @@
 // <sun-occlusion>
 function sunRayBox(px, py, pz, dx, dy, dz, x0, x1, y0, y1, z0, z1, maxT) {
   let tmin = 0, tmax = maxT;
-  const o = [px, py, pz], d = [dx, dy, dz], lo = [x0, y0, z0], hi = [x1, y1, z1];
-  for (let i = 0; i < 3; i++) {
-    if (Math.abs(d[i]) < 1e-9) {
-      if (o[i] < lo[i] || o[i] > hi[i]) return -1;
-      continue;
-    }
-    let a = (lo[i] - o[i]) / d[i], b = (hi[i] - o[i]) / d[i];
+  if (Math.abs(dx) < 1e-9) {
+    if (px < x0 || px > x1) return -1;
+  } else {
+    let a = (x0 - px) / dx, b = (x1 - px) / dx;
+    if (a > b) { const t = a; a = b; b = t; }
+    if (a > tmin) tmin = a;
+    if (b < tmax) tmax = b;
+    if (tmin > tmax) return -1;
+  }
+  if (Math.abs(dy) < 1e-9) {
+    if (py < y0 || py > y1) return -1;
+  } else {
+    let a = (y0 - py) / dy, b = (y1 - py) / dy;
+    if (a > b) { const t = a; a = b; b = t; }
+    if (a > tmin) tmin = a;
+    if (b < tmax) tmax = b;
+    if (tmin > tmax) return -1;
+  }
+  if (Math.abs(dz) < 1e-9) {
+    if (pz < z0 || pz > z1) return -1;
+  } else {
+    let a = (z0 - pz) / dz, b = (z1 - pz) / dz;
     if (a > b) { const t = a; a = b; b = t; }
     if (a > tmin) tmin = a;
     if (b < tmax) tmax = b;

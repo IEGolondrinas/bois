@@ -4,6 +4,7 @@
 const CIN={on:false,lines:[],i:0,t:0,cb:null,timer:null,fadeTimer:null,pendingOn:null,oldRotation:null,camTarget:null,curYaw:0,curPitch:0,curRoll:0,goalYaw:null,goalPitch:null,camSpeed:4.2,hadLook:false,restoreLook:false,pitchBias:0.035,unclampedPitch:false,awaitingChoice:false,activeChoices:null};
 const cinBox=document.createElement('div');
 cinBox.id='cin';
+cinBox.setAttribute?.('aria-hidden','true');
 cinBox.style.cssText='position:fixed;inset:0;z-index:10;display:none;pointer-events:none;background:linear-gradient(transparent 60%,rgba(0,0,0,.7))';
 cinBox.style.pointerEvents='auto';
 cinBox.innerHTML='<div class="cin-bar cin-bar-top"></div><div class="cin-bar cin-bar-bottom"></div><div class="cin-location">PARQUE DE LOS CISNES</div><div class="cin-dialogue"><div id="cinTxt"></div><div id="cinChoices" class="cin-choices" role="group" aria-label="Opciones"></div><div id="cinHint">CLIC O ESPACIO</div></div><div class="cin-grain"></div>';
@@ -87,7 +88,7 @@ function playWakeOpening(onComplete){
   @media(prefers-reduced-motion:reduce){#wakeOpening .wake-lid,#wakeOpening .wake-focus,#wakeOpening .wake-caption{animation-duration:1ms}}
   `;
   document.head.appendChild(style);
-  setTimeout(()=>{layer.remove();style.remove();window.__boisWakeLock=false;if(typeof onComplete==='function')onComplete();},5200);
+  setTimeout(()=>{layer.remove();style.remove();window.__boisWakeLock=false;window.__boisRequestFrame?.();if(typeof onComplete==='function')onComplete();},5200);
 }
 
 function cinWrapAngle(a){
@@ -176,9 +177,10 @@ function playCinematic(lines,cb,opts={}){
   }
   cinBox.classList.add('active');
   cinBox.classList.remove('pause');
-  cinBox.style.display='block';cinBox.style.opacity='1';cinBox.style.visibility='visible';cinBox.style.zIndex='80';
+  cinBox.style.display='block';cinBox.setAttribute?.('aria-hidden','false');cinBox.style.opacity='1';cinBox.style.visibility='visible';cinBox.style.zIndex='80';
   requestAnimationFrame(()=>cinBox.classList.add('active'));
   showCinLine();S.on=false;
+  window.__boisRequestFrame?.();
 }
 const cinChoicesEl=document.getElementById('cinChoices')||cinBox.querySelector('#cinChoices');
 function clearCinChoices(){
@@ -276,7 +278,7 @@ function endCinematic(){
   const keepFramed=!ch1Owns&&!CIN.restoreLook&&CIN.hadLook;
   const endYaw=CIN.curYaw,endPitch=CIN.curPitch;
   CIN.on=false;CIN.camTarget=null;CIN.goalYaw=null;CIN.goalPitch=null;CIN.hadLook=false;
-  cinBox.classList.remove('active','pause');cinBox.style.display='none';
+  cinBox.classList.remove('active','pause');cinBox.style.display='none';cinBox.setAttribute?.('aria-hidden','true');
   if(CIN.locSet){CIN.locSet=false;const loc=cinBox.querySelector('.cin-location');if(loc)loc.textContent='PARQUE DE LOS CISNES'}
   const reveal=cinBox.querySelector('#cinPhotoReveal');if(reveal)reveal.remove();
   window.__boisRevealPhoto=null;
@@ -293,6 +295,7 @@ function endCinematic(){
   }
   CIN.oldRotation=null;
   S.on=true;
+  window.__boisRequestFrame?.();
   if(CIN.cb)CIN.cb();
 }
 function cinAdvance(){if(!CIN.on||CIN.awaitingChoice)return;clearTimeout(CIN.timer);CIN.timer=null;flushCinPending();CIN.i++;showCinLine()}

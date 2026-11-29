@@ -616,8 +616,7 @@ body.vhs-active #vhsFx {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(4, 8, 12, .76);
-  backdrop-filter: blur(8px);
+  background: rgba(4, 8, 12, .86);
 }
 #menuModalLayer.open {
   display: flex;

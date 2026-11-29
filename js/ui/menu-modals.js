@@ -5,8 +5,9 @@
   const layer=document.getElementById('menuModalLayer');
   if(!layer)return;
   const modals=['settingsModal','historyModal','creditsModal','exitModal'].map(id=>document.getElementById(id));
-  const openModal=id=>{if(id==='settingsModal'&&typeof sync==='function')sync();/* v181: refleja cambios hechos en partida (N, U, clima) */if(id==='historyModal'&&typeof window.__boisSyncMenuMeta==='function')window.__boisSyncMenuMeta();modals.forEach(m=>m&&m.classList.toggle('open',m.id===id));layer.classList.add('open');const close=layer.querySelector('#'+id+' .modalClose');close&&close.focus()};
-  const closeModal=()=>{layer.classList.remove('open');modals.forEach(m=>m&&m.classList.remove('open'))};
+  let prevFocus=null;
+  const openModal=id=>{prevFocus=document.activeElement;if(id==='settingsModal'&&typeof sync==='function')sync();/* v181: refleja cambios hechos en partida (N, U, clima) */if(id==='historyModal'&&typeof window.__boisSyncMenuMeta==='function')window.__boisSyncMenuMeta();modals.forEach(m=>{if(!m)return;const on=m.id===id;m.classList.toggle('open',on);m.setAttribute?.('aria-hidden',String(!on))});layer.classList.add('open');layer.setAttribute?.('aria-hidden','false');const close=layer.querySelector('#'+id+' .modalClose');close&&close.focus()};
+  const closeModal=()=>{layer.classList.remove('open');layer.setAttribute?.('aria-hidden','true');modals.forEach(m=>{if(!m)return;m.classList.remove('open');m.setAttribute?.('aria-hidden','true')});window.__boisCancelBackupImport?.();if(prevFocus&&typeof prevFocus.focus==='function'){try{prevFocus.focus()}catch(_){}}prevFocus=null};
   listen(document.getElementById('menuSettings'),'click',()=>openModal('settingsModal'));
   listen(document.getElementById('menuHistory'),'click',()=>openModal('historyModal'));
   listen(document.getElementById('menuCredits'),'click',()=>openModal('creditsModal'));

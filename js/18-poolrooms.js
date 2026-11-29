@@ -442,7 +442,7 @@ const PR=(()=>{
  // ---------- Transición y botón de salida
  const fd=document.createElement('div');fd.style.cssText='position:fixed;inset:0;background:#0a2228;opacity:0;pointer-events:none;z-index:9';document.body.appendChild(fd);
  const flash=(dark)=>{fd.style.background=dark?'#0a2228':'#e9fffb';fd.style.transition='none';fd.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{fd.style.transition='opacity '+(dark?1.8:1.2)+'s';fd.style.opacity=0}))};
- const eb=document.createElement('button');eb.textContent='Salir de los Poolrooms';eb.style.cssText='position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:none;width:auto;padding:10px 16px;font-size:13px;background:rgba(16,32,38,.78);border:1px solid rgba(185,238,245,.28);color:#f0fafb';document.body.appendChild(eb);
+ const eb=document.createElement('button');eb.textContent='Salir de los Poolrooms';eb.setAttribute?.('aria-hidden','true');eb.style.cssText='position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:none;width:auto;padding:10px 16px;font-size:13px;background:rgba(16,32,38,.78);border:1px solid rgba(185,238,245,.28);color:#f0fafb';document.body.appendChild(eb);
 
  // ---------- Sonido ambiente (eco cavernoso de atrio, rumor de agua, goteo estéreo)
  const A={nodes:null,drip:0,step:0,lx:0,lz:0,gt:0,offTimer:0},PRV=.15;
@@ -561,7 +561,7 @@ const PR=(()=>{
   else{P.ret=[S.x,S.z];P.retYaw=S.yaw}
   S.x=0;S.z=0;S.y=PY+.02;S.vy=0;S.yaw=0;S.pitch=0;S.sw=false;S.fly=false;A.lx=S.x;A.lz=S.z;A.step=0;
   try{if(typeof window.__boisCh5Preload==='function')window.__boisCh5Preload();if(typeof window.__boisEmojiPreload==='function')window.__boisEmojiPreload()}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#enter-init',e)}
-  cam.far=115;cam.updateProjectionMatrix();eb.style.display='block';flash(true);
+  cam.far=115;cam.updateProjectionMatrix();eb.style.display='block';eb.setAttribute?.('aria-hidden','false');flash(true);
   try{if(AU.wg&&AU.ctx)AU.wg.gain.setTargetAtTime(0,AU.ctx.currentTime,.12);if(AU.wf&&AU.ctx)AU.wf.frequency.setTargetAtTime(180,AU.ctx.currentTime,.2)}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#3',e)}
   showMsg('🏊 Laberinto de los Poolrooms · sigue las luces de checkpoint · Retroceso para volver al portal');
   cullChunks();lights(true);
@@ -573,7 +573,7 @@ const PR=(()=>{
   const gh=typeof hAt==='function'?hAt(S.x,S.z):WL+.5;
   S.y=Math.max((typeof WL==='number'?WL:1.4)+.15,gh+.08);
   S.vy=0;S.sw=false;if(typeof P.retYaw==='number')S.yaw=P.retYaw;
-  cam.far=2600;cam.updateProjectionMatrix();eb.style.display='none';flash(false);showMsg('De vuelta junto al lago');ambOff();
+  cam.far=2600;cam.updateProjectionMatrix();eb.style.display='none';eb.setAttribute?.('aria-hidden','true');flash(false);showMsg('De vuelta junto al lago');ambOff();
   try{window.__boisCh5Exit&&window.__boisCh5Exit();window.__boisEmojiExit&&window.__boisEmojiExit()}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#5',e)}
   try{if(AU.wg&&AU.ctx)AU.wg.gain.setTargetAtTime(0,AU.ctx.currentTime,.35)}catch(e){typeof __bw==='function'&&__bw('18-poolrooms#4',e)}
  };
@@ -590,6 +590,6 @@ const PR=(()=>{
  };
 
  eb.onclick=()=>P.exit();
- addEventListener('keydown',e=>{if(e.code==='Backspace'&&P.on){e.preventDefault();P.exit()}});
+ addEventListener('keydown',e=>{if(e.code!=='Backspace'||!P.on)return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if((typeof CIN!=='undefined'&&CIN.on)||window.__boisGuideOverlayOpen||window.__boisEmojiOpen)return;const ca=typeof camAlbum!=='undefined'?camAlbum:document.getElementById('camAlbum');if(ca&&ca.style&&ca.style.display!=='none')return;const mm=document.getElementById('boisMonModal');if(mm&&mm.style&&mm.style.display!=='none')return;e.preventDefault();P.exit()});
  P.geo={O,CW,N,PY,WH,ty,fyAt,hit,CB,cpAt,rooms:ROOMS};return P;
 })();

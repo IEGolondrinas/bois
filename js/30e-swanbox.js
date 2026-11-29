@@ -208,7 +208,8 @@ const __sbxOnVis = () => {
 document.addEventListener('visibilitychange', __sbxOnVis);
 
 const __sbxOnKd = (e) => {
-  if (e.code !== 'KeyB' || e.repeat || !S.on || CIN.on || (typeof PR !== 'undefined' && PR.on) || (window.__boisCh6 && window.__boisCh6.on) || (typeof CAR !== 'undefined' && CAR.on)) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.code !== 'KeyB' || e.repeat || !S.on || CIN.on || window.__boisGuideOverlayOpen || window.__boisEmojiOpen || (typeof PR !== 'undefined' && PR.on) || (window.__boisCh6 && window.__boisCh6.on) || (typeof CAR !== 'undefined' && CAR.on)) return;
   try {
     if (interactSwanBox()) e.preventDefault();
   } catch (err) {

@@ -11,25 +11,85 @@ function perfStep(dt){
   PERF.frame++;PERF.forest+=dt;PERF.life+=dt;PERF.sound+=dt;PERF.water+=dt;PERF.sky+=dt;PERF.sun+=dt;PERF.shadow+=dt;PERF.cull+=dt;PERF.carNearby+=dt;PERF.photos+=dt;PERF.aux120+=dt;PERF.aux200+=dt;PERF.aux400+=dt;PERF.aux1000+=dt;PERF.win++;
   return PERF;
 }
-let __boisCh4Tick=0,__boisLastVhsState=null;
-function frame(){
+let __boisCh4Tick=0,__boisLastVhsState=null,__boisRafId=0,__boisTimerId=0,__boisLastBodyState='';
+function __cancelFrameSchedule(){
+  if(__boisRafId){cancelAnimationFrame(__boisRafId);__boisRafId=0}
+  if(__boisTimerId){clearTimeout(__boisTimerId);__boisTimerId=0}
+}
+function __afterDraw(cb){
+  const gl=typeof R!=='undefined'&&R&&typeof R.getContext==='function'?R.getContext():null;
+  if(!gl||typeof gl.fenceSync!=='function'){__boisTimerId=setTimeout(cb,80);return}
+  const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(!sync){__boisTimerId=setTimeout(cb,80);return}
+  gl.flush();
+  const t0=performance.now();
+  const poll=()=>{
+    if(window.__boisStopFrameLoop){try{gl.deleteSync(sync)}catch(_){}return}
+    let st=0;
+    try{st=gl.clientWaitSync(sync,0,0)}catch(_){st=gl.WAIT_FAILED}
+    if(st===gl.ALREADY_SIGNALED||st===gl.CONDITION_SATISFIED||st===gl.WAIT_FAILED||performance.now()-t0>2500){
+      try{gl.deleteSync(sync)}catch(_){}
+      __boisTimerId=setTimeout(cb,80);
+    }else{
+      __boisTimerId=setTimeout(poll,5);
+    }
+  };
+  __boisTimerId=setTimeout(poll,5);
+}
+function __scheduleFrame(didDraw,idle){
+  __cancelFrameSchedule();
   if(window.__boisStopFrameLoop)return;
-  requestAnimationFrame(frame);
+  if(idle){
+    if(didDraw&&window.__boisIsSoftwareGl){__afterDraw(frame);return}
+    __boisTimerId=setTimeout(frame,150);
+    return;
+  }
+  if(didDraw&&window.__boisIsSoftwareGl){
+    __afterDraw(frame);
+    return;
+  }
+  __boisRafId=requestAnimationFrame(frame);
+}
+window.__boisRequestFrame=()=>{
+  if(window.__boisStopFrameLoop)return;
+  if(__boisTimerId){clearTimeout(__boisTimerId);__boisTimerId=0}
+  if(!__boisRafId)__boisRafId=requestAnimationFrame(frame);
+};
+function __syncBodyState(cinActive){
+  if(typeof document==='undefined'||!document.body||!document.body.dataset)return;
+  let st='menu';
+  if(window.__boisWakeLock)st='awakening';
+  else if(cinActive)st='cinematic';
+  else if(window.__boisGuideOverlayOpen)st='overlay';
+  else if(S.on){
+    if(typeof PR!=='undefined'&&PR.on)st='poolrooms';
+    else if(window.__boisCh6&&window.__boisCh6.on)st='ch6';
+    else if(typeof CAR!=='undefined'&&CAR.on)st='driving';
+    else st='playing';
+  }
+  if(st!==__boisLastBodyState){__boisLastBodyState=st;document.body.dataset.state=st}
+}
+function frame(){
+  __boisRafId=0;__boisTimerId=0;
+  if(window.__boisStopFrameLoop){__cancelFrameSchedule();return}
   if((__boisCh4Tick+=1)>=12){__boisCh4Tick=0;try{window.__boisChapter4Tick&&window.__boisChapter4Tick()}catch(e){if(!window.__ch4Warned){window.__ch4Warned=1;console.warn('chapter4 tick:',e)}}}
   const vhsActive=!!(S.on&&window.BOIS_VHS_ON);
   if(vhsActive!==__boisLastVhsState){document.body.classList.toggle('vhs-active',vhsActive);__boisLastVhsState=vhsActive}
   const rawDt=cl.getDelta(),dt=Math.min(rawDt,.05);perfStep(dt);
-  if(document.hidden){typeof carSoundMute==='function'&&carSoundMute();window.__boisSwanBoxPause?.();for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0;return}
+  if(document.hidden){typeof carSoundMute==='function'&&carSoundMute();window.__boisSwanBoxPause?.();for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0;__scheduleFrame(false,true);return}
   const cinActive=(typeof CIN!=='undefined'&&!!CIN.on)||!!window.__boisWakeLock;
+  __syncBodyState(cinActive);
   if(cinActive&&typeof CAR!=='undefined'&&CAR.on&&typeof carSoundMute==='function')carSoundMute();
-  if(window.__boisGuideOverlayOpen&&!cinActive){typeof carSoundMute==='function'&&carSoundMute();window.__boisSwanBoxPause?.();window.__boisUpdateMinimap?.(performance.now());if(!PERF.worldPaused){drawWorld();PERF.worldPaused=true}return}
+  if(window.__boisGuideOverlayOpen&&!cinActive){typeof carSoundMute==='function'&&carSoundMute();window.__boisSwanBoxPause?.();window.__boisUpdateMinimap?.(performance.now());let drew=false;if(!PERF.worldPaused){drawWorld();PERF.worldPaused=true;drew=true}__scheduleFrame(drew,true);return}
   PERF.worldPaused=false;
   // Si el jugador está en el menú/pausa y NO hay cinemática ni despertar activo, no gastar recursos del bucle.
   if(!S.on&&!cinActive){
     typeof carSoundMute==='function'&&carSoundMute();
     window.__boisSwanBoxPause?.();
     window.__boisUpdateMinimap?.(performance.now());
-    if(!idleRendered&&window.__boisHasStartedGame){drawWorld();idleRendered=true}
+    let drew=false;
+    if(!idleRendered&&window.__boisHasStartedGame){drawWorld();idleRendered=true;drew=true}
+    __scheduleFrame(drew,true);
     return;
   }
   idleRendered=false;
@@ -217,6 +277,7 @@ function frame(){
   }
   if(msgT>0){msgT-=dt;if(msgT<=0){msgBox.style.opacity='0';msgBox.style.transform='translate(-50%,8px)'}}
   if(PERF.sound>=.10){PERF.sound=0;auUpd();musTick()}
+  __scheduleFrame(true,false);
 }
 // v107: restaurar realmente la configuración persistente y aplicar la calidad una sola vez.
 try{
@@ -224,12 +285,13 @@ try{
   if(c.mu!==undefined)MU.on=!!c.mu;
   if(c.au!==undefined)AU.on=!!c.au;
   if(Number.isInteger(c.q)&&c.q>=0&&c.q<QS.length)qi=c.q;
+  else if(window.__boisIsSoftwareGl)qi=0;
   if(Number.isFinite(c.s)&&c.s>0)SENS=c.s;
   if(Number.isFinite(c.v)&&c.v>=0&&c.v<=1)BOIS_OPT.vol=c.v;
   if(typeof c.hb==='boolean')BOIS_OPT.bob=c.hb;
   if(typeof c.iy==='boolean')BOIS_OPT.invY=c.iy;
   setQ(qi,0);
-}catch(e){setQ(qi,0)}
+}catch(e){if(window.__boisIsSoftwareGl)qi=0;setQ(qi,0)}
 let __cfgLast='';
 const saveBoisCfg=()=>{
   try{
@@ -240,4 +302,4 @@ const saveBoisCfg=()=>{
 window.__saveBoisCfg=saveBoisCfg;
 setInterval(()=>{if(!document.hidden)saveBoisCfg()},5000);
 addEventListener('keydown',e=>{if(e.repeat||!S.on)return;if(e.code==='BracketLeft'||e.code==='BracketRight'){SENS=Math.max(.0008,Math.min(.006,SENS*(e.code==='BracketRight'?1.2:1/1.2)));window.__saveBoisCfg?.();showMsg('Sensibilidad: '+Math.round(SENS/.0022*100)+'%')}});
-document.addEventListener('visibilitychange',()=>{const C=AU.ctx;if(C)document.hidden?C.suspend():C.resume()});
+document.addEventListener('visibilitychange',()=>{const C=AU.ctx;if(C)document.hidden?C.suspend():C.resume();if(!document.hidden)window.__boisRequestFrame?.()});

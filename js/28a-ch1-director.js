@@ -200,7 +200,8 @@ function ch1CamApply(dt, t) {
 function ch1FilterSet(blurPx, bright, sat) {
   CH1._fSet = true;
   if (typeof window.__boisSetCanvasFilter === 'function') {
-    window.__boisSetCanvasFilter('ch1', `blur(${blurPx.toFixed(2)}px) brightness(${bright.toFixed(2)}) saturate(${sat.toFixed(2)})`);
+    const blurPart = window.__boisIsSoftwareGl ? '' : `blur(${blurPx.toFixed(2)}px) `;
+    window.__boisSetCanvasFilter('ch1', `${blurPart}brightness(${bright.toFixed(2)}) saturate(${sat.toFixed(2)})`);
   }
 }
 function ch1FilterTick(now) {

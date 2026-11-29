@@ -11,6 +11,7 @@ document.addEventListener('keydown',e=>{
 // Si falla, se detiene el RAF que frame() ya pudo haber programado y se muestra el panel de error.
 if(window.__boisBootFailed){
  window.__boisStopFrameLoop=true;
+ typeof __cancelFrameSchedule==='function'&&__cancelFrameSchedule();
 }else{
  try{
   frame();
@@ -29,9 +30,10 @@ if(window.__boisBootFailed){
      if($('ld'))$('ld').style.display='none';
     }
    })();
-  }else window.__boisStopFrameLoop=true;
+  }else{window.__boisStopFrameLoop=true;typeof __cancelFrameSchedule==='function'&&__cancelFrameSchedule();}
  }catch(e){
   window.__boisStopFrameLoop=true;
+  typeof __cancelFrameSchedule==='function'&&__cancelFrameSchedule();
   reportBootFailure(e);
  }
 }
