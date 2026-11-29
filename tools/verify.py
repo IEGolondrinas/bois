@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verificación local de BOIS.IO v189. Requiere Python 3 y Node.js."""
+"""Verificación local de BOIS.IO v190. Requiere Python 3 y Node.js."""
 from __future__ import annotations
 
 from html.parser import HTMLParser
@@ -103,7 +103,7 @@ def main() -> None:
     print(f"OK · sintaxis de {len(dist_parser.inline_scripts)} scripts inline del HTML distribuible")
 
     required = {
-        "index.html": ["v189 · BOIS Telemetry y modo desarrollador", 'id="bh"', 'js/36d-world-polish.js', 'js/36e-chapter6.min.js'],
+        "index.html": ["v190 · BOIS Telemetry y modo desarrollador", 'id="bh"', 'js/36d-world-polish.js', 'js/36e-chapter6.min.js'],
         "js/08-fauna-journal.js": ["bois_explored"],
         "js/11-player-input.js": ["pointerdown", "pointerup", "pointercancel"],
         "js/28-car-radio.js": ["No hay espacio seguro", "Math.abs(gy-CAR.g.position.y)>2.2"],
@@ -123,7 +123,7 @@ def main() -> None:
         for needle in needles:
             if needle not in content and re.sub(r"\s+", "", needle) not in compact:
                 fail(f"falta una corrección esperada en {relative}: {needle}")
-    print("OK · comprobaciones estructurales de v189 y regresiones históricas")
+    print("OK · comprobaciones estructurales de v190 y regresiones históricas")
 
     # js/36e-chapter6.min.js es lo que carga index.html; debe ser exactamente la minificación de js/36e-chapter6.js.
     with tempfile.TemporaryDirectory(prefix="bois-ch6min-") as tmp:
@@ -140,13 +140,13 @@ def main() -> None:
         print(f"OK · {test.name}")
 
     # Verify that the checked-in distributable is exactly reproducible from the source.
-    with tempfile.TemporaryDirectory(prefix="bois-v189-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="bois-v190-") as tmp:
         rebuilt = Path(tmp) / "BOIS_IO.html"
         subprocess.run([sys.executable, str(ROOT / "tools" / "build.py"), str(rebuilt)], check=True)
         if rebuilt.read_bytes() != dist.read_bytes():
             fail("dist/BOIS_IO.html no coincide con la compilación actual de los archivos fuente.")
     print("OK · dist/BOIS_IO.html es reproducible byte por byte")
-    print("\nBOIS.IO v189: todas las verificaciones automatizadas pasaron.")
+    print("\nBOIS.IO v190: todas las verificaciones automatizadas pasaron.")
 
 
 if __name__ == "__main__":

@@ -52,7 +52,7 @@ const arRB=new THREE.Mesh(arRing,new THREE.MeshBasicMaterial({vertexColors:true,
 let arRT=0,arArm=0,arRA=0,arSeen=0;
 const _arNear=[];
 function art(dt,tt){aurFrame(dt,tt);const st=WX.st,rain=st.rain||0,dk=Math.max(PC.night,PC.dusk*.72,Math.min(1,Math.max(0,(SKY.ov||0)-.32)*.7+(SKY.sc||0)*.45));
- if(rain>.35)arArm=1;if(arArm&&rain<.08&&SD.y>.05&&!uw){arArm=0;arRT=140;showMsg('🌈 Después de la tormenta… sale el arcoíris')}
+ if(rain>.35)arArm=1;if(arArm&&rain<.08&&SD.y>.05&&!uw){arArm=0;arRT=140;if(S.on)showMsg('🌈 Después de la tormenta… sale el arcoíris')}
  if(arRT>0)arRT-=dt;arRA+=((arRT>0&&rain<.2&&SD.y>.03?1:0)-arRA)*Math.min(1,dt*.5);
  arRB.visible=arRA>.01&&!uw;if(arRB.visible){arRB.material.opacity=.5*arRA;arRB.position.copy(cam.position).addScaledVector(SD,-1900);arRB.lookAt(cam.position)}
  const hideL=uw||(typeof PR!=='undefined'&&PR.on)||(window.__boisCh6&&window.__boisCh6.on);
@@ -72,7 +72,7 @@ function art(dt,tt){aurFrame(dt,tt);const st=WX.st,rain=st.rain||0,dk=Math.max(P
    pl.intensity=2.6*lampK*fade*(.975+.025*Math.sin(tt*2.1+hit.i*1.7));
   }
  }
- if(arSpots[0]){const d=Math.hypot(S.x-arSpots[0].x,S.z-arSpots[0].z);if(!arSeen&&d<10){arSeen=1;showMsg('🦢 Parque de los Cisnes · dedicado a Exneyder')}else if(d>45)arSeen=0}}
+ if(S.on&&arSpots[0]){const d=Math.hypot(S.x-arSpots[0].x,S.z-arSpots[0].z);if(!arSeen&&d<10){arSeen=1;showMsg('🦢 Parque de los Cisnes · dedicado a Exneyder')}else if(d>45)arSeen=0}}
 // sonidos de naturaleza (J): pájaros de día, grillos y búho de noche (sintetizados, sin archivos)
 const MU={on:true,next:0,nc:0,no:0,bus:null};
 addEventListener('keydown',e=>{if(e.code==='KeyU'&&!e.repeat&&S.on){MU.on=!MU.on;window.__saveBoisCfg?.();showMsg(MU.on?'🐦 Sonidos de naturaleza activados':'🐦 Sonidos de naturaleza apagados')}});

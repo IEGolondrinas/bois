@@ -11,7 +11,7 @@ const refs=[...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)].ma
 const missing=refs.filter(u=>!fs.existsSync(path.join(root,u.split('?')[0])));
 ok(missing.length===0,'todas las referencias locales de index.html existen'+(missing.length?' · faltan: '+missing:''));
 ok(!fs.existsSync(path.join(root,'js','36e-chapter6.js.bak')),'no hay archivos .bak en js/');
-ok(/<title>BOIS\.IO v189 /.test(html)&&/v189 · BOIS Telemetry/.test(html)&&/const VER='v189'/.test(tel),'título, menú y telemetría etiquetados v189');
+ok(/<title>BOIS\.IO v190 /.test(html)&&/v190 · BOIS Telemetry/.test(html)&&/const VER=.*'v190'/.test(tel),'título, menú y telemetría etiquetados en versión unificada v190');
 ok(!/BOIS\.IO v138/.test(R('js/36d-world-polish.js')),'sin etiqueta v138 residual en consola');
 ok(/n:'Ultra',dpr:Math\.min\(devicePixelRatio\|\|1,1\.25\)/.test(q),'Ultra limita DPR a 1.25');
 ok(/n:'Alta',dpr:Math\.min\(devicePixelRatio\|\|1,1\.25\)/.test(q),'Alta no supera el DPR de Ultra');

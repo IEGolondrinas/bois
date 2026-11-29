@@ -11,10 +11,13 @@ function perfStep(dt){
   PERF.frame++;PERF.forest+=dt;PERF.life+=dt;PERF.sound+=dt;PERF.water+=dt;PERF.sky+=dt;PERF.sun+=dt;PERF.shadow+=dt;PERF.cull+=dt;PERF.carNearby+=dt;PERF.photos+=dt;PERF.aux120+=dt;PERF.aux200+=dt;PERF.aux400+=dt;PERF.aux1000+=dt;PERF.win++;
   return PERF;
 }
-let __boisCh4Tick=0,__boisLastVhsState=null;
+let __boisCh4Tick=0,__boisLastVhsState=null,__boisNextTimer=0;
 function frame(){
   if(window.__boisStopFrameLoop)return;
-  requestAnimationFrame(frame);
+  if(!window.__boisIsSoftwareGl)requestAnimationFrame(frame);
+  if(__boisNextTimer){clearTimeout(__boisNextTimer);__boisNextTimer=0}
+  let __swMenu=false;
+  try{
   if((__boisCh4Tick+=1)>=12){__boisCh4Tick=0;try{window.__boisChapter4Tick&&window.__boisChapter4Tick()}catch(e){if(!window.__ch4Warned){window.__ch4Warned=1;console.warn('chapter4 tick:',e)}}}
   const vhsActive=!!(S.on&&window.BOIS_VHS_ON);
   if(vhsActive!==__boisLastVhsState){document.body.classList.toggle('vhs-active',vhsActive);__boisLastVhsState=vhsActive}
@@ -24,18 +27,22 @@ function frame(){
   if(cinActive&&typeof CAR!=='undefined'&&CAR.on&&typeof carSoundMute==='function')carSoundMute();
   if(window.__boisGuideOverlayOpen&&!cinActive){typeof carSoundMute==='function'&&carSoundMute();window.__boisSwanBoxPause?.();window.__boisUpdateMinimap?.(performance.now());if(!PERF.worldPaused){drawWorld();PERF.worldPaused=true}return}
   PERF.worldPaused=false;
-  // Si el jugador está en el menú/pausa y NO hay cinemática ni despertar activo, no gastar recursos del bucle.
+  // Si el jugador está en el menú/pausa y NO hay cinemática ni despertar activo, animamos la vista del lago salvo en subzonas pausadas.
+  const menuLakeActive=!S.on&&!cinActive&&!PR.on&&!(window.__boisCh6&&window.__boisCh6.on)&&!window.__boisGuideOverlayOpen&&!!(window.__boisMenuLake&&window.__boisMenuLake.isActive());
+  __swMenu=menuLakeActive;
   if(!S.on&&!cinActive){
     typeof carSoundMute==='function'&&carSoundMute();
     window.__boisSwanBoxPause?.();
     window.__boisUpdateMinimap?.(performance.now());
-    if(!idleRendered){drawWorld();idleRendered=true}
-    return;
+    if(!menuLakeActive){
+      if(!idleRendered){drawWorld();idleRendered=true}
+      return;
+    }
   }
-  idleRendered=false;
+  if(!menuLakeActive)idleRendered=false;
 
-  if(rawDt<=.14){fa+=rawDt;fc++}
-  if(!window.__boisIsSoftwareGl&&fa>2){
+  if(rawDt<=.14){if(S.on){fa+=rawDt;fc++}}
+  if(S.on&&!window.__boisIsSoftwareGl&&fa>2){
     fps=fc/fa;const span=fa;fa=0;fc=0;
     window.__boisDprCooldown=Math.max(0,(window.__boisDprCooldown||0)-span);
     if(fps<46){__fpsLowTime+=span;__fpsHighTime=0}
@@ -113,7 +120,9 @@ function frame(){
     }
     camFx(dt);
   }else{
-    if(typeof CIN!=='undefined'&&CIN.on&&!(typeof CH1CAM!=='undefined'&&CH1CAM.on)&&!(typeof CAR!=='undefined'&&CAR.on)){
+    if(menuLakeActive){
+      window.__boisMenuLake.step(dt,tt);
+    }else if(typeof CIN!=='undefined'&&CIN.on&&!(typeof CH1CAM!=='undefined'&&CH1CAM.on)&&!(typeof CAR!=='undefined'&&CAR.on)){
       window.__boisCinCamStep?.(dt);
     }
     if(!inSubZone){
@@ -192,7 +201,13 @@ function frame(){
   }
   const shTick=qi>=3?.55:qi>=2?.40:.28;
   if(!uw&&!inSubZone&&PERF.shadow>=shTick){PERF.shadow=0;R.shadowMap.needsUpdate=true;}
-  drawWorld();
+  if(menuLakeActive){
+    drawWorld();
+    idleRendered=true;
+    window.__boisMenuLake.markReady?.();
+  }else{
+    drawWorld();
+  }
   if(shot){
     shot=false;
     const dl=shotDl;shotDl=false;
@@ -213,6 +228,13 @@ function frame(){
   }
   if(msgT>0){msgT-=dt;if(msgT<=0){msgBox.style.opacity='0';msgBox.style.transform='translate(-50%,8px)'}}
   if(PERF.sound>=.10){PERF.sound=0;auUpd();musTick()}
+  }finally{
+    if(window.__boisIsSoftwareGl&&!window.__boisStopFrameLoop){
+      const gap=document.hidden?400:(__swMenu?650:110);
+      if(__boisNextTimer)clearTimeout(__boisNextTimer);
+      __boisNextTimer=setTimeout(()=>requestAnimationFrame(frame),gap);
+    }
+  }
 }
 // v107: restaurar realmente la configuración persistente y aplicar la calidad una sola vez.
 try{

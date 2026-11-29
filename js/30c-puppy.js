@@ -332,9 +332,25 @@ function __puppyTick(dt, tt) {
   }
 }
 window.__boisPuppyTick = __puppyTick;
+let __puIv = 0;
 try {
   puRenderAlbum();
-  if (!window.__boisMainLoopUnified) setInterval(() => __puppyTick(0.033), 33);
+  if (!window.__boisMainLoopUnified) __puIv = setInterval(() => __puppyTick(0.033), 33);
 } catch (e) {
   console.warn('Perrito:', e);
 }
+window.__boisPuppyDispose = function () {
+  if (__puIv && typeof clearInterval === 'function') { clearInterval(__puIv); __puIv = 0; }
+  const d = window.__puppy;
+  if (d) {
+    if (typeof scene !== 'undefined' && scene && scene.remove) scene.remove(d);
+    if (typeof d.traverse === 'function') {
+      d.traverse((o) => {
+        if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+        if (o.material && o.material.dispose) o.material.dispose();
+      });
+    }
+    window.__puppy = null;
+  }
+};
+if (typeof window.__boisRegisterDisposable === 'function') window.__boisRegisterDisposable(window.__boisPuppyDispose);

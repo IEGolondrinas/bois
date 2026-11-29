@@ -6,10 +6,11 @@ for(let i=0;i<RPN;i++){rpA.push({t:9,x:0,z:0,l:3});rpM.setMatrixAt(i,rpX.makeSca
 rpM.frustumCulled=false;rpM.renderOrder=1;scene.add(rpM);let rpI=0,rpT=0;
 const rpAdd=(x,z,l)=>{const r=rpA[rpI++%RPN];r.t=0;r.x=x;r.z=z;r.l=l||3};
 function rpFrame(dt,tt){rpT-=dt;
+ const fx=S.on?S.x:cam.position.x,fz=S.on?S.z:cam.position.z;
  if(rpT<=0){rpT=.5;
-  if(window.__sw)for(const a of window.__sw)if(a.mv&&!a.far&&(a.x-S.x)**2+(a.z-S.z)**2<14400)rpAdd(a.x,a.z,3.2);
-  if(S.sw&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(jv.x)+Math.abs(jv.y)>.1))rpAdd(S.x,S.z,2.6);
-  const rn=(WX.st&&WX.st.rain)||0;if(rn>.15&&window.__inLake)for(let k=0;k<Math.ceil(rn*5);k++){const x=S.x+(Math.random()-.5)*70,z=S.z+(Math.random()-.5)*70;if(hAt(x,z)<WL-.3&&__inLake(x,z))rpAdd(x,z,1.5)}}
+  if(window.__sw)for(const a of window.__sw)if(a.mv&&!a.far&&(a.x-fx)**2+(a.z-fz)**2<14400)rpAdd(a.x,a.z,3.2);
+  if(S.on&&S.sw&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.abs(jv.x)+Math.abs(jv.y)>.1))rpAdd(S.x,S.z,2.6);
+  const rn=(WX.st&&WX.st.rain)||0;if(rn>.15&&window.__inLake)for(let k=0;k<Math.ceil(rn*5);k++){const x=fx+(Math.random()-.5)*70,z=fz+(Math.random()-.5)*70;if(hAt(x,z)<WL-.3&&__inLake(x,z))rpAdd(x,z,1.5)}}
  let any=0;for(let i=0;i<RPN;i++){const r=rpA[i];r.t+=dt;const u=r.t/r.l;
   if(u>=1){if(r.t<r.l+dt*2){rpM.setMatrixAt(i,rpX.makeScale(0,0,0));any=1}continue}
   const s=.5+u*(r.l*2.2);rpX.compose(rpP.set(r.x,WL+.05+waterH(r.x,r.z),r.z),rpQ,rpS.set(s,s,s));rpM.setMatrixAt(i,rpX);const f=Math.pow(1-u,1.6)*.55;rpM.setColorAt(i,rpC.setRGB(.7*f,.92*f,f));any=1}

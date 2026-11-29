@@ -121,11 +121,13 @@ try{(()=>{
   obj.position.set(p.x,p.y,p.z);obj.rotation.y=-Math.atan2(dz,dx);obj.rotation.z=Math.atan2(dy,Math.hypot(dx,dz));return p}
 
  // ---------- sonido ----------
+ const whistleTimers=new Set();
  function whistle(vol){try{const C=AU.ctx;if(!C||!AU.on||vol<.02)return;const t0=C.currentTime,g=C.createGain(),lp=C.createBiquadFilter();
   lp.type='lowpass';lp.frequency.value=1500;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.05*vol,t0+.12);g.gain.setValueAtTime(.05*vol,t0+.7);g.gain.exponentialRampToValueAtTime(.0001,t0+1.5);
   g.connect(lp);lp.connect(C.destination);
   for(const f of[392,494]){const o=C.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f,t0);o.frequency.linearRampToValueAtTime(f*.97,t0+1.4);o.connect(g);o.onended=()=>{try{o.disconnect()}catch(e){}};o.start(t0);o.stop(t0+1.6)}
-  setTimeout(()=>{try{g.disconnect();lp.disconnect()}catch(e){}},2200)}catch(e){typeof __bw==='function'&&__bw('36h-night-train#w',e)}}
+  const wt=setTimeout(()=>{whistleTimers.delete(wt);try{g.disconnect();lp.disconnect()}catch(e){}},2200);
+  whistleTimers.add(wt)}catch(e){typeof __bw==='function'&&__bw('36h-night-train#w',e)}}
 
  // ---------- control ----------
  function stop(){ST.mode='wait';ST.wait=rnd(TRN.minWait,TRN.maxWait);if(train)train.T.visible=false;if(smoke)for(const m of smoke)m.visible=false}
@@ -163,10 +165,35 @@ try{(()=>{
   if(ST.s>L+train.len+10)stop()}
 
  const prev=globalThis.BOIS_LIFE;
- globalThis.BOIS_LIFE=(p,tt)=>{if(prev)prev(p,tt);try{tick(p,tt)}catch(e){if(!warned){warned=true;console.warn('Tren de medianoche:',e);try{stop();if(G)G.visible=false}catch(_){}}}};
+ const trnLife=(p,tt)=>{if(prev)prev(p,tt);try{tick(p,tt)}catch(e){if(!warned){warned=true;console.warn('Tren de medianoche:',e);try{stop();if(G)G.visible=false}catch(_){}}}};
+ globalThis.BOIS_LIFE=trnLife;
+
+ function disposeObj(root){
+  if(!root)return;
+  if(typeof scene!=='undefined'&&scene&&scene.remove)scene.remove(root);
+  if(typeof root.traverse==='function'){
+   root.traverse(o=>{
+    if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const m of ms)if(m&&m.dispose)m.dispose();
+   });
+  }
+ }
+ window.__boisNightTrainDispose=function(){
+  forced=false;stop();
+  if(typeof clearTimeout==='function')for(const id of whistleTimers)clearTimeout(id);
+  whistleTimers.clear();
+  if(G){disposeObj(G);G=null}
+  if(train){disposeObj(train.T);train=null}
+  if(smoke){for(const m of smoke)disposeObj(m);smoke=null}
+  if(glowTex&&glowTex.dispose){glowTex.dispose();glowTex=null}
+  P=null;L=0;N=0;
+  if(globalThis.BOIS_LIFE===trnLife)globalThis.BOIS_LIFE=prev;
+ };
+ if(typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisNightTrainDispose);
 
  window.__boisTren=v=>{
   if(v===false){forced=false;stop();if(G)G.visible=false;console.log('Tren detenido.');return}
-  if(v==='ruta'){try{if(G){scene.remove(G);G=null}P=null;ensureRoute()}catch(e){console.warn(e)}return}
+  if(v==='ruta'){try{if(G){disposeObj(G);G=null}P=null;ensureRoute()}catch(e){console.warn(e)}return}
   forced=true;warned=false;ST.mode='wait';ST.wait=0;console.log('Tren de medianoche: en camino. Busca la vía (mira la consola) y espera unos segundos.')};
 })()}catch(__trnErr){console.error('Tren de medianoche no pudo inicializarse; se conserva el juego base:',__trnErr)}

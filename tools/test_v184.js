@@ -18,6 +18,6 @@ ok(/const shTick=qi>=3\?\.55:qi>=2\?\.40:\.28/.test(loop),'la cadencia de sombra
 ok(/'Ultra'.*ms:2048/.test(quality)||/n:'Ultra'.*ms:2048/.test(quality),'Ultra usa shadow map 2048');
 ok(/n:'Ultra',dpr:Math\.min\(devicePixelRatio\|\|1,1\.25\)/.test(quality),'Ultra limita DPR a 1.25');
 ok(/PR\.preload\(\{priority:true\}\)/.test(boot)&&/__boisPoolPreloadReady/.test(boot),'boot espera la precarga de Poolrooms antes de habilitar Comenzar');
-ok(/const VER='v\d+'/.test(tel),'telemetría reporta una versión');
+ok(/const VER=(?:.*BOIS_VERSION.*)?'v\d+'/.test(tel),'telemetría reporta una versión');
 ok(/BOIS\.IO v\d+/.test(html),'HTML reporta una versión');
 console.log('\n12 comprobaciones de optimización v184 superadas.');

@@ -171,7 +171,8 @@ try {
     function glare(dt) {
       const d = sun && sun.userData.d;
       let o = 0;
-      if (d && !uw && S.on) {
+      const inMenu = !!window.__boisMenuLakeActive && !S.on;
+      if (d && !uw && (S.on || inMenu)) {
         cam.getWorldDirection(fw);
         const k = fw.dot(d);
         if (k > 0.25 && d.y > -0.02) {
@@ -197,6 +198,7 @@ try {
             occ += (occTarget - occ) * rate;
             o *= 1 - occ;
           }
+          if (inMenu) o *= 0.52;
 
           const x = ((v.x * 0.5 + 0.5) * 100).toFixed(1);
           const y = ((-v.y * 0.5 + 0.5) * 100).toFixed(1);

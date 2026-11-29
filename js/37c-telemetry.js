@@ -1,4 +1,4 @@
-/* BOIS.IO · 37c-telemetry.js — BOIS Telemetry / Modo desarrollador (v184)
+/* BOIS.IO · 37c-telemetry.js — BOIS Telemetry / Modo desarrollador (v190)
    Graba mientras juegas (rendimiento, zonas lentas, tirones, memoria, errores, cambios de historia) y te deja
    dejar notas con una tecla. El informe se genera en texto para pegarlo en el chat o descargarlo.
    · F9  abre/cierra el panel (pausa el mundo, como el mapa) · F10 marca rápida · en táctil: botón «TEL»
@@ -6,7 +6,7 @@
    · Núcleo sin DOM (window.BOIS_TELEMETRY) para poder probarlo en Node: ver tools/test_v184.js */
 (function(){
  'use strict';
- const VER='v189',LS_ON='bois_telemetry_on',LS_SNAP='bois_telemetry';
+ const VER=(typeof window!=='undefined'&&window.BOIS_VERSION)||'v190',LS_ON='bois_telemetry_on',LS_SNAP='bois_telemetry';
  const HB=[6,9,12,15,18,22,27,33,50,100,Infinity];            // cubos del histograma de frame (ms)
  const CAP={samples:900,events:500,marks:200,errs:60,cells:900};
  const T={ver:VER,on:true,t0:performance.now(),id:Math.random().toString(36).slice(2,8),started:Date.now(),
@@ -50,13 +50,21 @@
   if(!e){if(Object.keys(T.errs).length>=CAP.errs)return;const p=lite();e=T.errs[key]={kind,msg:String(msg).slice(0,300),n:0,first:now(),last:0,x:r1(p.x,0),z:r1(p.z,0)}}
   e.n++;e.last=now()}
  T.ev=ev;T.note=note;
+ const _origCon={};
+ const _rt={raf:0,sampleIv:0,saveIv:0,style:null,btn:null,glCv:null,onErr:null,onRej:null,onGlLost:null,onGlRest:null,onKd:null,onKu:null,onKp:null,onPh:null,onPs:null,onVis:null,disposed:false};
  const fmtArg=a=>{try{if(a instanceof Error)return a.message;if(a&&typeof a==='object'){const s=JSON.stringify(a);return s&&s.length>200?s.slice(0,200)+'…':s}return String(a)}catch(e){return'[objeto]'}};
  function hookConsole(){
   for(const k of['warn','error']){const o=console[k];if(!o||o.__tel)continue;
-   const f=function(){try{if(T.on)note(k,Array.prototype.map.call(arguments,fmtArg).join(' '))}catch(e){}return o.apply(console,arguments)};f.__tel=1;console[k]=f}
-  addEventListener('error',e=>{if(T.on)note('excepción',(e.message||fmtArg(e.error)||'error')+(e.filename?' · '+String(e.filename).split('/').pop()+':'+e.lineno:''))});
-  addEventListener('unhandledrejection',e=>{if(T.on)note('promesa rechazada',fmtArg(e.reason))});
-  try{const cv=document.getElementById('c');if(cv){cv.addEventListener('webglcontextlost',()=>{if(T.on)ev('webgl','contexto WebGL perdido')});cv.addEventListener('webglcontextrestored',()=>{if(T.on)ev('webgl','contexto WebGL recuperado')})}}catch(e){}}
+   _origCon[k]=o;
+   const f=function(){try{if(T.on)note(k,Array.prototype.map.call(arguments,fmtArg).join(' '))}catch(e){}return o.apply(console,arguments)};f.__tel=1;f.__orig=o;console[k]=f}
+  _rt.onErr=e=>{if(T.on)note('excepción',(e.message||fmtArg(e.error)||'error')+(e.filename?' · '+String(e.filename).split('/').pop()+':'+e.lineno:''))};
+  _rt.onRej=e=>{if(T.on)note('promesa rechazada',fmtArg(e.reason))};
+  addEventListener('error',_rt.onErr);
+  addEventListener('unhandledrejection',_rt.onRej);
+  try{const cv=document.getElementById('c');if(cv){_rt.glCv=cv;
+   _rt.onGlLost=()=>{if(T.on)ev('webgl','contexto WebGL perdido')};
+   _rt.onGlRest=()=>{if(T.on)ev('webgl','contexto WebGL recuperado')};
+   cv.addEventListener('webglcontextlost',_rt.onGlLost);cv.addEventListener('webglcontextrestored',_rt.onGlRest)}}catch(e){}}
 
  // ---------- cada frame (rAF propio: no toca el bucle del juego)
  function frame(ms,l){
@@ -171,7 +179,7 @@
 
  // ---------- panel (se crea la primera vez que se abre)
  const P={open:false,el:null,prevOverlay:false,liveT:0,clearArmed:false,clearT:0};
- function css(){const s=document.createElement('style');s.textContent='#boisTel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99991;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;display:none;padding:14px 16px;background:rgba(8,12,15,.94);border:1px solid rgba(207,225,219,.28);box-shadow:0 14px 44px rgba(0,0,0,.45);color:#e8ece8;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}#boisTel.on{display:block}#boisTel .tH{display:flex;align-items:center;gap:10px;margin-bottom:8px}#boisTel .tH b{font-size:14px;letter-spacing:.5px}#boisTel .tH span{opacity:.6;flex:1}#boisTel button,#boisTel select,#boisTel textarea,#boisTel input{font:inherit;color:#e8ece8;background:rgba(255,255,255,.08);border:1px solid rgba(224,190,125,.4);border-radius:0;padding:6px 9px}#boisTel button{cursor:pointer}#boisTel button:hover{background:rgba(224,190,125,.18)}#boisTel textarea{width:100%;box-sizing:border-box;min-height:58px;margin:6px 0;resize:vertical}#boisTel .tLive{padding:7px 9px;margin-bottom:8px;background:rgba(255,255,255,.05);white-space:pre-wrap}#boisTel .tBtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#boisTel .tM{display:flex;gap:6px;margin:4px 0;align-items:center}#boisTel .tM small{opacity:.65;white-space:nowrap}#boisTel .tM input{flex:1;min-width:0}#boisTel .tHint{opacity:.6;margin:8px 0 0}#boisTelBtn{position:fixed;left:8px;bottom:8px;z-index:99989;display:none;padding:6px 9px;font:11px ui-monospace,monospace;color:#e8ece8;background:rgba(8,12,15,.55);border:1px solid rgba(207,225,219,.3);opacity:.55}';document.head.appendChild(s)}
+ function css(){if(_rt.style)return;const s=document.createElement('style');s.textContent='#boisTel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99991;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;display:none;padding:14px 16px;background:rgba(8,12,15,.94);border:1px solid rgba(207,225,219,.28);box-shadow:0 14px 44px rgba(0,0,0,.45);color:#e8ece8;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}#boisTel.on{display:block}#boisTel .tH{display:flex;align-items:center;gap:10px;margin-bottom:8px}#boisTel .tH b{font-size:14px;letter-spacing:.5px}#boisTel .tH span{opacity:.6;flex:1}#boisTel button,#boisTel select,#boisTel textarea,#boisTel input{font:inherit;color:#e8ece8;background:rgba(255,255,255,.08);border:1px solid rgba(224,190,125,.4);border-radius:0;padding:6px 9px}#boisTel button{cursor:pointer}#boisTel button:hover{background:rgba(224,190,125,.18)}#boisTel textarea{width:100%;box-sizing:border-box;min-height:58px;margin:6px 0;resize:vertical}#boisTel .tLive{padding:7px 9px;margin-bottom:8px;background:rgba(255,255,255,.05);white-space:pre-wrap}#boisTel .tBtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#boisTel .tM{display:flex;gap:6px;margin:4px 0;align-items:center}#boisTel .tM small{opacity:.65;white-space:nowrap}#boisTel .tM input{flex:1;min-width:0}#boisTel .tHint{opacity:.6;margin:8px 0 0}#boisTelBtn{position:fixed;left:8px;bottom:8px;z-index:99989;display:none;padding:6px 9px;font:11px ui-monospace,monospace;color:#e8ece8;background:rgba(8,12,15,.55);border:1px solid rgba(207,225,219,.3);opacity:.55}';document.head.appendChild(s);_rt.style=s}
  function build(){
   if(P.el)return;css();const el=document.createElement('div');el.id='boisTel';el.setAttribute('role','dialog');el.setAttribute('aria-label','BOIS Telemetry');
   el.innerHTML='<div class="tH"><b>BOIS Telemetry</b><span>'+VER+'</span><button data-a="close" aria-label="Cerrar">×</button></div><div class="tLive" id="tLive"></div>'+
@@ -222,27 +230,63 @@
  function quick(){const m=mark('marca','');toast('🔖 Marca #'+m.id+' guardada · F9 para añadir texto')}
  T.open=open;T.close=close;T.toggle=toggle;T.quick=quick;T._panel=P;
 
- // ---------- arranque
+ // ---------- arranque y limpieza
  function start(){
   hookConsole();
-  addEventListener('keydown',e=>{
+  _rt.onKd=e=>{
    if(e.code==='F9'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();toggle();return}
    if(e.code==='F10'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();if(!P.open)quick();return}
    if(P.open){if(e.code==='Escape'){e.preventDefault();close()}e.stopPropagation()}   // el juego no debe reaccionar a lo que escribes
-  },true);
-  addEventListener('keyup',e=>{if(P.open)e.stopPropagation()},true);
-  addEventListener('keypress',e=>{if(P.open)e.stopPropagation()},true);
-  try{if(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches){css();const b=document.createElement('button');b.id='boisTelBtn';b.textContent='TEL';b.style.display='block';b.addEventListener('click',toggle);document.body.appendChild(b)}}catch(e){}
+  };
+  _rt.onKu=e=>{if(P.open)e.stopPropagation()};
+  _rt.onKp=e=>{if(P.open)e.stopPropagation()};
+  addEventListener('keydown',_rt.onKd,true);
+  addEventListener('keyup',_rt.onKu,true);
+  addEventListener('keypress',_rt.onKp,true);
+  try{if(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches){css();const b=document.createElement('button');b.id='boisTelBtn';b.textContent='TEL';b.style.display='block';b.addEventListener('click',toggle);document.body.appendChild(b);_rt.btn=b}}catch(e){}
   let last=performance.now();
-  const loop=t=>{try{frame(t-last)}catch(e){}last=t;requestAnimationFrame(loop)};requestAnimationFrame(loop);
-  setInterval(()=>{try{sample()}catch(e){}},2000);
-  setInterval(()=>{try{save(false)}catch(e){}},20000);
-  addEventListener('pagehide',()=>{try{__telClosed=true;save(true)}catch(e){}});
-  addEventListener('pageshow',()=>{__telClosed=false});
-  document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&!__telClosed)save(false)}catch(e){}});
+  const loop=t=>{if(_rt.disposed){_rt.raf=0;return}try{frame(t-last)}catch(e){}last=t;_rt.raf=requestAnimationFrame(loop)};_rt.raf=requestAnimationFrame(loop);
+  _rt.sampleIv=setInterval(()=>{try{sample()}catch(e){}},2000);
+  _rt.saveIv=setInterval(()=>{try{save(false)}catch(e){}},20000);
+  _rt.onPh=()=>{try{__telClosed=true;save(true)}catch(e){}};
+  _rt.onPs=()=>{__telClosed=false};
+  _rt.onVis=()=>{try{if(document.hidden&&!__telClosed)save(false)}catch(e){}};
+  addEventListener('pagehide',_rt.onPh);
+  addEventListener('pageshow',_rt.onPs);
+  document.addEventListener('visibilitychange',_rt.onVis);
   if(T.prev&&T.prev.clean===false)ev('sesión anterior','terminó sin cierre limpio');
   ev('telemetría','sesión iniciada · '+VER);
   save(false)}                                                  // marca de «sesión en curso»: si la pestaña muere, la próxima vez se sabrá
- // v189: la telemetría (grabación, guardado cada 20 s, F9/F10 y botón TEL) solo corre en modo desarrollador.
+ function dispose(){
+  if(_rt.disposed)return;
+  _rt.disposed=true;
+  if(_rt.raf&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(_rt.raf);_rt.raf=0}
+  if(_rt.sampleIv&&typeof clearInterval==='function'){clearInterval(_rt.sampleIv);_rt.sampleIv=0}
+  if(_rt.saveIv&&typeof clearInterval==='function'){clearInterval(_rt.saveIv);_rt.saveIv=0}
+  if(P.liveT&&typeof clearInterval==='function'){clearInterval(P.liveT);P.liveT=0}
+  if(P.clearT&&typeof clearTimeout==='function'){clearTimeout(P.clearT);P.clearT=0}
+  if(typeof removeEventListener==='function'){
+   if(_rt.onErr)removeEventListener('error',_rt.onErr);
+   if(_rt.onRej)removeEventListener('unhandledrejection',_rt.onRej);
+   if(_rt.onKd)removeEventListener('keydown',_rt.onKd,true);
+   if(_rt.onKu)removeEventListener('keyup',_rt.onKu,true);
+   if(_rt.onKp)removeEventListener('keypress',_rt.onKp,true);
+   if(_rt.onPh)removeEventListener('pagehide',_rt.onPh);
+   if(_rt.onPs)removeEventListener('pageshow',_rt.onPs);
+  }
+  if(typeof document!=='undefined'&&typeof document.removeEventListener==='function'&&_rt.onVis)document.removeEventListener('visibilitychange',_rt.onVis);
+  if(_rt.glCv&&typeof _rt.glCv.removeEventListener==='function'){
+   if(_rt.onGlLost)_rt.glCv.removeEventListener('webglcontextlost',_rt.onGlLost);
+   if(_rt.onGlRest)_rt.glCv.removeEventListener('webglcontextrestored',_rt.onGlRest);
+  }
+  for(const k of['warn','error'])if(console[k]&&console[k].__tel&&_origCon[k])console[k]=_origCon[k];
+  if(P.el&&typeof P.el.remove==='function'){P.el.remove();P.el=null}
+  if(_rt.btn&&typeof _rt.btn.remove==='function'){_rt.btn.remove();_rt.btn=null}
+  if(_rt.style&&typeof _rt.style.remove==='function'){_rt.style.remove();_rt.style=null}
+  P.open=false;
+ }
+ T.dispose=dispose;
+ if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(dispose);
+ // v190: la telemetría (grabación, guardado cada 20 s, F9/F10 y botón TEL) solo corre en modo desarrollador.
 if(window.BOIS_DEV!==false){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()}
 })();

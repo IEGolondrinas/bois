@@ -54,9 +54,11 @@
         { pause: 450 },
         { layer: 'hecho', stamp: '29 / 10 / 2025 · GOLONDRINAS', t: 'Sara escribió «Ya puedes subir» a las 4:12 y, al cruzar la puerta, su mamá y el grupo ya te estaban recibiendo con cariño.' },
         { pause: 2400 },
-        { layer: 'pensaste', t: 'Mientras esperabas abajo frente al espejo entreabierto, dudabas si llegarías a tiempo o si desentonarías.' },
-        { pause: 2300 },
-        { layer: 'hoy', t: 'El grupo no te esperaba para evaluarte: te esperaba porque querían ensayar contigo.' },
+        { layer: 'hecho', t: 'En otro rato de aquel ensayo te dijeron: «Ven, siéntate aquí para ver el paso». Por timidez hiciste como que no escuchaste.' },
+        { pause: 2400 },
+        { layer: 'pensaste', t: 'Entre la espera frente al espejo y ese gesto sencillo, dudabas si desentonabas o si debías descifrar cada invitación.' },
+        { pause: 2400 },
+        { layer: 'hoy', t: 'No te invitaban para examinarte ni había una clave oculta: solo querían compartir contigo la tarde de ensayo.' },
         { pause: 2400 }
       ]
     }
@@ -279,4 +281,22 @@
     if (!built) build();
     return items.map((it) => ({ id: it.id, name: it.name, flag: it.flag, x: it.x, y: it.y, z: it.z }));
   };
+
+  window.__boisWorldMemoriesDispose = function () {
+    for (const it of items) {
+      if (it.mesh) {
+        if (typeof scene !== 'undefined' && scene && scene.remove) scene.remove(it.mesh);
+        if (typeof it.mesh.traverse === 'function') {
+          it.mesh.traverse((o) => {
+            if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+            if (o.material && o.material.dispose) o.material.dispose();
+          });
+        }
+      }
+    }
+    items.length = 0;
+    built = false;
+    lastNearId = '';
+  };
+  if (typeof window.__boisRegisterDisposable === 'function') window.__boisRegisterDisposable(window.__boisWorldMemoriesDispose);
 })();

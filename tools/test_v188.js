@@ -20,6 +20,6 @@ ok(/const PN\s*=\s*tc\s*\?\s*24\s*:\s*48/.test(c6),'nubes ambientales reducidas'
 ok(/M6\.markerRAF/.test(c6)&&/startMarkerSpin/.test(c6),'marcador no mantiene RAF permanente');
 ok(/function preloadChapter/.test(c6)&&/requestIdleCallback/.test(c6)&&/M6\.preloadPerf/.test(c6),'Capítulo VI tiene precarga anticipada en idle con perfil');
 ok(/preloadChapter\(\)\.catch/.test(c6)&&/M6\.preloadPromise/.test(c6),'la entrada reutiliza la promesa de precarga');
-ok(/## Capítulo VI · precarga/.test(tel)&&/const VER='v189'/.test(tel),'telemetría registra la precarga de Capítulo VI en v189');
-ok(/const VER='v189'/.test(tel)&&/v189 · BOIS Telemetry/.test(html),'proyecto etiquetado v189');
+ok(/## Capítulo VI · precarga/.test(tel)&&/const VER=.*'v190'/.test(tel),'telemetría registra la precarga de Capítulo VI en v190');
+ok(/const VER=.*'v190'/.test(tel)&&/v190 · BOIS Telemetry/.test(html),'proyecto etiquetado v190');
 console.log('\n'+n+' comprobaciones de v188 superadas.');

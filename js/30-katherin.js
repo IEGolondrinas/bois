@@ -866,12 +866,15 @@ function buildKatherin() {
     const sOk = typeof S !== 'undefined' && !!S;
     const cinOn = typeof CIN !== 'undefined' && !!CIN.on;
     const prOn = typeof PR !== 'undefined' && !!PR.on;
-    if (document.hidden || ((!sOk || !S.on) && !cinOn) || prOn) return;
+    const menuLake = !!window.__boisMenuLakeActive;
+    if (document.hidden || ((!sOk || !S.on) && !cinOn && !menuLake) || prOn) return;
 
     const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
     const time = Number.isFinite(t) ? t : performance.now() / 1000;
-    const distBench = sOk ? Math.hypot(S.x - g.position.x, S.z - g.position.z) : 0;
-    const nearBench = !sOk || distBench < 32;
+    const refX = sOk && S.on ? S.x : ((typeof cam !== 'undefined' && cam) ? cam.position.x : g.position.x);
+    const refZ = sOk && S.on ? S.z : ((typeof cam !== 'undefined' && cam) ? cam.position.z : g.position.z);
+    const distBench = Math.hypot(refX - g.position.x, refZ - g.position.z);
+    const nearBench = distBench < 38;
 
     // Aviso de llegada al Capítulo III al aproximarse al Parque de los Cisnes con las 6 fotos
     if (g.visible && sOk && S.on && !cinOn && distBench < 40) {
@@ -929,10 +932,16 @@ function buildKatherin() {
       petalsIM.visible = false;
     }
 
-    // 2. Personaje (solo cuando es visible y aún no ha partido tras el epílogo)
-    const depNow = typeof STORY !== 'undefined' && STORY && STORY.flags && !!STORY.flags.ch7_presencia;
-    if (bodyG.visible === depNow) bodyG.visible = !depNow;
-    if (!g.visible || depNow) return;
+    // 2. Personaje (solo cuando es visible y aún no ha partido tras el epílogo; sin spoilers en menú)
+    const fNow = (typeof STORY !== 'undefined' && STORY && STORY.flags) || {};
+    const depNow = katherinDeparted();
+    const hideForMenuSpoiler = menuLake && !fNow.metKatherin;
+    if (hideForMenuSpoiler) {
+      if (bodyG.visible) bodyG.visible = false;
+    } else {
+      if (bodyG.visible === depNow) bodyG.visible = !depNow;
+    }
+    if (!g.visible || !bodyG.visible) return;
 
     const breath = 1 + Math.sin(time * 1.6) * 0.006;
     torsoG.scale.y = breath;
@@ -1155,7 +1164,8 @@ const KATHERIN_TALKS = {
     [
       { who: 'Katherin', t: 'Toro… así te decían en el salón, ¿no?' },
       { who: 'Tú', t: 'Sí. Aunque a veces pensaba que solo valía cuando prestaba el computador o hacía la mezcla.' },
-      { who: 'Katherin', t: 'Ese día todos escucharon el audio que hicieron. El favor sí sirvió.' }
+      { who: 'Tú', t: 'Luego el grupo mandó ese audio agradeciendo a «Toro». El favor sí sirvió.' },
+      { who: 'Katherin', t: 'A veces uno ayuda sin hacer ruido y eso igual sostiene al grupo.' }
     ]
   ],
   3: [
@@ -1181,9 +1191,9 @@ const KATHERIN_TALKS = {
       { who: 'Tú', t: 'Tenía dieciséis años. No tenía que elegir un molde perfecto para valer.' }
     ],
     [
-      { who: 'Katherin', t: 'En el ensayo de la casa grande también había silencio.' },
-      { who: 'Tú', t: 'Tú mirabas por una ventana y yo me fui a la contraria para no incomodar. Ahora ya no juzgo a ese chico.' },
-      { who: 'Katherin', t: 'Dos personas mirando el paisaje desde lados distintos. Tampoco estuvo mal.' }
+      { who: 'Tú', t: 'En las torres volví a recordar el ensayo de la casa grande: tú en una ventana y yo en la contraria.' },
+      { who: 'Katherin', t: 'A veces uno simplemente mira por su ventana porque está cansado o distraído.' },
+      { who: 'Tú', t: 'Dos personas mirando el paisaje desde lados distintos. Tampoco estuvo mal.' }
     ],
     [
       { who: 'Katherin', t: 'Hoy te ves menos apurado por preguntar.' },
@@ -1271,7 +1281,9 @@ function interactKatherin() {
       { pause: 2200 },
       { type: 'layer', layer: 'hoy', t: 'Ella no sabe qué pasaba por tu cabeza en 2025. Tú tampoco sabes qué pasaba por la suya. Y aun así pueden sentarse frente al mismo lago.' },
       { pause: 2400 },
-      { who: 'Katherin', t: 'Si caminas hacia tierra firme, el edificio de salones está abierto. Puedes sentarte antes, si quieres. (F)' },
+      { who: 'Katherin', t: 'Hace buen viento aquí junto al agua.' },
+      { pause: 1600 },
+      { t: 'Hacia tierra firme se distingue ahora un edificio de salones. También puedes sentarte un momento en la banca (F).' },
       { pause: 2400 },
       { t: 'Te quedas allí, a una distancia cómoda. El lago sigue moviéndose frente a ustedes.' },
       { pause: 2400 }
@@ -1321,4 +1333,5 @@ function interactKatherin() {
 }
 
 try { buildKatherin(); } catch (e) { console.warn('Katherin: no se pudo construir', e); }
-window.addEventListener('pagehide', (e) => { if (!e.persisted) { try { disposeKatherin(); } catch (_) {} } });
+if (typeof window.__boisRegisterDisposable === 'function') window.__boisRegisterDisposable(disposeKatherin);
+else window.addEventListener('pagehide', (e) => { if (!e.persisted) { try { disposeKatherin(); } catch (_) {} } });

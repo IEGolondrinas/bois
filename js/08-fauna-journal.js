@@ -84,25 +84,25 @@ for(let i=0;i<7&&i+5<shoreP.length+5;i++){const p=shoreP[(i*3+2)%Math.max(1,shor
 for(let i=0;i<10;i++){const p=land();if(p)mk(gBf[i%3],'Mariposa','bf',p[0],p[1],{b:1.6,ax:p[0],az:p[1],a:rnd()*6.28,w:.5+rnd()*.5,r:2.5+rnd()*3,rg:22,sg:10})}
 for(let i=0;i<4;i++){const p=land();if(!p)continue;const st=new THREE.Mesh(gSt,cm);st.position.set(p[0],hAt(p[0],p[1]),p[1]);st.castShadow=st.receiveShadow=true;scene.add(st);const c=mk(gOw,'Lechuza','ow',p[0],p[1],{b:1.2,rg:45,sg:20});c.m.position.y=hAt(p[0],p[1])+1.55*1;c.m.scale.setScalar(1.2);c.m.position.y=hAt(p[0],p[1])+1.4}
 // Sin criaturas en los Poolrooms
-window.__life2=(dt,tt)=>{const pr=typeof PR!=='undefined'&&PR.on,nt=(typeof PC!=='undefined'&&PC&&PC.night)||0,rn=(WX.st&&WX.st.rain)||0;
- for(const c of CR){if(pr||c.pr){c.m.visible=false;continue}const p=c.m.position,dx=c.x-S.x,dz=c.z-S.z,d2=dx*dx+dz*dz;
+window.__life2=(dt,tt)=>{const pr=typeof PR!=='undefined'&&PR.on,nt=(typeof PC!=='undefined'&&PC&&PC.night)||0,rn=(WX.st&&WX.st.rain)||0,fx=S.on?S.x:cam.position.x,fz=S.on?S.z:cam.position.z;
+ for(const c of CR){if(pr||c.pr){c.m.visible=false;continue}const p=c.m.position,dx=c.x-fx,dz=c.z-fz,d2=dx*dx+dz*dz,scare=S.on?d2:1e9;
   if(d2>40000){c.m.visible=false;continue}c.m.visible=true;
-  if(c.k==='tu'){c.t-=dt;if(c.t<=0){c.t=4+rnd()*8;c.hd+=(rnd()-.5)*2.4;c.mv=rnd()<.65}c.sq+=((d2<16?.55:1)-c.sq)*Math.min(1,dt*4);const sp=d2<16?0:c.mv?.35:0;
+  if(c.k==='tu'){c.t-=dt;if(c.t<=0){c.t=4+rnd()*8;c.hd+=(rnd()-.5)*2.4;c.mv=rnd()<.65}c.sq+=((scare<16?.55:1)-c.sq)*Math.min(1,dt*4);const sp=scare<16?0:c.mv?.35:0;
    if(sp){const nx=c.x+Math.sin(c.hd)*sp*dt,nz=c.z+Math.cos(c.hd)*sp*dt,h=hAt(nx,nz);if(h>WL-.5&&h<WL+2.4&&!nearB(nx,nz)){c.x=nx;c.z=nz}else c.hd+=1.7}
    p.set(c.x,Math.max(hAt(c.x,c.z),WL-.25)+.03,c.z);c.m.rotation.y=c.hd;c.m.scale.set(c.b,c.b*c.sq,c.b)}
   else if(c.k==='fr'){if(c.hp>0){c.hp-=dt/.5;const u=1-Math.max(0,c.hp);c.x=c.x0+(c.x1-c.x0)*u;c.z=c.z0+(c.z1-c.z0)*u;c.yo=Math.sin(Math.PI*u)*.8;c.hd=Math.atan2(c.x1-c.x0,c.z1-c.z0)}
-   else{c.yo=0;c.t-=dt;if(c.t<=0||d2<20){c.t=3+rnd()*7;const an=d2<20?Math.atan2(c.x-S.x,c.z-S.z):rnd()*6.28,L=d2<20?5:2+rnd()*3,nx=c.x+Math.sin(an)*L,nz=c.z+Math.cos(an)*L,h=hAt(nx,nz);if(h>WL-.1&&h<WL+1.6&&!nearB(nx,nz)){c.x0=c.x;c.z0=c.z;c.x1=nx;c.z1=nz;c.hp=1}}
+   else{c.yo=0;c.t-=dt;if(c.t<=0||scare<20){c.t=3+rnd()*7;const an=scare<20?Math.atan2(c.x-fx,c.z-fz):rnd()*6.28,L=scare<20?5:2+rnd()*3,nx=c.x+Math.sin(an)*L,nz=c.z+Math.cos(an)*L,h=hAt(nx,nz);if(h>WL-.1&&h<WL+1.6&&!nearB(nx,nz)){c.x0=c.x;c.z0=c.z;c.x1=nx;c.z1=nz;c.hp=1}}
     if(nt>.4&&d2<1600&&tt>c.cr&&AU.on&&S.on&&!PR.on&&!document.hidden&&!(typeof CIN!=='undefined'&&CIN.on)&&!(window.__boisCh6&&window.__boisCh6.on)){c.cr=tt+2.5+rnd()*3;const v=.12*(1-Math.sqrt(d2)/40);auHit(240,.1,v);setTimeout(()=>{if(AU.on&&S.on&&!PR.on&&!document.hidden&&!(typeof CIN!=='undefined'&&CIN.on)&&!(window.__boisCh6&&window.__boisCh6.on))auHit(330,.12,v*.9)},140)}}
    p.set(c.x,Math.max(hAt(c.x,c.z),WL-.2)+.02+c.yo,c.z);c.m.rotation.y=c.hd;c.m.scale.setScalar(c.b)}
   else if(c.k==='bf'){const vis=nt<.35&&rn<.5;c.m.visible=vis;if(!vis)continue;c.a+=dt*c.w;const px=p.x,pz=p.z,x=c.ax+Math.cos(c.a)*c.r+Math.sin(c.a*2.3)*1.3,z=c.az+Math.sin(c.a*1.3)*c.r;c.x=x;c.z=z;p.set(x,hAt(x,z)+1.3+Math.sin(c.a*3)*.5,z);if(Math.abs(x-px)+Math.abs(z-pz)>1e-4)c.m.rotation.y=Math.atan2(x-px,z-pz);c.m.scale.set(c.b*(.35+.65*Math.abs(Math.sin(tt*16+c.ph))),c.b,c.b)}
-  else if(c.k==='ow'){const vis=nt>.45&&rn<.7;c.m.visible=vis;if(!vis)continue;const tg=Math.atan2(S.x-c.x,S.z-c.z),dd=Math.atan2(Math.sin(tg-c.hd),Math.cos(tg-c.hd));c.hd+=dd*Math.min(1,dt*(d2<2500?2.2:.4));c.m.rotation.y=c.hd}
+  else if(c.k==='ow'){const vis=nt>.45&&rn<.7;c.m.visible=vis;if(!vis)continue;const tg=Math.atan2(fx-c.x,fz-c.z),dd=Math.atan2(Math.sin(tg-c.hd),Math.cos(tg-c.hd));c.hd+=dd*Math.min(1,dt*(d2<2500?2.2:.4));c.m.rotation.y=c.hd}
   }};
 
 
 let ppx=0,ppz=0,psp=0,first=1,bdT=0;
- const f=(dt,tt)=>{U.value=tt;let near=0;if(first){ppx=S.x;ppz=S.z;first=0}{const dm=Math.hypot(S.x-ppx,S.z-ppz)/Math.max(dt,.001);psp+=(Math.min(dm,40)-psp)*Math.min(1,dt*4);ppx=S.x;ppz=S.z}
-  const nt=(typeof PC!=="undefined"&&PC&&PC.night)||0;let thx=S.x,thz=S.z,fdm=psp>7?1.5:psp<3?.6:1;
- for(const a of FN){const sp=a.sp,dx=a.x-S.x,dz=a.z-S.z,d2=dx*dx+dz*dz;
+ const f=(dt,tt)=>{U.value=tt;let near=0;const fx=S.on?S.x:cam.position.x,fz=S.on?S.z:cam.position.z;if(first){ppx=fx;ppz=fz;first=0}{const dm=Math.hypot(fx-ppx,fz-ppz)/Math.max(dt,.001);psp+=(Math.min(dm,40)-psp)*Math.min(1,dt*4);ppx=fx;ppz=fz}
+  const nt=(typeof PC!=="undefined"&&PC&&PC.night)||0;let thx=S.on?S.x:1e6,thz=S.on?S.z:1e6,fdm=psp>7?1.5:psp<3?.6:1;
+ for(const a of FN){const sp=a.sp,dx=a.x-fx,dz=a.z-fz,d2=dx*dx+dz*dz;
   if(d2>90000){if(!a.far){a.far=1;a._idleDone=0;sp.im.setMatrixAt(a.i,ZM);sp.dirty=1}continue}
   const wasFar=a.far;a.far=0;if(d2<3600)near++;
      if(a.sv===undefined){a.sv=0;a.st=1;a.al=0;a.ft=0;a.rs=0;a.pp=0;a.sq=1;a.fj=(Math.random()-.5)*1.1}
@@ -145,7 +145,7 @@ const y=sp.wy!==undefined?sp.wy:hAt(a.x,a.z),hp=sp.wy!==undefined?Math.sin(tt*1.
  bdT+=dt;if(bdT>=.033){const bdt=bdT;bdT=0;for(const b of BD){b.a+=bdt*b.w;const x=b.cx+Math.sin(tt*.03+b.f)*90+Math.cos(b.a)*b.r,z=b.cz+Math.cos(tt*.027+b.f)*90+Math.sin(b.a)*b.r;
   E.set(0,Math.atan2(-Math.sin(b.a),Math.cos(b.a)),-.4);Q.setFromEuler(E);M.compose(V.set(x,b.y+Math.sin(tt*.6+b.ph)*3,z),Q,W.set(1.8,1.8,1.8));bb.im.setMatrixAt(b.i,M)}
  bb.im.instanceMatrix.needsUpdate=true}
- for(const s of FS){const sd=(s.x-S.x)**2+(s.z-S.z)**2;s.far=sd>22500;if(s.far)continue;s.tmr-=dt;if(s.tmr<=0){s.tmr=3+Math.random()*5;s.dir+=(Math.random()-.5)*2}if(sd<144&&S.y<WL+.5){s.dir=Math.atan2(s.z-S.z,s.x-S.x);s.bt=1.5}s.bt=(s.bt||0)-dt;
+ for(const s of FS){const sd=(s.x-fx)**2+(s.z-fz)**2;s.far=sd>22500;if(s.far)continue;s.tmr-=dt;if(s.tmr<=0){s.tmr=3+Math.random()*5;s.dir+=(Math.random()-.5)*2}if(S.on&&sd<144&&S.y<WL+.5){s.dir=Math.atan2(s.z-S.z,s.x-S.x);s.bt=1.5}s.bt=(s.bt||0)-dt;
   const nx=s.x+Math.cos(s.dir)*(s.bt>0?3.2:.9)*dt,nz=s.z+Math.sin(s.dir)*(s.bt>0?3.2:.9)*dt;if(hAt(nx,nz)<WL-1.6&&Math.abs(nx)<470&&Math.abs(nz)<470){s.x=nx;s.z=nz}else s.dir+=2.5*dt+.05}
  let fd=0;for(const b of FH){const s=b.s;
   if(s.far){if(!b.h){b.h=1;fb.im.setMatrixAt(b.i,ZM);fd=1}continue}

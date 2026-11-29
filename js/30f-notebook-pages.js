@@ -17,12 +17,16 @@ const NTB_PAGES=[
   t:'Hoy cerré una historia. No hubo pelea: solo acepté que terminó de otro modo del que yo esperaba. Y empecé a fijarme en alguien que quizás siempre estuvo ahí, amable, y yo sin mirar bien.'},
  {id:'oct',date:'29 de octubre de 2025 · Cátedra de Paz',sort:2,cond:()=>!!STORY.flags.ch5_complete||!!STORY.flags.photo_empty,
   t:'Actividad «Sé algo bueno de ti». Yo me resumí por cálculo y empatía; Katherin escribió otra cosa de mí. Ese día descubrí que alguien podía mirar más allá de una calificación.'},
+ {id:'paso',date:'29 de octubre de 2025 · El ensayo en Golondrinas',sort:2.1,cond:()=>!!STORY.flags.photo_empty||!!STORY.flags.photo_path||!!STORY.flags.ch4_complete,
+  t:'En otro rato de aquel ensayo te dijo: «Ven, siéntate aquí para ver el paso». Por timidez hiciste como que no escuchaste y después le diste mil vueltas. Hoy entiendes que no hacía falta resolver ninguna señal oculta: bastaba con estar ahí.'},
  {id:'nov1',date:'1 de noviembre de 2025 · Posdata de 2026',sort:2.6,cond:()=>!!STORY.flags.photo_rain||!!STORY.flags.ch4_complete,
   t:'Ese día terminé la mezcla a las 10:41, la envié y presté mi computador. El grupo mandó un audio agradeciendo a «Toro», y horas después igual sentí que solo valía si lograba algo. Hoy lo leo distinto: no sería justo juzgar al chico de 16 años con las herramientas que he construido después. Confundía interpretaciones con hechos. Estaba aprendiendo a vivir.'},
  {id:'nov',date:'5 de noviembre de 2025',sort:3,cond:()=>!!STORY.flags.ch4_complete,
   t:'Hoy volvió a sentarse frente a mí. Se acomodó el cabello hacia atrás y quedó tan cerca que no supe dónde poner los ojos. Desde fuera no pasó nada. Para mí pasó todo. Cuando falta, la clase se siente rara.'},
- {id:'ago',date:'10 de agosto de 2025 · 382 en el ICFES',sort:0.5,cond:()=>!!STORY.flags.ch4_complete||!!STORY.flags.photo_path,
-  t:'Terminé antes que casi todos y me dijeron que salió bien: 382. Lo guardo como lo que es: una fotografía de un día, no la medida completa de quién soy.'},
+ {id:'ago',date:'10 de agosto de 2025 · El ICFES',sort:0.5,cond:()=>!!STORY.flags.ch4_complete||!!STORY.flags.photo_path,
+  t:'Presenté el ICFES y terminé antes que casi todos; sentí que había salido bien.'},
+ {id:'oct10',date:'10 de octubre de 2025 · Resultado: 382',sort:0.6,cond:()=>!!STORY.flags.ch4_complete||!!STORY.flags.photo_path,
+  t:'Hoy salieron los resultados del ICFES: 382. Lo guardo como lo que es: una fotografía de un día, no la medida completa de quién soy.'},
  {id:'ano',date:'1 de noviembre de 2026',sort:3.5,cond:()=>!!STORY.flags.ch6_complete,
   t:'Por fin pasó un año. Sigo aquí, mirando el lago, y esta vez no hace falta que nadie vuelva para que yo empiece.'},
  {id:'tren',date:'Una noche de diciembre · El tren',sort:3.6,cond:()=>!!STORY.flags.night_train_seen,
@@ -102,4 +106,7 @@ function __ntbTick(){try{
   for(const p of NTB_PAGES){if(STORY.flags['ntb_'+p.id]||!ntbOpen(p))continue;storyFlag('ntb_'+p.id,1);showMsg(p.from?'Se abrió una cápsula del tiempo en la libreta · J':'Se escribió una página nueva en la libreta · J');break}
 }catch(e){typeof __bw==='function'&&__bw('30f-notebook-pages#1',e)}}
 window.__boisNtbTick=__ntbTick;
-try{if(!window.__boisMainLoopUnified)setInterval(__ntbTick,1500)}catch(e){console.warn('Libreta:',e)}
+let __ntbIv=0;
+try{if(!window.__boisMainLoopUnified)__ntbIv=setInterval(__ntbTick,1500)}catch(e){console.warn('Libreta:',e)}
+window.__boisNotebookDispose=function(){if(__ntbIv&&typeof clearInterval==='function'){clearInterval(__ntbIv);__ntbIv=0}};
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisNotebookDispose);

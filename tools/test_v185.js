@@ -16,6 +16,6 @@ ok(/await PR\.preload\(\{priority:true\}\)/.test(boot),'el arranque espera la pr
 ok(/go\.disabled=true/.test(boot)&&/go\.disabled=false/.test(boot),'el botón Comenzar queda bloqueado durante la precarga');
 ok(/Preparando los Poolrooms/.test(boot),'la pantalla de arranque muestra la etapa Poolrooms');
 ok(/Poolrooms · carga inicial/.test(tel),'el informe incluye el profiling de carga Poolrooms');
-ok(/const VER='v189'/.test(tel),'telemetría reporta v189');
-ok(/BOIS\.IO v189/.test(html),'HTML reporta v189');
+ok(/const VER=.*'v190'/.test(tel),'telemetría reporta v190');
+ok(/BOIS\.IO v190/.test(html),'HTML reporta v190');
 console.log('\n10 comprobaciones de v185 superadas.');

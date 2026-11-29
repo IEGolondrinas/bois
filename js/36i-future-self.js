@@ -53,15 +53,19 @@ try {
 
     // Saludo sereno al entrar si pasó al menos 1 día desde la última visita
     let returnGreeted = false;
+    let greetTimer = 0;
+    let greetDelayTimer = 0;
     const elapsedSinceLast = nowTs - prevVisitTs;
     const elapsedText = formatElapsed(elapsedSinceLast);
     if (elapsedText) {
-      const greetTimer = setInterval(() => {
-        if (returnGreeted) { clearInterval(greetTimer); return; }
+      greetTimer = setInterval(() => {
+        if (returnGreeted) { clearInterval(greetTimer); greetTimer = 0; return; }
         if (typeof S !== 'undefined' && S.on && !(typeof CIN !== 'undefined' && CIN.on) && !window.__boisWakeLock) {
           returnGreeted = true;
           clearInterval(greetTimer);
-          setTimeout(() => {
+          greetTimer = 0;
+          greetDelayTimer = setTimeout(() => {
+            greetDelayTimer = 0;
             if (typeof showMsg === 'function' && S.on) {
               showMsg('Volviste a la isla después de ' + elapsedText);
             }
@@ -294,9 +298,12 @@ try {
         document.getElementById('c')?.requestPointerLock?.();
       }
     }
-    document.getElementById('bmClose').addEventListener('click', closeMonModal);
-    monModal.addEventListener('click', e => { if (e.target === monModal) closeMonModal(); });
-    document.addEventListener('keydown', e => { if (monModal.style.display !== 'none' && e.code === 'Escape') { e.preventDefault(); closeMonModal(); } });
+    const bmCloseBtn = document.getElementById('bmClose');
+    const onBmModalClick = e => { if (e.target === monModal) closeMonModal(); };
+    const onMonEscKey = e => { if (monModal.style.display !== 'none' && e.code === 'Escape') { e.preventDefault(); closeMonModal(); } };
+    if (bmCloseBtn) bmCloseBtn.addEventListener('click', closeMonModal);
+    monModal.addEventListener('click', onBmModalClick);
+    document.addEventListener('keydown', onMonEscKey);
 
     function openMonModal() {
       const mon = loadMonument();
@@ -420,7 +427,7 @@ try {
     };
 
     // ---------- Manejador único dentro del Diario (J) ----------
-    document.addEventListener('click', e => {
+    const onDocClick = e => {
       const jb = document.getElementById('bgJournal');
       if (!jb || !jb.contains(e.target)) return;
 
@@ -515,7 +522,8 @@ try {
         document.getElementById('bkExport')?.click();
         setTimeout(() => { if (typeof bgRenderJournal === 'function') bgRenderJournal(); }, 150);
       }
-    });
+    };
+    document.addEventListener('click', onDocClick);
 
     // ---------- 6. Epílogo: Presencia (quedarse quieto mirando el lago tras Cap. VII) ----------
     let presencePlaying = false;
@@ -558,7 +566,7 @@ try {
     }
     window.__boisPlayPresenceEpilogue = playPresenceEpilogue;
 
-    document.addEventListener('keydown', e => {
+    const onDocKeydown = e => {
       const jb = document.getElementById('bgJournal');
       if (!jb || !jb.contains(e.target) || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       e.stopPropagation();
@@ -567,10 +575,11 @@ try {
         window.__boisNtbEditing = null;
         if (typeof bgRenderJournal === 'function') bgRenderJournal();
       }
-    });
+    };
+    document.addEventListener('keydown', onDocKeydown);
 
     // ---------- Tick suave (easel del parque + luciérnagas en fechas clave + quietud de Presencia) ----------
-    setInterval(() => {
+    let tickTimer = setInterval(() => {
       if (document.hidden) return;
       try {
         if (!easelGroup) rebuildMonumentMesh();
@@ -639,6 +648,35 @@ try {
         }
       } catch (e) {}
     }, 550);
+
+    function disposeMeshGroup(grp) {
+      if (!grp) return;
+      if (typeof scene !== 'undefined' && scene && scene.remove) scene.remove(grp);
+      if (typeof grp.traverse === 'function') {
+        grp.traverse(o => {
+          if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+          const ms = Array.isArray(o.material) ? o.material : [o.material];
+          for (const m of ms) if (m && m.dispose) m.dispose();
+        });
+      }
+    }
+    window.__boisFutureSelfDispose = () => {
+      if (greetTimer && typeof clearInterval === 'function') { clearInterval(greetTimer); greetTimer = 0; }
+      if (greetDelayTimer && typeof clearTimeout === 'function') { clearTimeout(greetDelayTimer); greetDelayTimer = 0; }
+      if (tickTimer && typeof clearInterval === 'function') { clearInterval(tickTimer); tickTimer = 0; }
+      if (typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', onMonEscKey);
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onDocKeydown);
+      }
+      if (bmCloseBtn && typeof bmCloseBtn.removeEventListener === 'function') bmCloseBtn.removeEventListener('click', closeMonModal);
+      if (monModal && typeof monModal.removeEventListener === 'function') monModal.removeEventListener('click', onBmModalClick);
+      if (monModal && typeof monModal.remove === 'function') monModal.remove();
+      if (easelTex && easelTex.dispose) { easelTex.dispose(); easelTex = null; }
+      disposeMeshGroup(easelGroup); easelGroup = null; easelPhotoMesh = null;
+      disposeMeshGroup(specialBenchGroup); specialBenchGroup = null;
+    };
+    if (typeof window.__boisRegisterDisposable === 'function') window.__boisRegisterDisposable(window.__boisFutureSelfDispose);
   })();
 } catch (err) {
   console.warn('36i-future-self:', err);

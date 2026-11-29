@@ -2,6 +2,16 @@
 
 (Antes este archivo era el README. La guía de uso está ahora en `README.md`.)
 
+## Auditoría de continuidad narrativa y arquitectura (v190)
+
+- **Separación de fechas del ICFES y el 382:** la cartelera del Capítulo IV (`31-chapter4.js`) y la libreta (`30f-notebook-pages.js`) distinguen ahora el examen (`10/08/2025`), la publicación del puntaje 382 (`10/10/2025`) y el ensayo en Golondrinas (`29/10/2025`), cuando la mamá de Sara felicitó al protagonista.
+- **Desacople temporal del ensayo del 29 de octubre:** la foto del perrito (`empty` en `data/hidden-photos.js`) se separa de Tchaikovsky / «Qué miedo» (`30e-swanbox.js`) y de «Ven, siéntate aquí para ver el paso» (página dedicada en la libreta y recuerdo en `36j-world-memories.js`).
+- **Auditoría de verosimilitud de Katherin (`30-katherin.js`):** corregidas las líneas en las que Katherin conocía audios privados del grupo, recuerdos íntimos de las torres o indicaciones técnicas de la interfaz `(F)`.
+- **Versión unificada en v190 (`1.90.0`):** `window.BOIS_VERSION` / `window.BOIS_SEMVER`, Poolrooms (`18-poolrooms.js`), telemetría (`37c-telemetry.js`), `index.html`, `package.json` y pruebas alineadas sin etiquetas contradictorias (`v189`/`v194`).
+- **Limpieza `dispose()` unificada:** registro central (`__boisRegisterDisposable` / `__boisDisposeAll` en `pagehide`) y métodos `dispose()` en telemetría, debug, tren nocturno, future-self, recuerdos del mundo, cajita de música, gafas, perrito y tablero de emojis.
+
+---
+
 ## Revisión posterior a la auditoría (sobre v189)
 
 - **Atajos de prueba protegidos:** `__boisCh5/6/7Unlock` y `__boisCh5/6/7Reset` (saltar o reiniciar capítulos desde la consola) solo existen con `?dev` o `localStorage.setItem('bois_dev','1')`, igual que el resto de herramientas de desarrollo. `test_v140.js` activa `BOIS_DEV` en su contexto simulado.

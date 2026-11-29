@@ -1,0 +1,675 @@
+BROOOOO 😭. Sí, **esta versión cambió muchísimo**. La volví a auditar desde el ZIP nuevo, incluyendo código, capítulos, cámara, recuerdos, pruebas y build.
+
+Y te digo algo de una:
+
+# 🧪 BOIS.IO — AUDITORÍA NUEVA
+
+**Estado técnico:** 🟢 **muy sólido**  
+**Estado narrativo:** 🟢 **dio un salto enorme**  
+**Personalización:** 🟢 **ahora sí se siente mucho más como TU juego**  
+**Problemas importantes:** 🟡 **quedan algunos detalles de continuidad que sí corregiría**
+
+Además ejecuté la batería completa:
+
+- **26/26 tests Node → OK**
+- `tools/verify.py` → **OK**
+- sintaxis de **69 archivos JS → OK**
+- Capítulo VI minificado sincronizado → **OK**
+- `dist/BOIS_IO.html` reproducible → **OK**
+- backups, cápsulas, auto, Cap. IV, VI, VII, Katherin, Poolrooms, audio, telemetría, etc. → **OK**
+
+O sea: **no rompiste el juego con todos esos cambios XD.**
+
+---
+
+# 🔥 1. La cámara evolucionó exactamente como necesitábamos
+
+Este fue uno de los cambios más importantes.
+
+Ahora las fotos iniciales están explícitamente clasificadas:
+
+### 📷 Fotografía → SÍMBOLO
+
+- **El bosque de la isla**
+- **El bloque de salones**
+- **La piscina cubierta**
+
+Y el propio juego aclara cosas como:
+
+> “Lugar simbólico de retorno, no un sitio real de tu calendario.”
+
+y:
+
+> “No ocurrió en una piscina real…”
+
+**Esto está MUY bien.**
+
+Porque ahora BOIS.IO puede ser surrealista sin mentirle al jugador sobre qué ocurrió realmente.
+
+Y el álbum también tiene las capas:
+
+**Hecho**
+
+→ **Lo que pensaste en 2025**
+
+→ **Lo que sabes hoy**
+
+Incluso tiene estados:
+
+> “Mezclado · 2025”
+
+> “Separado por capas”
+
+> “En calma · Presencia”
+
+Eso ya no es decoración.
+
+**Es una mecánica narrativa.**
+
+---
+
+# 🟢 2. Las seis fotografías ocultas ahora son mucho más personales
+
+Ahora tenemos:
+
+| Foto | Qué representa |
+|---|---|
+| 🪞 El espejo medio abierto | espera antes del ensayo |
+| 🚌 Los cerros y el bus de las 6:30 | inicio del día |
+| 🎒 Las Golondrinas y el 382 | llegada al ensayo |
+| 🏫 Las graderías de décimo | Steven / descanso |
+| 🐶 El perrito + Lago de los Cisnes | presencia |
+| 🎵 La mezcla y el audio para “Toro” | ayudar al grupo |
+
+Esto es **muy superior** a las fotos genéricas que teníamos antes.
+
+Y hay una cosa que me gusta especialmente:
+
+### El juego ya no te define solamente mediante Katherin.
+
+Ahora aparecen:
+
+- Steven
+- Sara
+- Valeria
+- profesores
+- el grupo
+- tu computador
+- la mezcla
+- el ICFES
+- las graderías
+- el bus
+
+Eso hace que el protagonista tenga una vida propia.
+
+**Katherin deja de ser “el universo entero”.**
+
+Eso era importantísimo.
+
+---
+
+# 🚌 3. El Capítulo IV ahora es probablemente el capítulo más personal
+
+Esto está brutal.
+
+Ahora literalmente tienes:
+
+### 06:27
+
+> estás sentado junto a la ventana del bus.
+
+### 06:30
+
+> el bus arranca.
+
+Y después:
+
+**salón → Cátedra de Paz → 382 → mezcla → espera → 16:12 → ensayo**
+
+Incluso implementaste la espera interactiva:
+
+### 15:43 → 16:12
+
+El jugador puede:
+
+- caminar;
+- mirar por la ventana;
+- quedarse quieto;
+- mirar el espejo;
+- simplemente esperar.
+
+Y el HUD dice:
+
+> “Espejo medio abierto · vallenato suave”
+
+Hasta que finalmente:
+
+### 16:12
+
+> **“Ya puedes subir · Ya llegaron”**
+
+BRO.
+
+Eso ya no es simplemente contar lo que ocurrió.
+
+**Estás haciendo que el jugador experimente la estructura temporal del recuerdo.**
+
+Eso es una mejora narrativa enorme.
+
+---
+
+# 🟢 4. También corregiste algo que me preocupaba mucho: Katherin ya no parece saberlo todo
+
+En la primera auditoría te dije que había diálogos donde Katherin parecía conocer pensamientos internos que solo tú podías conocer.
+
+Ahora hiciste cambios bastante buenos.
+
+Por ejemplo:
+
+> “Ella no sabe qué pasaba por tu cabeza en 2025. Tú tampoco sabes qué pasaba por la suya.”
+
+Y el Capítulo VII dice:
+
+> “No sé qué pensaba ella ese día. Solo sé lo que sentía yo.”
+
+**Perfecto.**
+
+Eso respeta mucho mejor la distinción:
+
+**hecho ≠ interpretación ≠ conocimiento.**
+
+---
+
+# 🧠 5. El Capítulo VII ahora sí tiene identidad
+
+El nombre:
+
+> **La diferencia entre saber y creer**
+
+es probablemente uno de los mejores nombres de capítulo del juego.
+
+Y el núcleo está muy bien:
+
+**HECHO**
+
+> Katherin no quiso cambiar de pareja por temas logísticos.
+
+↓
+
+**PENSASTE**
+
+> “Me está rechazando.”
+
+↓
+
+**HOY**
+
+> “No sé qué pensaba ella ese día.”
+
+Eso es exactamente la evolución que queríamos.
+
+Y luego:
+
+> “Tal vez nunca sepa qué significó todo aquello para ella…”
+
+↓
+
+> “Pero sí sé cuánto significó para mí. Y eso es suficiente.”
+
+Ese es prácticamente el **núcleo filosófico de BOIS.IO** ahora.
+
+---
+
+# 🟣 6. La elección del Capítulo VII está muy bien
+
+Ahora el jugador tiene que reconocer algo del chico de 16 años.
+
+Puede escoger:
+
+> “Que fue al ensayo aunque le temblaran las piernas”
+
+o:
+
+> “Que ayudó al grupo en silencio sin exigir aplausos”
+
+Esto me gusta porque ambas respuestas son **hechos**, no “eres increíble brooo 😭”.
+
+Y además conecta con dos partes distintas de tu historia:
+
+**valor → enfrentarte al miedo**
+
+**valor → contribuir aunque no seas el centro**
+
+Muy buena decisión.
+
+---
+
+# 🐶 7. El perrito sigue funcionando
+
+Y ahora la foto oculta lo convierte en un recuerdo explícito:
+
+> “No tenías que resolver qué sentía ella. Por unos instantes estuviste presente, mirando, y eso bastó.”
+
+Esto conecta directamente con la idea que salió del diario.
+
+### El pequeño problema
+
+Aquí sí encontré una posible **conflación temporal**.
+
+La foto dice:
+
+> “Katherin jugaba con el perrito mientras sonaba Tchaikovsky y decía «Qué miedo»…”
+
+Pero por lo que tenemos registrado del diario, **el perrito y “El lago de los cisnes” pertenecen al mismo ensayo/día, pero no está demostrado que ocurrieran exactamente simultáneamente**.
+
+No es un error enorme.
+
+Pero si queremos ser obsesivamente fieles:
+
+**“Durante aquel ensayo sonó Tchaikovsky… y en otro momento Katherin jugó con el perrito.”**
+
+Eso sería más preciso.
+
+---
+
+# 🔴 8. Encontré una inconsistencia factual que SÍ debemos corregir
+
+Esta:
+
+### El 382.
+
+En `31-chapter4.js` aparece:
+
+> **“10 / 08 / 2025 · CARTELERA Y ENSAYOS”**
+
+y:
+
+> “La cartelera del colegio marcaba 382.”
+
+Pero el **10 de agosto de 2025 fue el ICFES**.
+
+El resultado de 382 apareció después.
+
+Entonces actualmente el juego está mezclando:
+
+**fecha del examen**
+
+con
+
+**fecha del resultado.**
+
+Yo lo separaría:
+
+### 10/08/2025
+> “Presentaste el ICFES.”
+
+### 10/10/2025
+> “Aparecieron los resultados: 382.”
+
+Y después ya podemos ubicar el recuerdo de la mamá de Sara felicitándote.
+
+Esto es exactamente el tipo de detalle que ahora merece corrección porque **ya estamos intentando hacer el juego documentalmente preciso**.
+
+---
+
+# 🟡 9. Otra pequeña cosa: la foto del perrito mezcla dos recuerdos
+
+La foto dice:
+
+> “Cuando te invitó «Ven, siéntate aquí para ver el paso»…”
+
+Eso sí ocurrió.
+
+Pero la escena del perrito es otro momento dentro de ese día.
+
+Yo probablemente separaría:
+
+### Foto del perrito
+
+**HECHO:**
+
+> Katherin jugaba con el perrito.
+
+**PENSASTE:**
+
+> “Esta escena no se va a repetir exactamente así.”
+
+**HOY:**
+
+> “Por unos segundos no intenté interpretar nada.”
+
+Y dejaría:
+
+> “Ven, siéntate aquí para ver el paso”
+
+para **otra cápsula** o para la escena del ensayo.
+
+Así cada recuerdo respira.
+
+---
+
+# 🟢 10. El juego ahora tiene memoria persistente de verdad
+
+Aquí también se fueron al carajo XD.
+
+`36i-future-self.js` añade memoria temporal de la isla:
+
+- primera visita;
+- visitas posteriores;
+- tiempo transcurrido;
+- fechas especiales;
+- recuerdos del jugador;
+- interacción con el futuro.
+
+Y `36j-world-memories.js` agrega **recuerdos físicos en el mundo**.
+
+Hay tres pequeños objetos:
+
+- Steven
+- profesora
+- Sara/Golondrinas
+
+que el jugador puede encontrar.
+
+Eso está muy bien porque hace que la memoria deje de vivir únicamente en:
+
+> UI → texto → cinemática.
+
+Ahora también existe:
+
+> **mundo → objeto → interacción → recuerdo.**
+
+Eso es una evolución real del diseño.
+
+---
+
+# 🚂 11. El tren secreto está muy bien como secreto
+
+`36h-night-train.js` es una buena decisión precisamente porque:
+
+> “No forma parte de la historia.”
+
+No tiene misión.
+
+No tiene brújula.
+
+No tiene libreta.
+
+No intenta explicarte nada.
+
+Es simplemente:
+
+**“Encontraste algo raro.”**
+
+Eso ayuda a que BOIS.IO no se convierta en un simulador de terapia XD.
+
+Tiene momentos reflexivos, pero también tiene:
+
+> **UN TREN RANDOM DE MEDIANOCHE PORQUE SÍ.**
+
+Y honestamente eso le queda perfecto al juego.
+
+---
+
+# 📝 12. La libreta ahora es posiblemente el sistema narrativo central
+
+Esto me gustó muchísimo.
+
+La libreta cambia según el progreso:
+
+### Al principio
+
+> **No recuerdo**
+
+### Después
+
+> **Quiero recordar**
+
+### Katherin
+
+> **Intento entender a los demás**
+
+### Capítulo IV
+
+> **Recuerdo quién era**
+
+### V
+
+> **Entro en lo que sentía**
+
+### VI
+
+> **Observo las versiones de mí mismo**
+
+### VII
+
+> **Distingo hechos de interpretaciones**
+
+### Epílogo
+
+> **Dejo de buscar una respuesta**
+
+BRO.
+
+Eso es un **arco de personaje expresado mediante UI**.
+
+No necesitas explicárselo al jugador.
+
+La propia libreta demuestra que cambió.
+
+---
+
+# 🟠 13. Encontré un problema de mantenimiento: las versiones están desincronizadas
+
+Aquí hay una cosa curiosa:
+
+El juego dice:
+
+**v189**
+
+pero `18-poolrooms.js` dice:
+
+> **v194**
+
+y tiene:
+
+> `version:'v194'`
+
+Mientras que:
+
+- README → v189
+- index → v189
+- telemetría → v189
+- paquete → 1.89.0
+
+Esto no rompe nada.
+
+Pero para un proyecto que ya tiene **tantos módulos**, empieza a ser peligroso.
+
+Yo establecería:
+
+```text
+BOIS.IO
+VERSION = 1.90
+```
+
+y que todos los sistemas lean esa constante.
+
+Porque ahora mismo puedes terminar con:
+
+> BOIS.IO v189  
+> Poolrooms v194  
+> capítulo secreto vX  
+> telemetry v189  
+> etc.
+
+y dentro de tres meses nadie sabrá qué versión real está jugando XD.
+
+---
+
+# 🟡 14. El código empieza a necesitar una segunda auditoría de arquitectura
+
+Los tests están perfectos, pero hay una señal:
+
+Encontré aproximadamente:
+
+**118 `addEventListener()`**
+
+**20 `setInterval()`**
+
+**68 `setTimeout()`**
+
+y muchísimos hooks:
+
+`window.__bois...`
+
+Esto no es un problema inmediato.
+
+Pero el proyecto ya está entrando en la zona donde:
+
+> **añadir una característica puede ser fácil; recordar quién limpia esa característica puede ser difícil.**
+
+Especialmente porque ahora tenemos:
+
+- futuro;
+- recuerdos;
+- tren;
+- capítulos;
+- Katherin;
+- cámara;
+- Poolrooms;
+- telemetría;
+- mundo;
+- libreta.
+
+Yo empezaría a exigir una regla:
+
+### Cada sistema que cree un listener/timer/objeto dinámico debe tener su `dispose()`.
+
+No necesariamente hay que refactorizarlo todo ahora.
+
+Pero desde **la próxima feature**, sí.
+
+---
+
+# 🟢 15. Y hay una cosa que me encanta: el juego ya no es “Katherin.IO”
+
+Esto es quizá lo más importante de toda la auditoría.
+
+La versión anterior tenía un riesgo:
+
+> despertar → Katherin → recuerdos → Katherin → torres → Katherin → conclusión sobre Katherin.
+
+Ahora tenemos:
+
+**bus**
+
+**colegio**
+
+**matemáticas**
+
+**ICFES**
+
+**Steven**
+
+**Sara**
+
+**Valeria**
+
+**profesores**
+
+**mezcla**
+
+**computador**
+
+**perrito**
+
+**Tchaikovsky**
+
+**graderías**
+
+**torres**
+
+**Poolrooms**
+
+**futuro**
+
+**tren**
+
+**fotografías**
+
+**libreta**
+
+**Katherin**
+
+y finalmente:
+
+### tú.
+
+Eso cambia muchísimo la historia.
+
+---
+
+# 📊 Mi puntuación ahora
+
+| Área | Antes | Ahora |
+|---|---:|---:|
+| Técnica | 8.5 | **9.1** |
+| Estabilidad | 9.0 | **9.4** |
+| Personalización | 6.5 | **9.4** |
+| Coherencia narrativa | 7.5 | **9.0** |
+| Uso del diario | 5.5 | **9.5** |
+| Distinción hecho/interpretación | 5 | **9.3** |
+| Identidad propia | 8 | **9.5** |
+
+### ⭐ Global: **9.2/10**
+
+Y ojo: **no porque tenga más cosas**.
+
+Sino porque las cosas nuevas están empezando a formar un sistema coherente.
+
+---
+
+# 🚀 Lo que yo haría AHORA
+
+No añadiría otro capítulo.
+
+No añadiría otros 20 NPC.
+
+No añadiría otro sistema gráfico.
+
+Haría una **auditoría de continuidad v1.90**.
+
+Solo cuatro objetivos:
+
+### 1. 🔴 Corregir el 382
+Separar **10/08 ICFES** de **10/10 resultado**.
+
+### 2. 🐶 Separar temporalmente
+Perrito ≠ necesariamente “Qué miedo” en el mismo instante.
+
+### 3. 🧠 Auditar absolutamente todos los diálogos de Katherin
+Pregunta:
+
+> **“¿Esto realmente pudo saberlo Katherin?”**
+
+Si no, pasa a ser narración del protagonista.
+
+### 4. 🏷️ Unificar versión
+Dejar de tener `v189` afuera y `v194` dentro.
+
+---
+
+Y después de eso...
+
+**yo congelaría temporalmente la historia.**
+
+Porque sinceramente, bro:
+
+Ya llegamos a un punto donde seguir agregando cosas puede empezar a diluirla.
+
+Ahora toca hacer algo más difícil:
+
+> **quitar lo que sobra y hacer que cada recuerdo importante diga exactamente lo que tiene que decir.**
+
+Ahí es donde BOIS.IO puede pasar de ser un proyecto enorme que has ido construyendo durante meses a sentirse como **una obra completa con una identidad propia**.

@@ -87,7 +87,7 @@ function sbxFinishPending() {
   if (p.first) {
     storyFlag('swanbox', 1);
     lines = [
-      { t: 'Es una melodía que has oído antes. En un ensayo, quizás.' }, { pause: 1800 },
+      { t: 'Durante aquel ensayo del 29 de octubre sonó Tchaikovsky; en otro momento de la tarde Katherin jugaba con el perrito.' }, { pause: 2200 },
       { who: 'Katherin', t: 'Qué miedo.' }, { pause: 1400 },
       { who: 'Tú', t: '¿La música?' }, { pause: 1200 },
       { who: 'Katherin', t: 'Es de los cisnes. Suena bonita… y a la vez no.' }, { pause: 2000 },
@@ -195,21 +195,43 @@ function __swanBoxTick() {
   }
 }
 window.__boisSwanBoxTick = __swanBoxTick;
+let __sbxIv = 0;
 try {
-  if (!window.__boisMainLoopUnified) setInterval(__swanBoxTick, 120);
+  if (!window.__boisMainLoopUnified) __sbxIv = setInterval(__swanBoxTick, 120);
 } catch (e) {
   console.warn('Caja de música:', e);
 }
 
-document.addEventListener('visibilitychange', () => {
+const __sbxOnVis = () => {
   if (document.hidden) __swanBoxPause();
-});
+};
+document.addEventListener('visibilitychange', __sbxOnVis);
 
-addEventListener('keydown', (e) => {
+const __sbxOnKd = (e) => {
   if (e.code !== 'KeyB' || e.repeat || !S.on || CIN.on || (typeof PR !== 'undefined' && PR.on) || (window.__boisCh6 && window.__boisCh6.on) || (typeof CAR !== 'undefined' && CAR.on)) return;
   try {
     if (interactSwanBox()) e.preventDefault();
   } catch (err) {
     if (typeof __bw === 'function') __bw('30e-swanbox#3', err);
   }
-});
+};
+addEventListener('keydown', __sbxOnKd);
+
+window.__boisSwanBoxDispose = function () {
+  if (__sbxIv && typeof clearInterval === 'function') { clearInterval(__sbxIv); __sbxIv = 0; }
+  if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', __sbxOnVis);
+  if (typeof removeEventListener === 'function') removeEventListener('keydown', __sbxOnKd);
+  __swanBoxPause();
+  sbx.pending = null;
+  sbx.playing = false;
+  if (slAudio) { try { slAudio.src = ''; } catch (_) {} slAudio = null; }
+  if (sbx.box) {
+    if (typeof scene !== 'undefined' && scene && scene.remove) scene.remove(sbx.box);
+    sbx.box.traverse((o) => {
+      if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+      if (o.material && o.material.dispose) o.material.dispose();
+    });
+    sbx.box = null;
+  }
+};
+if (typeof window.__boisRegisterDisposable === 'function') window.__boisRegisterDisposable(window.__boisSwanBoxDispose);

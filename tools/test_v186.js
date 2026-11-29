@@ -15,5 +15,5 @@ ok(!/window\.__prInit/.test(pool),'sin medusas en los Poolrooms');
 ok(/window\.__boisCh5Preload/.test(pool),'precarga contenido del capítulo V');
 ok(/window\.__boisCh5Preload=/.test(c5),'capítulo V expone hook de precarga');
 ok(/warmup\(\)/.test(pool),'preload ejecuta warmup antes de ready');
-ok(/v1[89]\d/.test(pool)&&/BOIS\.IO v18\d/.test(html),'proyecto etiquetado con una versión v18x/v19x');
+ok(/v1[89]\d/.test(pool)&&/BOIS\.IO v1[89]\d/.test(html),'proyecto etiquetado con una versión v18x/v19x');
 console.log('\n'+n+' comprobaciones de v186 superadas.');

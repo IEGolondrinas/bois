@@ -8,6 +8,7 @@ const msgBox=document.createElement('div');msgBox.id='storyPrompt';msgBox.style.
 function start(){
   auInit();if(AU.ctx&&AU.ctx.resume)AU.ctx.resume();
   $('ov').style.display='none';
+  window.__boisMenuLake?.exit?.();
   // v69: primero despertar visual; después comienza el diálogo narrativo.
   if(window.__boisFreshStartPending){
     window.__boisFreshStartPending=false;
@@ -111,7 +112,7 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement&&S.on&&
 document.addEventListener('mousedown',e=>{const cf=window.__boisCamFinder;if(!cf||!cf.on||!S.on||CIN.on||window.__boisGuideOverlayOpen)return;if(e.button===0&&document.pointerLockElement){e.preventDefault();shot=true;shotDl=e.shiftKey}else if(e.button===2){e.preventDefault();window.__boisCamFinderClose?.()}});
 document.addEventListener('contextmenu',e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!CIN.on)e.preventDefault()});
 document.addEventListener('wheel',e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen){window.__boisCamFinderZoom?.(e.deltaY<0?1:-1)}},{passive:true});
-document.addEventListener('pointerlockchange',()=>{if(window.__boisGuideIgnoreNextUnlock&&!document.pointerLockElement){window.__boisGuideIgnoreNextUnlock=false;return}if(!touch&&S.on&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen){window.__boisCamFinderClose?.();for(const k in keys)keys[k]=0;jumpQ=false;S.on=false;$('go').textContent='Continuar';$('go').disabled=false;$('ov').style.display='flex'}});
+document.addEventListener('pointerlockchange',()=>{if(window.__boisGuideIgnoreNextUnlock&&!document.pointerLockElement){window.__boisGuideIgnoreNextUnlock=false;return}if(!touch&&S.on&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen){window.__boisCamFinderClose?.();for(const k in keys)keys[k]=0;jumpQ=false;S.on=false;$('go').textContent='Continuar';$('go').disabled=false;$('ov').style.display='flex';window.__boisMenuLake?.enter?.()}});
 $('go').onclick=beginFromMenu;$('c').addEventListener('click',()=>{if(S.on&&!touch&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen&&!(typeof CIN!=='undefined'&&CIN.on))$('c').requestPointerLock?.()});
 if(touch){$('tb').style.display='flex';$('bj').onclick=()=>jumpQ=true;$('be').onclick=()=>{for(const t of['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'KeyE',key:'e',bubbles:true}))};
  const handbrakeButton=$('bh');

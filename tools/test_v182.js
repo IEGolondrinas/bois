@@ -19,7 +19,7 @@ function load(ls,over){
 
 // ---------- 1) carga y estructura
 let ls={};let g=load(ls),T=g.window.BOIS_TELEMETRY;
-ok(!!T&&T.ver==='v189','el módulo se carga y expone window.BOIS_TELEMETRY');
+ok(!!T&&T.ver==='v190','el módulo se carga y expone window.BOIS_TELEMETRY');
 ok(T.on===true,'la telemetría arranca activa por defecto');
 ok(g.console.warn.__tel&&g.console.error.__tel,'console.warn y console.error quedan observados');
 

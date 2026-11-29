@@ -1,7 +1,9 @@
 /* BOIS.IO · 01-core-renderer.js — Núcleo: helper $, arranque/errores, decodificador, renderer WebGL
    (líneas 391–426 de BOIS_IO_v119_Optimizado.html) */
-// v189: herramientas de desarrollo (F3/F4/F5/G, F8, F9/F10 y botón TEL) solo para quien las pida: añade ?dev a la URL
-// o ejecuta localStorage.setItem('bois_dev','1') en la consola (y 'bois_dev' = '0' para quitarlas). Los jugadores no las ven.
+// v190: versión unificada del proyecto y herramientas de desarrollo (F3/F4/F5/G, F8, F9/F10 y botón TEL) con ?dev
+// o ejecutando localStorage.setItem('bois_dev','1') en la consola (y 'bois_dev' = '0' para quitarlas). Los jugadores no las ven.
+window.BOIS_VERSION='v190';
+window.BOIS_SEMVER='1.90.0';
 window.BOIS_DEV=(function(){try{return /[?&]dev(=1|=true)?(&|$)/.test(location.search)||localStorage.getItem('bois_dev')==='1'}catch(e){return false}})();
 if(window.BOIS_DEV)document.documentElement.classList.add('bois-dev');
 // v169: aviso único por sitio para errores antes silenciados (catch vacíos). Solo consola; no cambia el flujo del juego.
@@ -248,4 +250,14 @@ if(typeof THREE!=='undefined'&&THREE.Frustum&&THREE.Frustum.prototype&&!THREE.Fr
  };
  THREE.Frustum.prototype.__boisInstPatched=true;
 }
+window.__boisDisposables=window.__boisDisposables||[];
+window.__boisRegisterDisposable=function(fn){
+ if(typeof fn==='function'&&window.__boisDisposables.indexOf(fn)===-1)window.__boisDisposables.push(fn);
+ return fn;
+};
+window.__boisDisposeAll=function(){
+ const list=window.__boisDisposables.slice();
+ for(let i=0;i<list.length;i++){try{list[i]()}catch(e){typeof __bw==='function'&&__bw('dispose#'+i,e)}}
+};
+window.addEventListener('pagehide',e=>{if(!e.persisted)window.__boisDisposeAll()});
 

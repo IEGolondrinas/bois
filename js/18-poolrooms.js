@@ -1,5 +1,5 @@
 /* BOIS.IO · 18-poolrooms.js — Poolrooms Remastered (Nivel 37 · Laberinto de Checkpoints)
-   Versión v194 · Laberinto prediseñado de 7×7 salas (126×126 m) hacia el santuario de las 5 Palabras:
+   Versión v190 · Laberinto prediseñado de 7×7 salas (126×126 m) hacia el santuario de las 5 Palabras:
    luces fluorescentes progresivas que funcionan como checkpoints luminosos etapa por etapa,
    atrio de llegada, pasillos estrechos con arcos, piscinas romanas escalonadas, columnata inundada,
    cúpula de reflejo celeste y santuario cálido final. Sin animales ni colisiones rotas.
@@ -60,7 +60,7 @@ const PR=(()=>{
  };
 
  const P={on:false,D:6.5,ret:[0,0],retYaw:0,scene:null,built:false,loadState:'idle',loadPromise:null,chunks:[],pillars:null};
- const loadLog=window.__boisPoolroomsLoad=window.__boisPoolroomsLoad||{version:'v194',state:'idle',stages:[],started:0,ended:0,totalMs:0,error:null};
+ const loadLog=window.__boisPoolroomsLoad=window.__boisPoolroomsLoad||{version:(typeof window!=='undefined'&&window.BOIS_VERSION)||'v190',state:'idle',stages:[],started:0,ended:0,totalMs:0,error:null};
  const loadMark=(name,ms,extra)=>{const e={name,ms:+ms.toFixed(2)};if(extra&&typeof extra==='object')Object.assign(e,extra);loadLog.stages.push(e);return e};
 
  // ---------- Texturas procedurales cargadas desde 18a-poolrooms-tex.js (window.__boisPoolTex)

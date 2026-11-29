@@ -210,11 +210,16 @@
   }
  }
 
- // Parallax suave en capas con data-depth (respeta reducción de movimiento)
+ // Parallax suave hacia la escena 3D del lago (y respaldo SVG si existiera en tests)
  const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
  const layers=svg&&!reduceMotion?[...svg.querySelectorAll('[data-depth]')].map(g=>({g,d:+g.getAttribute('data-depth')||0})):[];
  let tx=0,ty=0,cx=0,cy=0,raf=0;
  const visible=()=>ov.style.display!=='none'&&!document.hidden;
+ const pushParallax=()=>{
+  if(window.__boisMenuLake&&typeof window.__boisMenuLake.setParallax==='function'){
+   window.__boisMenuLake.setParallax(reduceMotion?0:tx,reduceMotion?0:ty);
+  }
+ };
  const step=()=>{
   raf=0;
   if(!visible()||!layers.length)return;
@@ -222,21 +227,23 @@
   for(const l of layers)l.g.style.transform='translate('+(-cx*l.d).toFixed(2)+'px,'+(-cy*l.d*.5).toFixed(2)+'px)';
   if(Math.abs(tx-cx)>.002||Math.abs(ty-cy)>.002)raf=requestAnimationFrame(step);
  };
- const kick=()=>{if(!raf&&visible()&&layers.length)raf=requestAnimationFrame(step)};
- if(layers.length){
-  window.addEventListener('pointermove',e=>{
-   if(!visible())return;
-   tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2;kick();
-  },{passive:true});
-  window.addEventListener('deviceorientation',e=>{
-   if(!visible()||e.gamma==null)return;
-   tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-1,Math.min(1,(e.beta-45)/30));kick();
-  },{passive:true});
- }
+ const kick=()=>{
+  pushParallax();
+  if(!raf&&visible()&&layers.length)raf=requestAnimationFrame(step);
+ };
+ window.addEventListener('pointermove',e=>{
+  if(!visible())return;
+  tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2;kick();
+ },{passive:true});
+ window.addEventListener('deviceorientation',e=>{
+  if(!visible()||e.gamma==null)return;
+  tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-1,Math.min(1,(e.beta-45)/30));kick();
+ },{passive:true});
  if(typeof MutationObserver==='function'){
   new MutationObserver(()=>{
    if(visible()){
     syncMenuMeta();
+    window.__boisMenuLake?.enter?.();
     kick();
    }
   }).observe(ov,{attributes:true,attributeFilter:['style','class']});

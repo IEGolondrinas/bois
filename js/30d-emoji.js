@@ -52,7 +52,8 @@ ejGrid.addEventListener('click',e=>{
 });
 ejEl.querySelector('#ejGive').onclick=()=>{if(ej.ans>=0){const c=ejGrid.children[ej.ans];if(c)c.style.background='rgba(240,200,90,.5)';ejTop.textContent='Era este. Cierra y vuelve a intentarlo cuando quieras.';ej.ans=-1}};
 ejEl.querySelector('#ejClose').onclick=ejHide;
-document.addEventListener('keydown',e=>{if(ej.open&&e.code==='Escape'){e.preventDefault();e.stopPropagation();ejHide()}});
+const __ejOnKey = e=>{if(ej.open&&e.code==='Escape'){e.preventDefault();e.stopPropagation();ejHide()}};
+document.addEventListener('keydown',__ejOnKey);
 function ejBuild(){
   if(ej.board||typeof PR==='undefined'||!PR.geo||!PR.scene)return;
   const g=PR.geo,c=(g.rooms&&g.rooms.emoji)?g.rooms.emoji:(g.N<=7?{i:4,j:2}:{i:5,j:4}),sc_c=(g.N/2|0);let x=g.O+c.i*g.CW+g.CW/2,z=g.O+c.j*g.CW+g.CW/2;
@@ -80,4 +81,19 @@ let ejNear=false;
 function __emojiTick(){try{if(document.hidden||ej.open)return;if(!ej.board&&PR.on)ejBuild();const b=ej.board;if(!b||!PR.on||!S.on||CIN.on||window.__boisGuideOverlayOpen){ejNear=false;return}
   const d=Math.hypot(S.x-b.x,S.z-b.z)<3;if(d&&!ejNear)showMsg('Un tablero de emojis · E: observar');ejNear=d}catch(e){typeof __bw==='function'&&__bw('30d-emoji#1',e)}}
 window.__boisEmojiTick=__emojiTick;
-try{if(!window.__boisMainLoopUnified)setInterval(__emojiTick,400)}catch(e){console.warn('Emoji:',e)}
+let __ejIv=0;
+try{if(!window.__boisMainLoopUnified)__ejIv=setInterval(__emojiTick,400)}catch(e){console.warn('Emoji:',e)}
+window.__boisEmojiDispose=()=>{
+  if(__ejIv&&typeof clearInterval==='function'){clearInterval(__ejIv);__ejIv=0}
+  if(ej.winTimer&&typeof clearTimeout==='function'){clearTimeout(ej.winTimer);ej.winTimer=0}
+  if(typeof document!=='undefined'&&typeof document.removeEventListener==='function')document.removeEventListener('keydown',__ejOnKey);
+  ej.open=false;window.__boisEmojiOpen=false;
+  if(ejEl&&typeof ejEl.remove==='function')ejEl.remove();
+  if(ej.tx&&ej.tx.dispose){ej.tx.dispose();ej.tx=null}
+  if(ej.board&&ej.board.grp){
+    if(typeof PR!=='undefined'&&PR.scene&&PR.scene.remove)PR.scene.remove(ej.board.grp);
+    if(typeof ej.board.grp.traverse==='function')ej.board.grp.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});
+    ej.board=null;
+  }
+};
+if(typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisEmojiDispose);

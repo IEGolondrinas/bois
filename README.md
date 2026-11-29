@@ -1,4 +1,4 @@
-# BOIS.IO · Lago de los Cisnes (v189)
+# BOIS.IO · Lago de los Cisnes (v190)
 
 Juego narrativo de exploración en 3D que corre en el navegador (three.js r128, sin dependencias externas).
 

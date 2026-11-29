@@ -23,7 +23,7 @@ const CH4_FRAGMENTS = [
     loc: [11.7, 10.0],
     r: 2.9,
     lines: [
-      { layer: 'hecho', stamp: '10 / 08 / 2025 · CARTELERA Y ENSAYOS', t: 'La cartelera del colegio marcaba 382. Semanas después, al llegar con tu mochila, la mamá de Sara todavía recordaba ese número para felicitarte.' },
+      { layer: 'hecho', stamp: '10 / 08 → 10 / 10 / 2025 · ICFES Y RESULTADO', t: 'El 10 de agosto presentaste el ICFES. Dos meses después, el 10 de octubre de 2025, la cartelera del colegio marcó 382; y el 29 de octubre, al llegar con tu mochila a Golondrinas, la mamá de Sara todavía recordaba ese número para felicitarte.' },
       { layer: 'pensaste', t: 'Creías que tu lugar entre los demás se sostenía únicamente mientras siguieras sacando puntajes altos.' },
       { layer: 'hoy', t: 'El 382 fue fruto de tu esfuerzo, pero la gente se alegraba por ti mucho antes de revisar ninguna lista.' }
     ]

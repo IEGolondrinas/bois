@@ -87,15 +87,17 @@ function buildGlasses() {
   };
   window.__boisGlassesAnim = anim;
   if (!window.__boisMainLoopUnified) {
-    const _glAnimId = setInterval(() => {
+    _glAnimIv = setInterval(() => {
       if (typeof STORY !== 'undefined' && STORY.flags && (STORY.flags.glasses || STORY.flags.metKatherin)) {
-        clearInterval(_glAnimId);
+        clearInterval(_glAnimIv);
+        _glAnimIv = 0;
         return;
       }
       anim(0.033);
     }, 33);
   }
 }
+let _glAnimIv = 0, _glTickIv = 0;
 
 function glassesDist() {
   const g = window.__glasses;
@@ -204,7 +206,22 @@ function __glassesTick() {
 window.__boisGlassesTick = __glassesTick;
 try {
   buildGlasses();
-  if (!window.__boisMainLoopUnified) setInterval(__glassesTick, 120);
+  if (!window.__boisMainLoopUnified) _glTickIv = setInterval(__glassesTick, 120);
 } catch (e) {
   console.warn('Gafas:', e);
 }
+window.__boisGlassesDispose = function () {
+  if (_glAnimIv && typeof clearInterval === 'function') { clearInterval(_glAnimIv); _glAnimIv = 0; }
+  if (_glTickIv && typeof clearInterval === 'function') { clearInterval(_glTickIv); _glTickIv = 0; }
+  if (typeof window.__boisSetCanvasFilter === 'function') window.__boisSetCanvasFilter('gl', '');
+  const g = window.__glasses;
+  if (g) {
+    if (typeof scene !== 'undefined' && scene && scene.remove) scene.remove(g);
+    g.traverse((o) => {
+      if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+      if (o.material && o.material.dispose) o.material.dispose();
+    });
+    window.__glasses = null;
+  }
+};
+if (typeof window.__boisRegisterDisposable === 'function') window.__boisRegisterDisposable(window.__boisGlassesDispose);

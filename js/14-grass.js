@@ -45,8 +45,9 @@ const gSph=new THREE.Sphere();
    v132: grass() NO se llamaba desde el bucle principal (solo quedaba el comentario "grass static"): las matas 3D no se dibujaban.
    Se reactiva, ahora con culling por celda (frustum + radio de desvanecido) para dibujar solo ~la mitad de las 25 celdas. */
 function grass(dt,tt){GU.t.value=tt;GU.w.value=.7+(WX.st.rain||0)*1.6+(WX.st.sc||0)*1.1;const au=WX.st.aut||0;gMat.color.setRGB(1+.5*au,1-.12*au,1-.5*au);
- if(AP.lock||uw||PR.on||S.y-Math.max(hAt(S.x,S.z),WL)>28||qi===0){if(gVis){for(const p of gPool)p.m.visible=false;gVis=false;gcx=1e9}return}
- const cx=Math.floor(S.x/CSZ),cz=Math.floor(S.z/CSZ),ca=AP.cr||[],lc=ca[ca.length-1];
+ const gx=(typeof S!=='undefined'&&S.on)?S.x:cam.position.x,gy=(typeof S!=='undefined'&&S.on)?S.y:cam.position.y,gz=(typeof S!=='undefined'&&S.on)?S.z:cam.position.z;
+ if(AP.lock||uw||PR.on||gy-Math.max(hAt(gx,gz),WL)>28||qi===0){if(gVis){for(const p of gPool)p.m.visible=false;gVis=false;gcx=1e9}return}
+ const cx=Math.floor(gx/CSZ),cz=Math.floor(gz/CSZ),ca=AP.cr||[],lc=ca[ca.length-1];
  if(!(gVis&&cx===gcx&&cz===gcz&&lc===gLc)){
   const force=lc!==gLc;gLc=lc;gcx=cx;gcz=cz;gVis=true;const have=new Set(),free=[];
   for(const p of gPool){if(p.k!==null&&(force||Math.abs(p.ax-cx)>GR||Math.abs(p.az-cz)>GR))p.k=null;if(p.k===null)free.push(p);else have.add(p.k)}

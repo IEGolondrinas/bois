@@ -13,6 +13,9 @@ if(window.__boisBootFailed){
  window.__boisStopFrameLoop=true;
 }else{
  try{
+  if((typeof S==='undefined'||!S.on)&&!(typeof CIN!=='undefined'&&CIN.on)&&(typeof PR==='undefined'||!PR.on)&&!(window.__boisCh6&&window.__boisCh6.on)){
+   window.__boisMenuLake?.enter?.();
+  }
   frame();
   if(!window.__boisBootFailed){
    window.__boisBootReady=true;
@@ -36,6 +39,7 @@ if(window.__boisBootFailed){
        R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(prev);rt.dispose();
       }
       cam.position.copy(sp);cam.rotation.set(sr.x,sr.y,sr.z);cam.updateMatrixWorld();
+      idleRendered=false;
      }
     }catch(_w){}
     if(!window.__boisBootFailed){
