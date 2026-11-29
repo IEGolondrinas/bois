@@ -108,4 +108,8 @@ test('Menu markup and CSS separate primary CTA from editorial borderless links a
   const css = read('css/main.css');
   assert.match(css, /\.mNav button\.mLink\s*\{[\s\S]*background:\s*transparent;/);
   assert.match(css, /\.storyChapter\.locked/);
+
+  assert.match(html, /<img id="menuScene" src="public\/assets\/menu-bg\.jpg"/);
+  assert.equal(/<svg id="menuScene"/.test(html), false, 'SVG menuScene should be replaced by 2D key-art image');
+  assert.equal(fs.existsSync(path.join(ROOT, 'public/assets/menu-bg.jpg')), true, '2D menu background asset must exist');
 });

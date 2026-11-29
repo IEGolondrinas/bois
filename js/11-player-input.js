@@ -7,6 +7,7 @@ const keys={};const jv={x:0,y:0};let jumpQ=false;
 const msgBox=document.createElement('div');msgBox.id='storyPrompt';msgBox.style.cssText='position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:6;max-width:min(90vw,560px);padding:9px 16px;border:1px solid rgba(235,230,215,.18);background:rgba(12,16,20,.82);color:#f1eee6;border-radius:3px;text-align:center;font:13px/1.45 Georgia,serif;letter-spacing:.3px;text-shadow:0 1px 5px #000;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s';document.body.appendChild(msgBox);let msgT=0,msg='';function showMsg(m){msg=m;msgBox.textContent=m;msgT=2.8;msgBox.style.opacity='1';msgBox.style.transform='translate(-50%,0)'}
 function start(){
   auInit();if(AU.ctx&&AU.ctx.resume)AU.ctx.resume();
+  window.__boisHasStartedGame=true;
   $('ov').style.display='none';
   window.__boisMenuLake?.exit?.();
   // v69: primero despertar visual; después comienza el diálogo narrativo.

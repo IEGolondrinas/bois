@@ -343,10 +343,10 @@ test('Shinkai glare throttles sun occlusion, main loop stabilizes DPR and isolat
   assert.match(trnSrc, /window\.__boisCh6\s*&&\s*window\.__boisCh6\.on/);
 });
 
-test('Telemetry speedrun optimizations: beach warmup, aimed Ch4 warmup, tighter tree bounds, chunked Ch6 4-view warmup', () => {
+test('Menu skips 3D warmup/render before start while keeping aimed Ch4 warmup, tighter tree bounds, chunked Ch6 4-view warmup', () => {
   const bootSrc = read('js/37-boot.js');
-  assert.match(bootSrc, /WebGLRenderTarget\(16,\s*16/);
-  assert.match(bootSrc, /R\.compile\(scene,\s*cam\)/);
+  assert.equal(/WebGLRenderTarget\(16,\s*16/.test(bootSrc), false, 'boot must not run 3D beach WebGLRenderTarget warmup');
+  assert.equal(/R\.compile\(scene,\s*cam\)/.test(bootSrc), false, 'boot must not compile 3D beach scene on the menu');
 
   const ch4Src = read('js/31-chapter4.js');
   assert.match(ch4Src, /function warmupCh4Gpu/);
@@ -354,6 +354,7 @@ test('Telemetry speedrun optimizations: beach warmup, aimed Ch4 warmup, tighter 
   assert.match(ch4Src, /R\.compile\?\.\(g,\s*cam\)/);
 
   const loopSrc = read('js/21-main-loop-config.js');
+  assert.match(loopSrc, /!idleRendered\s*&&\s*window\.__boisHasStartedGame/);
   assert.match(loopSrc, /tdLim\s*=\s*\(QS\[qi\]\.td\s*\+\s*30\)\s*\*\*\s*2/);
   assert.match(loopSrc, /shLim\s*=\s*R\.shadowMap\.enabled\s*\?\s*22500\s*:\s*0/);
 

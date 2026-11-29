@@ -11,7 +11,7 @@ Uso:  python3 tools/build.py [salida.html]      (por defecto dist/BOIS_IO.html)
                           (con respaldo a jsDelivr y aviso en pantalla, ver index.html) y se avisa por consola
 - otros http(s)        -> se dejan como están
 """
-import re, sys, os
+import base64, mimetypes, re, sys, os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'dist','BOIS_IO.html')
 rd=lambda p: open(os.path.join(ROOT,p),encoding='utf-8').read()
@@ -66,6 +66,21 @@ def minify_js(src):
 html=rd('index.html')
 
 html=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>\n'+rd(m.group(1)).rstrip('\n')+'\n</style>',html)
+
+def inline_img(m):
+    prefix, src, suffix = m.group(1), m.group(2), m.group(3)
+    if src.startswith(('http://','https://','data:')):
+        return m.group(0)
+    p = os.path.join(ROOT, src)
+    if not os.path.isfile(p):
+        return m.group(0)
+    mime, _ = mimetypes.guess_type(p)
+    if not mime:
+        mime = 'application/octet-stream'
+    b64 = base64.b64encode(open(p, 'rb').read()).decode('ascii')
+    return f'{prefix}data:{mime};base64,{b64}{suffix}'
+
+html=re.sub(r'(<img\b[^>]*\bsrc=")([^"]+)(")', inline_img, html)
 
 merged=[]; placed=[False]; THREE_INLINE=[False]
 def script(m):
