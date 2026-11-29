@@ -7,7 +7,8 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -c server.js && node tools/test_v190.js",
-    "lint": "node -c server.js"
+    "lint": "node -c server.js",
+    "dist": "python3 tools/build.py && python3 tools/verify.py"
   },
   "dependencies": {
     "express": "^4.21.2"

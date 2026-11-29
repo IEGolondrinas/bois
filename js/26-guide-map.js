@@ -96,16 +96,18 @@ function bgRenderJournal(){const el=document.getElementById('bgJournalBody');if(
 }
 // ═══ v133 · Mapa remasterizado: terreno real (relieve, lago, mar, playas, senderos, construcciones), niebla de exploración,
 // nombres de lugares, flecha del jugador con su orientación, rosa de los vientos y escala. ═══
-const BGM={base:null,W:400,exp:new Uint8Array(2500),dirty:false,last:0,seeded:false,fog:null,fogImg:null,fogDirty:true};
+const BGM={base:null,W:400,exp:new Uint8Array(2500),dirty:false,last:0,seeded:false,fog:null,fogImg:null,fogDirty:true,baseTimer:0,baseIdleId:0,disposed:false};
 (function scheduleMapBase(delay){
  const run=()=>{
-  if(BGM.base)return;
+  BGM.baseIdleId=0;
+  if(BGM.base||BGM.disposed)return;
   if(document.hidden||(typeof CIN!=='undefined'&&CIN.on)||window.__boisWakeLock){scheduleMapBase(3500);return}
   try{BGM.base=bgBuildBase()}catch(e){}
  };
- setTimeout(()=>{
-  if(BGM.base)return;
-  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:3000});
+ BGM.baseTimer=setTimeout(()=>{
+  BGM.baseTimer=0;
+  if(BGM.base||BGM.disposed)return;
+  if(typeof requestIdleCallback==='function')BGM.baseIdleId=requestIdleCallback(run,{timeout:3000});
   else run();
  },delay);
 })(5500);
@@ -319,14 +321,36 @@ function bgSavePoint(){
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)finish(b.dataset.ok==='1')});
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter'){e.preventDefault();finish(true)}else if(e.code==='Escape'){e.preventDefault();finish(false)}});
 }
-document.getElementById('bgSavePoint').addEventListener('click',bgSavePoint);
-document.getElementById('bgShowPhotos').addEventListener('click',()=>{BOIS_GUIDE.showPhotoCoords=!BOIS_GUIDE.showPhotoCoords;document.getElementById('bgShowPhotos').textContent=BOIS_GUIDE.showPhotoCoords?'OCULTAR FOTOS · F5':'VER FOTOS · F5';bgDrawMap()});
-document.getElementById('bgCallCar')?.addEventListener('click',()=>{if(typeof window.__boisSummonCarNearPlayer==='function'&&window.__boisSummonCarNearPlayer()){bgDrawMap();bgClose('map')}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-close],[data-open]');if(!b)return;if(b.dataset.close)bgClose(b.dataset.close);if(b.dataset.open){bgJournal.classList.remove('open');BOIS_GUIDE.journal=false;if(b.dataset.open==='journal')bgOpen('journal');else{bgMap.classList.remove('open');BOIS_GUIDE.map=false;bgOpen(b.dataset.open)}}});
-document.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='F3'&&window.BOIS_DEV!==false){e.preventDefault();BOIS_GUIDE.dev=!BOIS_GUIDE.dev;bgDev.classList.toggle('on',BOIS_GUIDE.dev);if(BOIS_GUIDE.dev)showMsg('Herramientas privadas activadas · G activa el vuelo');else{if(S.fly){S.fly=false;S.vy=0}showMsg('Herramientas privadas ocultas')}}
+const __bgOnSavePoint=bgSavePoint;
+const __bgOnShowPhotos=()=>{BOIS_GUIDE.showPhotoCoords=!BOIS_GUIDE.showPhotoCoords;document.getElementById('bgShowPhotos').textContent=BOIS_GUIDE.showPhotoCoords?'OCULTAR FOTOS · F5':'VER FOTOS · F5';bgDrawMap()};
+const __bgOnCallCar=()=>{if(typeof window.__boisSummonCarNearPlayer==='function'&&window.__boisSummonCarNearPlayer()){bgDrawMap();bgClose('map')}};
+const __bgOnDocClick=e=>{const b=e.target.closest('[data-close],[data-open]');if(!b)return;if(b.dataset.close)bgClose(b.dataset.close);if(b.dataset.open){bgJournal.classList.remove('open');BOIS_GUIDE.journal=false;if(b.dataset.open==='journal')bgOpen('journal');else{bgMap.classList.remove('open');BOIS_GUIDE.map=false;bgOpen(b.dataset.open)}}};
+const __bgOnDocKeydown=e=>{if(e.repeat)return;if(e.code==='F3'&&window.BOIS_DEV!==false){e.preventDefault();BOIS_GUIDE.dev=!BOIS_GUIDE.dev;bgDev.classList.toggle('on',BOIS_GUIDE.dev);if(BOIS_GUIDE.dev)showMsg('Herramientas privadas activadas · G activa el vuelo');else{if(S.fly){S.fly=false;S.vy=0}showMsg('Herramientas privadas ocultas')}}
  if(e.code==='F4'&&BOIS_GUIDE.dev){e.preventDefault();bgSavePoint()}
  if(e.code==='F5'&&BOIS_GUIDE.dev){e.preventDefault();BOIS_GUIDE.showPhotoCoords=!BOIS_GUIDE.showPhotoCoords;document.getElementById('bgShowPhotos').textContent=BOIS_GUIDE.showPhotoCoords?'OCULTAR FOTOS · F5':'VER FOTOS · F5';bgDrawMap()}
  if(!S.on||CIN.on)return;if(e.code==='KeyG'&&BOIS_GUIDE.dev&&!PR.on&&!(window.__boisCh6&&window.__boisCh6.on)){e.preventDefault();S.fly=!S.fly;S.sw=false;S.vy=0;showMsg(S.fly?'✈ Vuelo de desarrollador activado · Espacio sube · C baja':'Vuelo de desarrollador desactivado')}if(e.code==='KeyO'){e.preventDefault();WX.season()}if(e.code==='KeyH'){e.preventDefault();todCycle()}if(e.code==='KeyJ'){e.preventDefault();if(BOIS_GUIDE.journal)bgClose('journal');else bgOpen('journal')}
  if(e.code==='KeyM'){e.preventDefault();if(BOIS_GUIDE.map)bgClose('map');else bgOpen('map')}
- if(e.code==='Escape'){if(BOIS_GUIDE.journal)bgClose('journal');if(BOIS_GUIDE.map)bgClose('map')}});
+ if(e.code==='Escape'){if(BOIS_GUIDE.journal)bgClose('journal');if(BOIS_GUIDE.map)bgClose('map')}};
+document.getElementById('bgSavePoint')?.addEventListener('click',__bgOnSavePoint);
+document.getElementById('bgShowPhotos')?.addEventListener('click',__bgOnShowPhotos);
+document.getElementById('bgCallCar')?.addEventListener('click',__bgOnCallCar);
+document.addEventListener('click',__bgOnDocClick);
+document.addEventListener('keydown',__bgOnDocKeydown);
+window.__boisGuideDispose=function(){
+ BGM.disposed=true;
+ if(BGM.baseTimer&&typeof clearTimeout==='function'){clearTimeout(BGM.baseTimer);BGM.baseTimer=0}
+ if(BGM.baseIdleId&&typeof cancelIdleCallback==='function'){cancelIdleCallback(BGM.baseIdleId);BGM.baseIdleId=0}
+ bgCloseSilently();
+ try{bgFlushExplored()}catch(_){}
+ try{
+  document.removeEventListener?.('click',__bgOnDocClick);
+  document.removeEventListener?.('keydown',__bgOnDocKeydown);
+  document.getElementById('bgSavePoint')?.removeEventListener?.('click',__bgOnSavePoint);
+  document.getElementById('bgShowPhotos')?.removeEventListener?.('click',__bgOnShowPhotos);
+  document.getElementById('bgCallCar')?.removeEventListener?.('click',__bgOnCallCar);
+ }catch(_){}
+ bgHud.remove?.();bgCompass.remove?.();bgMinimap.remove?.();bgJournal.remove?.();bgMap.remove?.();bgDev.remove?.();
+ guideStyle.remove?.();compassStyle.remove?.();bgPhotoStyle.remove?.();
+};
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisGuideDispose);
 

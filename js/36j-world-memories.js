@@ -15,12 +15,12 @@
       basePos: () => [-17.5, 402.5],
       lines: [
         { pause: 450 },
-        { layer: 'hecho', stamp: 'DÉCIMO · LAS GRADERÍAS', t: 'Steven se sentaba contigo en las graderías a comentar gameplays y detalles de juegos que casi nadie seguía con tanta paciencia.' },
-        { pause: 2400 },
-        { layer: 'pensaste', t: 'En esos ratos no sentías la obligación de sonar brillante ni de anticipar qué pensaban los demás.' },
+        { layer: 'hecho', stamp: 'DÉCIMO · LAS GRADERÍAS', t: 'La gorra y el termo junto al cemento: tardes comentando gameplays con Steven.' },
         { pause: 2300 },
-        { layer: 'hoy', t: 'Esas tardes tranquilas fueron tu verdadero descanso en medio del ruido escolar.' },
-        { pause: 2400 }
+        { layer: 'pensaste', t: 'Aquí no sentías la obligación de parecer brillante.' },
+        { pause: 2200 },
+        { layer: 'hoy', t: 'También existió el descanso sin exigencias.' },
+        { pause: 2300 }
       ]
     },
     {
@@ -35,12 +35,10 @@
       },
       lines: [
         { pause: 450 },
-        { layer: 'hecho', stamp: 'EL COLEGIO · ANTES DEL EXAMEN', t: 'Antes de una evaluación pesada, una profesora se detuvo un minuto en el corredor solo para preguntarte cómo estabas.' },
-        { pause: 2400 },
-        { layer: 'pensaste', t: 'Como te esforzabas por mostrar calma, creías que nadie alcanzaba a notar el cansancio que llevabas encima.' },
+        { layer: 'hecho', stamp: 'EL COLEGIO · ANTES DEL EXAMEN', t: 'La nota doblada y la pregunta breve en el corredor antes de entrar al salón.' },
         { pause: 2300 },
-        { layer: 'hoy', t: 'Hubo adultos atentos a ti mucho antes de que aprendieras a pedir ayuda.' },
-        { pause: 2400 }
+        { layer: 'hoy', t: 'No estabas tan invisible como creías.' },
+        { pause: 2300 }
       ]
     },
     {
@@ -52,13 +50,11 @@
       basePos: () => [357.5, 441.5],
       lines: [
         { pause: 450 },
-        { layer: 'hecho', stamp: '29 / 10 / 2025 · GOLONDRINAS', t: 'Sara escribió «Ya puedes subir» a las 4:12 y, al cruzar la puerta, su mamá y el grupo ya te estaban recibiendo con cariño.' },
-        { pause: 2400 },
-        { layer: 'hecho', t: 'En otro rato de aquel ensayo te dijeron: «Ven, siéntate aquí para ver el paso». Por timidez hiciste como que no escuchaste.' },
-        { pause: 2400 },
-        { layer: 'pensaste', t: 'Entre la espera frente al espejo y ese gesto sencillo, dudabas si desentonabas o si debías descifrar cada invitación.' },
-        { pause: 2400 },
-        { layer: 'hoy', t: 'No te invitaban para examinarte ni había una clave oculta: solo querían compartir contigo la tarde de ensayo.' },
+        { layer: 'hecho', stamp: '29 / 10 / 2025 · GOLONDRINAS', t: 'Cinta gastada del ensayo: «Ven, siéntate aquí para ver el paso».' },
+        { pause: 2300 },
+        { layer: 'pensaste', t: 'Hiciste como que no escuchaste por miedo a desentonar.' },
+        { pause: 2300 },
+        { layer: 'hoy', t: 'No había examen. Solo una silla libre junto al grupo.' },
         { pause: 2400 }
       ]
     }

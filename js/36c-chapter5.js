@@ -3,7 +3,7 @@
    Flujo: portal en la orilla → laberinto prediseñado de Poolrooms con luces de checkpoint (vacía → piscina pequeña → cielo reflejado) → santuario con las 5 palabras → Katherin.
    Banderas guardadas: ch5_entered, ch5_empty, ch5_small, ch5_sky, ch5_photo, ch5_complete. */
 try{(()=>{
- const FL=()=>STORY.flags,active=()=>!!FL().ch4_complete&&!FL().ch5_complete;
+ const _noFlags={},FL=()=>(typeof STORY!=='undefined'&&STORY&&STORY.flags)?STORY.flags:_noFlags,active=()=>!!FL().ch4_complete&&!FL().ch5_complete;
  const hs=(a,b)=>{const s=Math.sin(a*127.1+b*311.7+7.7)*43758.5453;return s-Math.floor(s)};
  const C5={pts:[],built:false,cbAdded:false,tx:0,tz:0,near:'',markers:[],rings:[],roomProps:[],buoy:null,skyDisc:null,tg:null,lampGlow:null,shaft:null,kat:null,enterTimer:0,portal:null,portalVeil:null,portalRing:null,portalBeam:null,portalPt:null,portalNear:false,portalCd:0};
  const cine=(lines,cb,opts)=>{const loc=cinBox.querySelector('.cin-location'),old=loc?loc.textContent:'';if(loc)loc.textContent='CAPÍTULO V · LABERINTO LIMINAL';
@@ -171,10 +171,10 @@ try{(()=>{
   const nCoreGeo=new THREE.OctahedronGeometry(.21),nRingGeo=new THREE.RingGeometry(.34,.46,20);
   const nCoreMat=new THREE.MeshBasicMaterial({color:0xf6e6c2,fog:false}),nRingMat=new THREE.MeshBasicMaterial(Object.assign({color:0xffd896,opacity:.32,side:THREE.DoubleSide},ad));
   const NOTE_DEFS=[
-   {id:'note_steven',flag:'ch5_note_steven',name:'Eco · Steven',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · DÉCIMO',t:'Con Steven podías hablar horas enteras de gameplays, sin sentir que debías demostrar nada.'},{pause:2200},{layer:'hoy',t:'No todo vínculo necesitaba ser brillante para sostenerte en los días raros.'},{pause:2300}]},
-   {id:'note_sara',flag:'ch5_note_sara',name:'Eco · Sara y Golondrinas',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · 29 / 10 / 2025',t:'Sara escribió «Ya puedes subir» a las 4:12. Afuera ya te estaban esperando para ensayar.'},{pause:2200},{layer:'hoy',t:'Mientras tú contabas minutos abajo, había gente arriba haciéndote un lugar.'},{pause:2300}]},
-   {id:'note_valeria',flag:'ch5_note_valeria',name:'Eco · Valeria',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · 01 / 11 / 2025',t:'Valeria confió en tu mezcla a las 10:41 y te abrió la puerta de su casa para el último ensayo.'},{pause:2200},{layer:'hoy',t:'No te invitaban por compromiso: sabían que podían contar contigo.'},{pause:2300}]},
-   {id:'note_prof',flag:'ch5_note_prof',name:'Eco · La profesora',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · EL PASILLO',t:'Antes de un examen difícil, una profesora se detuvo a ver si estabas bien sin que nadie se lo pidiera.'},{pause:2300},{layer:'hoy',t:'Incluso en silencio, hubo personas que cuidaron de ti mucho antes de que supieras agradecerlo.'},{pause:2400}]}
+   {id:'note_steven',flag:'ch5_note_steven',name:'Eco · Steven',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · DÉCIMO',t:'Con Steven podías hablar horas enteras de gameplays, sin sentir que debías demostrar nada.'},{pause:2200}]},
+   {id:'note_sara',flag:'ch5_note_sara',name:'Eco · Sara y Golondrinas',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · 29 / 10 / 2025',t:'Sara escribió «Ya puedes subir» a las 4:12. Afuera ya te estaban esperando para ensayar.'},{pause:2200}]},
+   {id:'note_valeria',flag:'ch5_note_valeria',name:'Eco · Valeria',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · 01 / 11 / 2025',t:'Valeria confió en tu mezcla a las 10:41 y te abrió la puerta de su casa para el último ensayo.'},{pause:2200}]},
+   {id:'note_prof',flag:'ch5_note_prof',name:'Eco · La profesora',lines:[{layer:'hecho',stamp:'ECO EN EL LABERINTO · EL PASILLO',t:'Antes de un examen difícil, una profesora se detuvo a ver si estabas bien sin que nadie se lo pidiera.'},{pause:2300}]}
   ];
   for(const nd of NOTE_DEFS){
    const cell=cells[nd.id];if(!cell)continue;
@@ -208,9 +208,9 @@ try{(()=>{
 
  // ---------- escenas del laberinto ----------
  const TXT={
-  empty:[{t:'Una habitación completamente vacía. Solo baldosas blancas bajo el fluorescente.'},{pause:1600},{t:'Ni un objeto. Ni una marca en las paredes. Solo el silencio de dos personas que no saben cómo empezar a hablar.'},{pause:2300},{who:'Tú',t:'A veces me quedaba tan callado para no incomodar… que desaparecía del cuarto.'},{pause:2400}],
-  small:[{t:'Una piscina demasiado pequeña para el tamaño de la sala.'},{pause:1800},{t:'Alrededor sobra espacio, como cuando encoges los hombros o miras al suelo creyendo que no eres suficiente.'},{pause:2400},{who:'Tú',t:'Siempre pensé que valía solo si hacía algo perfecto.'},{pause:2400}],
-  sky:[{t:'El agua refleja un cielo que no existe.'},{pause:1800},{t:'Nubes lentas, una luz cálida. Levantas la vista y solo hay baldosas.'},{pause:2300},{who:'Tú',t:'A veces confundía lo que imaginaba por dentro con lo que de verdad estaba pasando afuera.'},{pause:2500}]
+  empty:[{t:'Solo baldosas blancas bajo el fluorescente.'},{pause:1700},{who:'Tú',t:'A veces me quedaba tan callado para no incomodar… que desaparecía del cuarto.'},{pause:2300}],
+  small:[{t:'Una piscina diminuta en medio de una sala demasiado ancha.'},{pause:1800},{who:'Tú',t:'Siempre pensé que valía solo si hacía algo perfecto.'},{pause:2300}],
+  sky:[{t:'El agua refleja un cielo que no existe. Levantas la vista y solo hay baldosas.'},{pause:2100},{who:'Tú',t:'Confundía lo que imaginaba por dentro con lo que estaba pasando afuera.'},{pause:2400}]
  };
  function room(k){const p=C5.pts.find(p=>p.id===k);
   let look=new THREE.Vector3(p.x,PR.geo.fyAt(p.x,p.z)+1.5,p.z);
@@ -249,13 +249,11 @@ try{(()=>{
    {label:'PALABRA 5 / 5',t:'«Enfocado» — capaz de cuidar cada detalle con paciencia y corazón.',on:()=>sting([587.33,659.25],SV*1.05,2.6,.18)},
    {pause:2000},
    {t:'«Lo mejor de ti es que eres muy inteligente, linda persona, reservado, amable y enfocado.»'},
-   {pause:3600},
-   {type:'layer',layer:'pensaste',t:'A las 14:53, con el colegio de la mañana (7 a. m. a 1 p. m.) ya terminado, volvías en el recuerdo a ese nudo en el pecho y al miedo de quedar expuesto cuando te leían en voz alta.'},
-   {pause:2800},
-   {type:'layer',layer:'hoy',t:'No necesitabas hacer nada extraordinario ni resolver un problema ajeno para merecer ese lugar.'},
-   {pause:2800},
-   {who:'Tú',t:'Quizá sí cabía en el mundo tal como era… incluso en los días en que me sentía invisible.'},
-   {pause:3000}
+   {pause:3400},
+   {type:'layer',layer:'pensaste',t:'A las 14:53, con el colegio de la mañana (7 a. m. a 1 p. m.) ya terminado, volvías en el recuerdo a ese nudo en el pecho y al miedo de quedar expuesto.'},
+   {pause:2600},
+   {type:'layer',layer:'hoy',t:'No necesitabas resolver un problema ajeno para merecer ese lugar.'},
+   {pause:2600}
   ],()=>{storyFlag('ch5_photo',1);katherin(t,fy)},{lookAt:new THREE.Vector3(t.x,fy+.94,t.z)})
  }
 
@@ -272,7 +270,7 @@ try{(()=>{
 
  // ---------- interacción, pistas y portal exterior ----------
  const nearPt=()=>{let b=null,bd=3.2;for(const p of C5.pts){if(FL()[p.flag]||(p.id==='table'&&!roomsDone()))continue;const d=Math.hypot(S.x-p.x,S.z-p.z);if(d<bd){bd=d;b=p}}return b};
- addEventListener('keydown',e=>{
+ const onCh5Keydown=e=>{
   if(e.code!=='KeyE'||e.repeat||!S.on||CIN.on||window.__boisGuideOverlayOpen||window.__boisEmojiOpen)return;
   if(!PR.on){
    if(FL().ch4_complete&&!(window.__boisCh6&&window.__boisCh6.on)&&!(typeof CAR!=='undefined'&&CAR.on)){
@@ -283,7 +281,8 @@ try{(()=>{
   }
   if(!active())return;
   const p=nearPt();if(p){e.preventDefault();e.stopPropagation();p.run()}
- },true);
+ };
+ addEventListener('keydown',onCh5Keydown,true);
 
  let hintAt=0,hintAccum=0,bcAccum=0,ch5Time=0;
  const dirTxt=(dx,dz)=>{const sn=Math.sin(S.yaw),cs=Math.cos(S.yaw),a=Math.atan2(dx*cs-dz*sn,-dx*sn-dz*cs),A=Math.abs(a);return A<.785?'al frente':A>2.356?'detrás de ti':a>0?'a tu derecha':'a tu izquierda'};
@@ -324,15 +323,17 @@ try{(()=>{
    if(p&&C5.near!==p.id){C5.near=p.id;showMsg(p.id==='table'?'Mesa de las 5 palabras · E: acercarte':p.name+' · E: examinar')}else if(!p)C5.near=''}
  }
 
+ const _step=typeof PR!=='undefined'&&PR?PR.step:null;
  if(typeof PR!=='undefined'&&PR){
-  const _step=PR.step;PR.step=function(dt){_step.apply(this,arguments);ch5Tick(dt)};
+  PR.step=function(dt){_step.apply(this,arguments);ch5Tick(dt)};
  }
- setInterval(()=>{if(!document.hidden)overworldPortalTick(performance.now()*.001)},120);
+ C5.portalIv=setInterval(()=>{if(!document.hidden&&!window.__boisBootFailed)overworldPortalTick(performance.now()*.001)},120);
 
  window.__boisCh5Exit=()=>{if(C5.enterTimer){clearTimeout(C5.enterTimer);C5.enterTimer=0}C5.near='';C5.portalCd=performance.now()+2600;if(C5.kat)C5.kat.visible=false;beaconOff()};
 
  // ---------- entrada a los Poolrooms ----------
- const _en=PR.enter;PR.enter=function(){const was=PR.on;_en.apply(this,arguments);if(was||!PR.on)return;
+ const _en=typeof PR!=='undefined'&&PR?PR.enter:null;
+ if(_en)PR.enter=function(){const was=PR.on;_en.apply(this,arguments);if(was||!PR.on)return;
   try{hintAt=performance.now()+7000;C5.near='';build();ensureKat();refresh();
    if(C5.portal)C5.portal.visible=false;
    if(C5.enterTimer){clearTimeout(C5.enterTimer);C5.enterTimer=0}
@@ -348,9 +349,29 @@ try{(()=>{
   return oM()};
  const oT=typeof bgTarget==='function'?bgTarget:()=>null;bgTarget=function(){if(FL().ch4_complete&&!FL().ch5_complete){if(!PR.on){const p=portalPt();return{name:'Portal liminal · orilla del lago',x:p.x,z:p.z}}if(C5.built){const t=nearestAct();if(t)return{name:t.id==='table'?'Santuario · Las cinco palabras':t.name,x:t.x,z:t.z}}}return oT()};
 
+ window.__boisCh5Dispose=function(){
+  if(C5.portalIv&&typeof clearInterval==='function'){clearInterval(C5.portalIv);C5.portalIv=0}
+  window.__boisCh5Exit();
+  if(BC.offTimer&&typeof clearTimeout==='function'){clearTimeout(BC.offTimer);BC.offTimer=0}
+  try{if(typeof removeEventListener==='function')removeEventListener('keydown',onCh5Keydown,true)}catch(_){}
+  if(typeof PR!=='undefined'&&PR){
+   if(_step&&PR.step!==_step)PR.step=_step;
+   if(_en&&PR.enter!==_en)PR.enter=_en;
+  }
+  if(typeof bgMission==='function'&&bgMission!==oM)bgMission=oM;
+  if(typeof bgTarget==='function'&&bgTarget!==oT)bgTarget=oT;
+  const disposeObj=o=>{if(!o)return;o.parent&&o.parent.remove?.(o);o.traverse?.(c=>{c.geometry?.dispose?.();c.material?.dispose?.()})};
+  disposeObj(C5.portal);C5.portal=null;C5.portalVeil=null;C5.portalRing=null;C5.portalBeam=null;
+  disposeObj(C5.tg);C5.tg=null;disposeObj(C5.kat);C5.kat=null;
+  for(const m of C5.markers)disposeObj(m);
+  for(const o of C5.roomProps)disposeObj(o);
+  C5.markers.length=0;C5.rings.length=0;C5.roomProps.length=0;C5.pts.length=0;C5.built=false;
+ };
+ if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisCh5Dispose);
+
  // Atajos de prueba: solo con ?dev o bois_dev=1
  if(window.BOIS_DEV){
  window.__boisCh5Unlock=()=>{storyFlag('ch4_complete',1);ensurePortal();build();ensureKat();refresh();console.log('Capítulo IV marcado como completado: el portal liminal hacia los Poolrooms se abrió en la orilla del lago.')};
- window.__boisCh5Reset=()=>{for(const k of['ch5_entered','ch5_empty','ch5_small','ch5_sky','ch5_photo','ch5_complete'])delete STORY.flags[k];saveStory();for(const m of C5.markers)m.userData.fade=0;if(C5.kat)C5.kat.visible=false;refresh();console.log('Capítulo V reiniciado.')};
+ window.__boisCh5Reset=()=>{if(typeof STORY!=='undefined'&&STORY&&STORY.flags)for(const k of['ch5_entered','ch5_empty','ch5_small','ch5_sky','ch5_photo','ch5_complete'])delete STORY.flags[k];saveStory();for(const m of C5.markers)m.userData.fade=0;if(C5.kat)C5.kat.visible=false;refresh();console.log('Capítulo V reiniciado.')};
  }
 })()}catch(__ch5Err){console.error('Capítulo V no pudo inicializarse; se conserva el juego base:',__ch5Err)}

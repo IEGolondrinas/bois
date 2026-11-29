@@ -27,6 +27,7 @@ cinStyle.textContent=`
 #cinTxt .cin-layer.l-pensaste{border-color:rgba(228,182,111,.6);color:#f2ce8d;background:rgba(68,46,18,.32)}
 #cinTxt .cin-layer.l-hoy{border-color:rgba(158,194,173,.6);color:#b7dec7;background:rgba(22,46,38,.34)}
 #cinTxt .cin-layer.l-presencia{border-color:rgba(205,220,235,.5);color:#dce8f2;background:rgba(24,36,48,.34)}
+#cinTxt .cin-layer.l-reconstruccion{border-color:rgba(196,178,208,.56);color:#dfd1e8;background:rgba(36,28,44,.42)}
 #cinTxt .cin-stamp{color:rgba(220,212,194,.68);font-weight:500;letter-spacing:2px}
 #cinChoices{display:none;flex-direction:column;gap:8px;width:min(540px,92vw);margin:14px auto 0;pointer-events:auto;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
 #cinChoices.on{display:flex}
@@ -234,10 +235,10 @@ function showCinLine(){
     const body=!text?'':(/[<&]/.test(text)?text:text.split(' ').map((w,k)=>'<span class="w" style="transition-delay:'+Math.min(k*65,1300)+'ms">'+w+'</span>').join(' '));
     const memStage=typeof window.__boisMemoryStage==='function'?window.__boisMemoryStage():'sep';
     const layerNames=memStage==='mixed'
-      ? {hecho:'HECHO (APARENTE)',pensaste:'HECHO + INTERPRETACIÓN · 2025',hoy:'LO QUE PUEDES SABER HOY',presencia:'PRESENCIA'}
+      ? {hecho:'HECHO (APARENTE)',pensaste:'HECHO + INTERPRETACIÓN · 2025',hoy:'LO QUE PUEDES SABER HOY',presencia:'PRESENCIA',reconstruccion:'RECONSTRUCCIÓN'}
       : memStage==='quiet'
-        ? {hecho:'HECHO',pensaste:'LO QUE PENSASTE · 2025',hoy:'LO QUE SABES HOY · SIN PRISA',presencia:'PRESENCIA'}
-        : {hecho:'HECHO',pensaste:'LO QUE PENSASTE · 2025',hoy:'LO QUE SABES HOY',presencia:'PRESENCIA'};
+        ? {hecho:'HECHO',pensaste:'LO QUE PENSASTE · 2025',hoy:'LO QUE SABES HOY · SIN PRISA',presencia:'PRESENCIA',reconstruccion:'RECONSTRUCCIÓN'}
+        : {hecho:'HECHO',pensaste:'LO QUE PENSASTE · 2025',hoy:'LO QUE SABES HOY',presencia:'PRESENCIA',reconstruccion:'RECONSTRUCCIÓN'};
     const escCin=v=>String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     let head='';
     if(l.layer||l.stamp){
@@ -297,7 +298,7 @@ function endCinematic(){
 function cinAdvance(){if(!CIN.on||CIN.awaitingChoice)return;clearTimeout(CIN.timer);CIN.timer=null;flushCinPending();CIN.i++;showCinLine()}
 // v74: capturar el clic desde document evita que otras capas del HUD o del mundo
 // intercepten el evento antes de que llegue a la caja del diálogo.
-document.addEventListener('click',e=>{
+const __onCinClick=e=>{
   if(!CIN.on||window.__boisWakeLock||e.button!==0)return;
   const cBtn=e.target&&e.target.closest&&e.target.closest('.cin-choice-btn');
   if(cBtn){
@@ -314,9 +315,10 @@ document.addEventListener('click',e=>{
   e.preventDefault();
   e.stopPropagation();
   cinAdvance();
-},true);
+};
+document.addEventListener('click',__onCinClick,true);
 
-document.addEventListener('keydown',e=>{
+const __onCinKeydown=e=>{
   if(!CIN.on||window.__boisWakeLock)return;
   if(CIN.awaitingChoice){
     const dMatch=/^(?:Digit|Numpad)?([1-9])$/.exec(e.code)||(/^([1-9])$/.exec(e.key)||null);
@@ -332,7 +334,19 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)cinAdvance()}
-},true);
+};
+document.addEventListener('keydown',__onCinKeydown,true);
+
+window.__boisCinematicsDispose=function(){
+  try{if(CIN.timer)clearTimeout(CIN.timer)}catch(_){}
+  try{if(CIN.fadeTimer)clearTimeout(CIN.fadeTimer)}catch(_){}
+  CIN.timer=null;CIN.fadeTimer=null;CIN.pendingOn=null;CIN.on=false;CIN.cb=null;
+  clearCinChoices();
+  try{document.removeEventListener?.('click',__onCinClick,true)}catch(_){}
+  try{document.removeEventListener?.('keydown',__onCinKeydown,true)}catch(_){}
+  try{cinBox.remove?.();cinStyle.remove?.();cinPhotoStyle.remove?.()}catch(_){}
+};
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisCinematicsDispose);
 window.__boisMemoryStage=function(){
   try{
     const F=(typeof STORY!=='undefined'&&STORY&&STORY.flags)||{};

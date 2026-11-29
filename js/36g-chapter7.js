@@ -3,7 +3,7 @@
    Flujo: acércate a ella (E) → conversación con elección reflexiva → capítulo completado y apertura del Epílogo (Presencia).
    Banderas guardadas: ch7_complete (y ch7_started por si se cierra a medias). */
 try{(()=>{
- const FL=()=>STORY.flags,active=()=>!!FL().ch6_complete&&!FL().ch7_complete;
+ const _noFlags={},FL=()=>(typeof STORY!=='undefined'&&STORY&&STORY.flags)?STORY.flags:_noFlags,active=()=>!!FL().ch6_complete&&!FL().ch7_complete;
  const K7=()=>window.__katherin;
  // acento sonoro muy suave (mismo estilo que el capítulo V); se omite si el audio no está activo
  const SV=.03;
@@ -15,6 +15,7 @@ try{(()=>{
  const Lyr=(layer,t,p,stamp)=>[stamp?{layer,stamp,t}:{layer,t},{pause:p||2200}];
  function script(){
   const L=[{pause:800}];
+  L.push(...Lyr('reconstruccion','No es una conversación que haya ocurrido. Es una versión de lo que hoy imaginas que podría haberse dicho frente al agua.',2500,'RECONSTRUCCIÓN · VERSIÓN IMAGINADA'));
   L.push(...N('Dejas atrás las torres. Aquí, junto al lago, nadie te pide una respuesta.',2200));
   L.push(...N('Katherin está en su banca. No dice nada por un instante.',2200));
   L.push(...Y('¿Por qué siempre apareces cuando estoy a punto de recordar algo?',2200));
@@ -52,7 +53,7 @@ try{(()=>{
   const look=new THREE.Vector3(g.position.x,g.position.y+1.35,g.position.z);
   storyFlag('ch7_started',1);sting([294],SV*.8,3,0);
   playCinematic(script(),()=>{storyFlag('ch7_complete',1);sting([196,294,392],SV,4,.45);
-   showMsg('Capítulo VII completado · Siéntate junto al lago (F) para vivir el Epílogo · Presencia')},{lookAt:look,location:'PARQUE DE LOS CISNES · LA DIFERENCIA ENTRE SABER Y CREER'})}
+   showMsg('Capítulo VII completado · Siéntate junto al lago (F) para vivir el Epílogo · Presencia')},{lookAt:look,location:'PARQUE DE LOS CISNES · RECONSTRUCCIÓN'})}
  // ---------- gancho: E junto a Katherin (el resto del tiempo se conserva su conversación normal) ----------
  const oIK=typeof interactKatherin==='function'?interactKatherin:()=>false;
  interactKatherin=function(){
@@ -60,11 +61,11 @@ try{(()=>{
   if(active()&&g&&g.visible&&S.on&&!CIN.on&&Math.hypot(S.x-g.position.x,S.z-g.position.z)<=3.5&&!(typeof PR!=='undefined'&&PR.on)){scene();return true}
   return oIK.apply(this,arguments)};
  // aviso al acercarte (la propia Katherin ya muestra «E: hablar»; aquí solo la primera vez por sesión)
- let told=false;
+ let told=false,ch7Iv=0;
  function __ch7HintTick(){if(told||!active()||!S.on||CIN.on||(typeof PR!=='undefined'&&PR.on))return;const g=K7();
   if(g&&g.visible&&Math.hypot(S.x-g.position.x,S.z-g.position.z)<9){told=true;showMsg('Katherin parece estar esperándote · E: hablar')}}
  window.__boisCh7HintTick=__ch7HintTick;
- if(!window.__boisMainLoopUnified)setInterval(__ch7HintTick,1000);
+ if(!window.__boisMainLoopUnified)ch7Iv=setInterval(__ch7HintTick,1000);
  // ---------- misión y brújula ----------
  const oM=typeof bgMission==='function'?bgMission:()=>({title:'Explora la isla',clue:''});bgMission=function(){const f=FL();
   if(f.ch7_complete&&f.ch7_presencia)return{title:'Historia completada · Capítulos I–VII y Presencia',clue:'Estabas aprendiendo a vivir. La isla sigue abierta para pasear, mirar la libreta (J), guardar un recuerdo en el parque o quedarte frente al agua.'};
@@ -72,9 +73,17 @@ try{(()=>{
   if(f.ch6_complete)return{title:'Capítulo VII · La diferencia entre saber y creer',clue:'Katherin te espera en su banca, junto al lago, en el Parque de los Cisnes. Acércate y pulsa E.'};
   return oM()};
  const oT=typeof bgTarget==='function'?bgTarget:()=>null;bgTarget=function(){if(active()&&!(typeof PR!=='undefined'&&PR.on)){const g=K7();if(g)return{name:'Katherin · banca junto al lago',x:g.position.x,z:g.position.z}}return oT()};
+ window.__boisCh7Dispose=function(){
+  if(ch7Iv&&typeof clearInterval==='function'){clearInterval(ch7Iv);ch7Iv=0}
+  if(typeof interactKatherin==='function'&&interactKatherin!==oIK)interactKatherin=oIK;
+  if(typeof bgMission==='function'&&bgMission!==oM)bgMission=oM;
+  if(typeof bgTarget==='function'&&bgTarget!==oT)bgTarget=oT;
+  told=false;
+ };
+ if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisCh7Dispose);
  // ---------- herramientas de prueba ----------
  if(window.BOIS_DEV){
- window.__boisCh7Unlock=()=>{storyFlag('ch6_complete',1);delete STORY.flags.ch7_complete;delete STORY.flags.ch7_presencia;saveStory();console.log('Capítulo VI marcado como completado. Ve a la banca de Katherin y pulsa E.')};
- window.__boisCh7Reset=()=>{for(const k of['ch7_started','ch7_complete','ch7_presencia'])delete STORY.flags[k];saveStory();told=false;console.log('Capítulo VII y Epílogo reiniciados.')};
+ window.__boisCh7Unlock=()=>{storyFlag('ch6_complete',1);if(typeof STORY!=='undefined'&&STORY&&STORY.flags){delete STORY.flags.ch7_complete;delete STORY.flags.ch7_presencia}saveStory();console.log('Capítulo VI marcado como completado. Ve a la banca de Katherin y pulsa E.')};
+ window.__boisCh7Reset=()=>{if(typeof STORY!=='undefined'&&STORY&&STORY.flags)for(const k of['ch7_started','ch7_complete','ch7_presencia'])delete STORY.flags[k];saveStory();told=false;console.log('Capítulo VII y Epílogo reiniciados.')};
  }
 })()}catch(__ch7Err){console.error('Capítulo VII no pudo inicializarse; se conserva el juego base:',__ch7Err)}

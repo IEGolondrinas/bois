@@ -146,3 +146,71 @@ test('Input, camera album, guide overlays, puppy, and Chapter 6 guard against mo
   const ch6Src = read('js/36e-chapter6.js');
   assert.match(ch6Src, /M6\.busy \|\| window\.__boisGuideOverlayOpen \|\| window\.__boisEmojiOpen/);
 });
+
+test('Chapters and boot scripts guard missing BEACH/STORY globals and server.js bundles game scripts atomically', () => {
+  const noopDoc = {
+    getElementById: () => null,
+    createElement: () => ({ id: '', textContent: '', style: {}, classList: { toggle() {}, add() {}, remove() {} }, querySelector: () => null, appendChild() {} }),
+    head: { appendChild() {} },
+    body: { appendChild() {} },
+    addEventListener() {},
+    hidden: false,
+  };
+  const baseSandbox = () => ({
+    window: { addEventListener() {}, __boisBootReady: false },
+    document: noopDoc,
+    THREE: {
+      Group: function () { return { add() {}, position: { set() {} }, visible: false }; },
+      OctahedronGeometry: function () {},
+      TorusGeometry: function () {},
+      SphereGeometry: function () {},
+      CylinderGeometry: function () {},
+      RingGeometry: function () {},
+      MeshBasicMaterial: function () {},
+      Mesh: function () { return { position: { y: 0 }, rotation: { x: 0 } }; },
+      AdditiveBlending: 2,
+      DoubleSide: 2,
+    },
+    S: { on: false, x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },
+    PR: { on: false, step() {}, enter() {} },
+    CIN: { on: false },
+    AU: { ctx: null, on: false },
+    TM: { mode: 0, timer: 0 },
+    Math, Array, Object, Number, Promise,
+    performance,
+    console: { warn() {}, error() {}, log() {} },
+    addEventListener() {},
+    setInterval: () => 0,
+    clearInterval() {},
+    setTimeout: () => 0,
+    clearTimeout() {},
+    requestAnimationFrame: () => 0,
+    setTod() {},
+    placePhotos() {},
+    spawn() {},
+    __g0: () => 0,
+  });
+
+  // None of these scripts may throw ReferenceError for BEACH or STORY even when loaded without them
+  for (const rel of [
+    'js/28a-ch1-director.js',
+    'js/28b-chapter1-awakening.js',
+    'js/29-awakening-init.js',
+    'js/36c-chapter5.js',
+    'js/36e-chapter6.js',
+    'js/36e-chapter6.min.js',
+    'js/36g-chapter7.js',
+  ]) {
+    const sb = baseSandbox();
+    vm.createContext(sb);
+    assert.doesNotThrow(() => vm.runInContext(read(rel), sb), `${rel} must not throw when BEACH/STORY are missing`);
+  }
+
+  // Ensure server.js builds the atomic /bois-game.js bundle with STORY and BEACH in order
+  const serverSrc = read('server.js');
+  assert.match(serverSrc, /app\.get\('\/bois-game\.js'/);
+  assert.match(serverSrc, /<script src="bois-game\.js"><\/script>/);
+
+  const coreSrc = read('js/01-core-renderer.js');
+  assert.match(coreSrc, /e\.target\.tagName==='SCRIPT'/);
+});

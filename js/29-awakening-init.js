@@ -75,10 +75,11 @@ function placeAwakeningItems(){
 function animateAwakeItems(t){if(CH1.legacy)animateAwakeItemsLegacy(t)}
 
 // v69: preparar la primera partida sin lanzar diálogos detrás del menú.
-if(!STORY.flags.awake){window.__boisFreshStartPending=true;}
+const __initFlags=(typeof STORY!=='undefined'&&STORY&&STORY.flags)?STORY.flags:null;
+if(!__initFlags||!__initFlags.awake){window.__boisFreshStartPending=true;}
 else{
   spawn(0);
-  if(!STORY.flags.gotCam||!STORY.flags.gotNb)placeAwakeningItems();
+  if(!__initFlags.gotCam||!__initFlags.gotNb)placeAwakeningItems();
   else{try{ch1Dress()}catch(e){console.warn('Capítulo I (escenografía):',e)}}
 }
 setTod(1);TM.mode=0;TM.timer=75; /* v167: se empieza en el atardecer, pero el día AVANZA solo (antes quedaba fijo; H elige una hora fija o vuelve a «Automático») */

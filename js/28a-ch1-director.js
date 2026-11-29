@@ -14,7 +14,7 @@ const CH1 = {
   last: performance.now(),
   visT: 0,
   gy: 0,
-  SEA_YAW: Math.atan2(BEACH[0], BEACH[1]) + Math.PI,
+  SEA_YAW: Math.atan2(typeof BEACH !== 'undefined' && BEACH ? BEACH[0] : 420, typeof BEACH !== 'undefined' && BEACH ? BEACH[1] : -380) + Math.PI,
   filt: false,
   filtT0: 0,
   _fSet: false,

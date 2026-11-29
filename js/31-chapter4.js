@@ -1218,15 +1218,13 @@ try {
       ];
       if (all) {
         lines.push(
-          { layer: 'hoy', t: 'Reconstruiste el día completo: el bus de las 06:30, la pizarra, las cinco palabras de Cátedra de Paz, la mezcla, la espera de las 15:43 a las 16:12 y el ensayo.' },
-          { pause: 2300 },
-          { layer: 'hoy', t: 'Ese chico de 16 años iba aunque estuviera nervioso, ayudaba en silencio y cumplía. No era ridículo: estaba aprendiendo a vivir.' },
-          { pause: 2200 }
+          { layer: 'hoy', t: 'Fuiste con todo y nervios. Estabas aprendiendo a vivir.' },
+          { pause: 2100 }
         );
       } else if (nFrag > 0) {
         lines.push(
-          { layer: 'hoy', t: 'Entre el bus de las 06:30 y el mensaje de las 16:12 hubo nervios y silencio, pero aun así llegaste al ensayo.' },
-          { pause: 2000 }
+          { layer: 'hoy', t: 'Con nervios y silencio, igual llegaste al ensayo.' },
+          { pause: 1900 }
         );
       } else {
         lines.push(
@@ -1408,16 +1406,13 @@ try {
       return false;
     }
 
-    addEventListener(
-      'keydown',
-      (e) => {
-        if (e.code === 'KeyE' && !e.repeat && chapter4Interact()) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      },
-      true
-    );
+    const onCh4Keydown = (e) => {
+      if (e.code === 'KeyE' && !e.repeat && chapter4Interact()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    addEventListener('keydown', onCh4Keydown, true);
 
     // Pistas contextuales y entrada automática al cruzar la puerta
     window.__boisChapter4Tick = () => {
@@ -1529,7 +1524,8 @@ try {
                 const sub = document.getElementById('ch4WaitHudSub');
                 if (sub) sub.textContent = 'SARA (16:12): «Ya puedes subir · Ya llegaron»';
                 try { if (typeof auChime === 'function') auChime(); } catch (_) {}
-                setTimeout(() => {
+                ch4Wait.finishTimer = setTimeout(() => {
+                  ch4Wait.finishTimer = 0;
                   if (ch4Wait.active && S.on && !CIN.on && !STORY.flags.ch4_complete) finishWindowWait();
                 }, 1700);
               }
@@ -1693,17 +1689,19 @@ try {
         cam && cam.updateMatrixWorld && cam.updateMatrixWorld();
       }
     }
+    let ch4WarmTimer = 0, ch4WarmIdleId = 0;
     if (!STORY.flags.metKatherin && typeof setTimeout === 'function') {
       const schedWarm = () => {
+        ch4WarmTimer = 0;
         if (STORY.flags.metKatherin || ch4Warmed) return;
         if (typeof window !== 'undefined' && window.__boisPoolPreloadReady && S && S.on) {
-          if (typeof requestIdleCallback === 'function') requestIdleCallback(() => warmupCh4Gpu(), { timeout: 900 });
-          else setTimeout(warmupCh4Gpu, 150);
+          if (typeof requestIdleCallback === 'function') ch4WarmIdleId = requestIdleCallback(() => { ch4WarmIdleId = 0; warmupCh4Gpu(); }, { timeout: 900 });
+          else ch4WarmTimer = setTimeout(() => { ch4WarmTimer = 0; warmupCh4Gpu(); }, 150);
           return;
         }
-        setTimeout(schedWarm, 500);
+        ch4WarmTimer = setTimeout(schedWarm, 500);
       };
-      setTimeout(schedWarm, 1100);
+      ch4WarmTimer = setTimeout(schedWarm, 1100);
     }
 
     // Hacer visible el edificio y activar sus colisiones al conocer a Katherin
@@ -1721,6 +1719,13 @@ try {
     // Limpieza opcional de recursos del Capítulo IV
     window.__boisDisposeChapter4 = () => {
       ch4Wait.active = false;
+      if (ch4Wait.finishTimer && typeof clearTimeout === 'function') { clearTimeout(ch4Wait.finishTimer); ch4Wait.finishTimer = 0; }
+      if (ch4WarmTimer && typeof clearTimeout === 'function') { clearTimeout(ch4WarmTimer); ch4WarmTimer = 0; }
+      if (ch4WarmIdleId && typeof cancelIdleCallback === 'function') { cancelIdleCallback(ch4WarmIdleId); ch4WarmIdleId = 0; }
+      try { if (typeof removeEventListener === 'function') removeEventListener('keydown', onCh4Keydown, true); } catch (_) {}
+      if (typeof bgMission === 'function' && bgMission !== oldMission) bgMission = oldMission;
+      if (typeof bgTarget === 'function' && bgTarget !== oldTarget) bgTarget = oldTarget;
+      if (typeof interactKatherin === 'function' && interactKatherin !== oldInteractK) interactKatherin = oldInteractK;
       closeCh4WaitUI();
       setCh4Hum(0);
       const geos = new Set(), mats = new Set(), texs = new Set();
@@ -1742,6 +1747,9 @@ try {
       texs.forEach((t) => t.dispose());
       window.__boisChapter4Building = null;
     };
+    if (typeof window !== 'undefined' && typeof window.__boisRegisterDisposable === 'function') {
+      window.__boisRegisterDisposable(window.__boisDisposeChapter4);
+    }
   })();
 } catch (__boisCh4Error) {
   console.error('Capítulo IV no pudo inicializarse; se conserva el juego base:', __boisCh4Error);

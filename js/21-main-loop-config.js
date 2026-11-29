@@ -172,11 +172,11 @@ function frame(){
     if(typeof bgUpdate==='function')bgUpdate();
     window.__boisUpdateMinimap?.(now);
     if(!inSubZone&&window.__awakeItems){
-      const it=window.__awakeItems;
+      const it=window.__awakeItems,_sf=(typeof STORY!=='undefined'&&STORY&&STORY.flags)||null;
       const dCam=Math.hypot(S.x-it.cam.position.x,S.z-it.cam.position.z);
       const dNb=Math.hypot(S.x-it.nb.position.x,S.z-it.nb.position.z);
-      if(dCam<2.5&&!STORY.flags.gotCam){if(!window.__nearCam){window.__nearCam=1;showMsg('Cámara · pulsa E')}}else window.__nearCam=0;
-      if(dNb<2.5&&!STORY.flags.gotNb){if(!window.__nearNb){window.__nearNb=1;showMsg('Libreta · pulsa E')}}else window.__nearNb=0;
+      if(_sf&&dCam<2.5&&!_sf.gotCam){if(!window.__nearCam){window.__nearCam=1;showMsg('Cámara · pulsa E')}}else window.__nearCam=0;
+      if(_sf&&dNb<2.5&&!_sf.gotNb){if(!window.__nearNb){window.__nearNb=1;showMsg('Libreta · pulsa E')}}else window.__nearNb=0;
     }
   }else{
     window.__boisCamFinderClose?.();

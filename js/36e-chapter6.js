@@ -10,7 +10,8 @@ try {
   (() => {
     if (window.__boisCh6Loaded) return;
     window.__boisCh6Loaded = true;
-    const FL = () => STORY.flags;
+    const _noFlags = {};
+    const FL = () => (typeof STORY !== 'undefined' && STORY && STORY.flags) ? STORY.flags : _noFlags;
     const active = () => !!FL().ch5_complete && !FL().ch6_complete;
     const O6 = { x: 0, y: 240, z: -1400 };
     const GAP = { x: -17.5, z: -16.8 };
@@ -4164,12 +4165,8 @@ try {
           { pause: 1000 },
           { t: 'Más allá del cristal, el mar se extiende hasta una ciudad lejana: apenas un temblor de luces en el horizonte.' },
           { pause: 3000 },
-          { t: 'Te quedas mirándola. Comprendes cuánto tiempo pasaste intentando demostrar tu valor con un promedio, un 382 o una versión rígida de ti.' },
-          { pause: 3400 },
-          { t: 'El inteligente, el útil, el reservado, el que busca pertenecer: ninguna de esas formas por separado te contiene entero.' },
-          { pause: 3400 },
           { t: 'No eres un problema matemático ni una sola etiqueta cerrada. Aquí todavía caben posibilidades.' },
-          { pause: 3200 },
+          { pause: 3100 },
           ...(FL().ch6_vacio ? [{ t: 'Junto a tu reflejo en el cristal queda un espacio sin llenar. No sientes que falte algo. Sientes que todavía cabe.' }, { pause: 3200 }] : []),
           { who: 'Tú', t: 'No tengo que elegir una sola versión. Solo seguir caminando con el chico que fui.' },
           { pause: 2900 },
@@ -4334,38 +4331,35 @@ try {
       }, 1100);
     }
 
-    addEventListener(
-      'keydown',
-      (e) => {
-        if (e.repeat || !S.on || CIN.on || PR.on || M6.busy || window.__boisGuideOverlayOpen || window.__boisEmojiOpen || (typeof CAR !== 'undefined' && CAR && CAR.on)) return;
-        if (e.code === 'Backspace' && M6.on) {
-          e.preventDefault();
-          leave();
-          return;
-        }
-        if (e.code !== 'KeyE') return;
-        if (M6.on) {
-          const p = nearPt();
-          if (p) {
-            e.preventDefault();
-            e.stopPropagation();
-            p.run();
-          } else {
-            const vp = P('ventana');
-            if (vp && FL().ch6_frase && !FL().ch6_ventanas && Math.hypot(S.x - wx(vp), S.z - wz(vp)) < vp.r + 1.2) {
-              e.preventDefault();
-              e.stopPropagation();
-              showMsg('Primero examina el recuerdo de las dos ventanas opuestas junto al barandal sur (E)');
-            }
-          }
-        } else if (active() && nearGap()) {
+    const onCh6Keydown = (e) => {
+      if (e.repeat || !S.on || CIN.on || PR.on || M6.busy || window.__boisGuideOverlayOpen || window.__boisEmojiOpen || (typeof CAR !== 'undefined' && CAR && CAR.on)) return;
+      if (e.code === 'Backspace' && M6.on) {
+        e.preventDefault();
+        leave();
+        return;
+      }
+      if (e.code !== 'KeyE') return;
+      if (M6.on) {
+        const p = nearPt();
+        if (p) {
           e.preventDefault();
           e.stopPropagation();
-          begin();
+          p.run();
+        } else {
+          const vp = P('ventana');
+          if (vp && FL().ch6_frase && !FL().ch6_ventanas && Math.hypot(S.x - wx(vp), S.z - wz(vp)) < vp.r + 1.2) {
+            e.preventDefault();
+            e.stopPropagation();
+            showMsg('Primero examina el recuerdo de las dos ventanas opuestas junto al barandal sur (E)');
+          }
         }
-      },
-      true
-    );
+      } else if (active() && nearGap()) {
+        e.preventDefault();
+        e.stopPropagation();
+        begin();
+      }
+    };
+    addEventListener('keydown', onCh6Keydown, true);
 
     // ---------- Proximidad, pistas y bucle de animación ----------
     const nearGap = () => Math.hypot(S.x - GAP.x, S.z - GAP.z) < 6;
@@ -4629,8 +4623,10 @@ try {
       console.log('Capítulo V marcado como completado: ve a la puerta entre las torres (E).');
     };
     window.__boisCh6Reset = () => {
-      for (const k of ['ch6_started', 'ch6_aula', 'ch6_nino', 'ch6_cierre', 'ch6_valeria', 'ch6_bridge', 'ch6_fisica', 'ch6_compu', 'ch6_solo', 'ch6_gente', 'ch6_vacio', 'ch6_frase', 'ch6_ventanas', 'ch6_complete']) {
-        delete STORY.flags[k];
+      if (typeof STORY !== 'undefined' && STORY && STORY.flags) {
+        for (const k of ['ch6_started', 'ch6_aula', 'ch6_nino', 'ch6_cierre', 'ch6_valeria', 'ch6_bridge', 'ch6_fisica', 'ch6_compu', 'ch6_solo', 'ch6_gente', 'ch6_vacio', 'ch6_frase', 'ch6_ventanas', 'ch6_complete']) {
+          delete STORY.flags[k];
+        }
       }
       saveStory();
       const wasIn = M6.on;
@@ -4657,6 +4653,20 @@ try {
     }
     window.__boisCh6 = M6;
     window.__boisCh6Preload = preloadChapter;
+    window.__boisCh6Dispose = () => {
+      M6.on = false;
+      if (M6.intId && typeof clearInterval === 'function') { clearInterval(M6.intId); M6.intId = 0; }
+      try { if (typeof removeEventListener === 'function') removeEventListener('keydown', onCh6Keydown, true); } catch (_) {}
+      if (typeof bgMission === 'function' && bgMission !== oM) bgMission = oM;
+      if (typeof bgTarget === 'function' && bgTarget !== oT) bgTarget = oT;
+      disposeChapter();
+      if (M6.marker) { M6.marker.parent?.remove?.(M6.marker); M6.marker = null; }
+      if (M6.fade) { M6.fade.remove?.(); M6.fade = null; }
+      if (M6.exitBtn) { M6.exitBtn.remove?.(); M6.exitBtn = null; }
+    };
+    if (typeof window !== 'undefined' && typeof window.__boisRegisterDisposable === 'function') {
+      window.__boisRegisterDisposable(window.__boisCh6Dispose);
+    }
   })();
 } catch (__ch6Err) {
   console.error('Capítulo VI no pudo inicializarse; se conserva el juego base:', __ch6Err);

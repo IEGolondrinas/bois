@@ -385,4 +385,4 @@ function ch1Frame(){
   }catch(e){ch1Warn('frame',e)}
 }
 // Partidas guardadas anteriores a la v131 que ya tenían cámara y libreta: no repetir la vista.
-if(STORY.flags.gotCam&&STORY.flags.gotNb&&!STORY.flags.ch1_vista)STORY.flags.ch1_vista=1;
+if(typeof STORY!=='undefined'&&STORY&&STORY.flags&&STORY.flags.gotCam&&STORY.flags.gotNb&&!STORY.flags.ch1_vista)STORY.flags.ch1_vista=1;

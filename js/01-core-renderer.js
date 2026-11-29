@@ -24,7 +24,10 @@ function reportBootFailure(reason){
   const title=document.createElement('h2');title.textContent='No se pudo iniciar Bois.io';title.style.cssText='margin:0 0 12px;font-size:21px';
   const detail=document.createElement('p');detail.textContent='La inicialización encontró un error. Recarga el archivo e inténtalo de nuevo. Si continúa, comparte el error de la consola (F12) para localizarlo.';detail.style.margin='0';card.append(title,detail);panel.appendChild(card);document.body.appendChild(panel)}
 }
-window.addEventListener('error',e=>{if(e.target===window)reportBootFailure(e.error||e.message||'Error desconocido')});
+window.addEventListener('error',e=>{
+ if(e.target===window)reportBootFailure(e.error||e.message||'Error desconocido');
+ else if(e.target&&e.target.tagName==='SCRIPT'&&!window.__boisBootReady)reportBootFailure('No se pudo cargar el módulo: '+(e.target.getAttribute('src')||'script'));
+},true);
 window.addEventListener('unhandledrejection',e=>reportBootFailure(e.reason||'Promesa rechazada'));
 function dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 const buf=dec(B64),O=META.off,NV=META.nv;

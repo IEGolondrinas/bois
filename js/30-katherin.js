@@ -1131,7 +1131,7 @@ const KATHERIN_TALKS = {
       { who: 'Katherin', t: '¿Estabas buscando algo en el parque?' },
       { who: 'Tú', t: 'No estoy seguro… sentía que tenía que entender qué pasó aquí.' },
       { who: 'Katherin', t: 'Yo solo vine a sentarme un rato.' },
-      { type: 'layer', layer: 'hoy', t: 'Su cara era neutral. En 2025 llenabas cada pausa intentando adivinar qué pensaba ella.' }
+      { type: 'layer', layer: 'hoy', t: 'En tu recuerdo su expresión era neutral; en 2025 llenabas cada pausa intentando adivinar.' }
     ],
     [
       { who: 'Katherin', t: 'Los cisnes llevan rato dando vueltas en el mismo punto.' },
@@ -1141,7 +1141,7 @@ const KATHERIN_TALKS = {
     [
       { who: 'Katherin', t: 'No hace falta llenar el silencio.' },
       { who: 'Tú', t: 'Es que cuando hay silencio siento que estoy incomodando.' },
-      { who: 'Katherin', t: 'Yo también suelo quedarme callada cuando quiero estar tranquila.' }
+      { who: 'Katherin', t: 'A veces uno solo quiere estar tranquilo frente al lago.' }
     ]
   ],
   2: [
@@ -1159,13 +1159,13 @@ const KATHERIN_TALKS = {
     [
       { who: 'Katherin', t: 'A veces te quedas mirando el suelo cuando hablas.' },
       { who: 'Tú', t: 'No es indiferencia. Me daba pena sostener la mirada y que pensaras algo raro.' },
-      { who: 'Katherin', t: 'No pasa nada. Cada quien habla a su ritmo.' }
+      { who: 'Katherin', t: 'Cada quien habla a su ritmo.' }
     ],
     [
       { who: 'Katherin', t: 'Toro… así te decían en el salón, ¿no?' },
       { who: 'Tú', t: 'Sí. Aunque a veces pensaba que solo valía cuando prestaba el computador o hacía la mezcla.' },
       { who: 'Tú', t: 'Luego el grupo mandó ese audio agradeciendo a «Toro». El favor sí sirvió.' },
-      { who: 'Katherin', t: 'A veces uno ayuda sin hacer ruido y eso igual sostiene al grupo.' }
+      { type: 'layer', layer: 'hoy', t: 'Ayudar en silencio también contaba, incluso cuando nadie te devolvía la respuesta que imaginabas.' }
     ]
   ],
   3: [
@@ -1173,7 +1173,7 @@ const KATHERIN_TALKS = {
       { who: 'Katherin', t: '¿Te acuerdas de la actividad de Cátedra de Paz?' },
       { who: 'Tú', t: 'Nos dividimos nueve y nueve. Yo me definí por matemáticas y análisis; cuando leí tus cinco palabras me temblaron las piernas.' },
       { who: 'Katherin', t: 'Escribí lo primero que pensé que era cierto en ese momento.' },
-      { type: 'layer', layer: 'hoy', t: 'Entre lo que ella escribió en una hoja y la historia enorme que armaste encima hubo meses de distancia.' }
+      { type: 'layer', layer: 'hoy', t: 'Entre lo que ella anotó en una hoja y la historia enorme que armaste encima hubo meses de distancia.' }
     ],
     [
       { who: 'Tú', t: 'Antes confundía cualquier gesto pequeño tuyo con un examen que tenía que aprobar.' },
@@ -1209,7 +1209,7 @@ const KATHERIN_TALKS = {
     ],
     [
       { who: 'Tú', t: 'Tal vez nunca sepa qué significó todo aquello para ti. Pero sí sé cuánto significó para mí.' },
-      { who: 'Katherin', t: 'Cada quien se queda con su parte del mismo día. Con eso basta.' }
+      { who: 'Katherin', t: 'Cada quien se queda con su parte del mismo día.' }
     ],
     [
       { who: 'Katherin', t: 'Hoy el agua está bastante quieta.' },
@@ -1218,7 +1218,7 @@ const KATHERIN_TALKS = {
     ],
     [
       { who: 'Tú', t: 'Ya no quiero quedarme esperando una señal para empezar a vivir.' },
-      { who: 'Katherin', t: 'Cuando quieras volver a mirar el lago, la banca sigue aquí.' }
+      { who: 'Katherin', t: 'La banca y el lago siguen aquí cuando quieras volver.' }
     ]
   ]
 };
@@ -1321,13 +1321,19 @@ function interactKatherin() {
     storyFlag('kath_talks', totalN + 1);
     storyFlag(stageKey, stageN + 1);
 
-    const lines = [{ pause: 800 }].concat(katherinPickOpener(ctx, totalN), pool[stageN % pool.length]);
+    const lines = [{ pause: 800 }].concat(
+      totalN === 0
+        ? [{ type: 'layer', layer: 'reconstruccion', stamp: 'RECONSTRUCCIÓN · VERSIÓN IMAGINADA', t: 'No es una conversación que haya ocurrido. Es una versión de lo que hoy imaginas que podría haberse dicho.' }]
+        : [{ type: 'layer', layer: 'reconstruccion', stamp: 'RECONSTRUCCIÓN · NO HISTÓRICA', t: 'Diálogo imaginado frente al agua, no evidencia de lo que ella pensaba aquel día.' }],
+      katherinPickOpener(ctx, totalN),
+      pool[stageN % pool.length]
+    );
     const timed = [];
     for (const l of lines) {
       timed.push(l);
       if (l.t) timed.push({ pause: Math.min(3200, 900 + l.t.length * 32) });
     }
-    playCinematic(timed, null, { lookAt, location: 'PARQUE DE LOS CISNES' });
+    playCinematic(timed, null, { lookAt, location: 'PARQUE DE LOS CISNES · RECONSTRUCCIÓN' });
   }
   return true;
 }

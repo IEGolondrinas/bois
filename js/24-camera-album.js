@@ -646,9 +646,9 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
   window.closeCameraGallery = closeCameraGallery;
   window.__boisRefreshAlbum = () => { if (camAlbum.style.display !== 'none') renderAlbum(); };
 
-  camAlbum.querySelector('.cam-close').addEventListener('click', closeCameraGallery);
-  camAlbum.addEventListener('click', e => { if (e.target === camAlbum) closeCameraGallery(); });
-  document.addEventListener('keydown', e => {
+  const onAlbumCloseBtn = closeCameraGallery;
+  const onAlbumBackdrop = e => { if (e.target === camAlbum) closeCameraGallery(); };
+  const onAlbumKeydown = e => {
     if (lightEl.classList.contains('on')) {
       if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLightbox(); return; }
       if (e.code === 'ArrowLeft' && lightIndex > 0) { e.preventDefault(); lightIndex--; renderLightbox(); return; }
@@ -661,5 +661,27 @@ body.cam-finder-active #bgHud,body.cam-finder-active #bgCompass,body.cam-finder-
         closeCameraGallery();
       }
     }
-  });
+  };
+  camAlbum.querySelector('.cam-close').addEventListener('click', onAlbumCloseBtn);
+  camAlbum.addEventListener('click', onAlbumBackdrop);
+  document.addEventListener('keydown', onAlbumKeydown);
+
+  window.__boisCameraAlbumDispose = () => {
+    if (confirmDeleteTimer && typeof clearTimeout === 'function') { clearTimeout(confirmDeleteTimer); confirmDeleteTimer = 0; }
+    confirmDeleteId = null;
+    editingId = null;
+    closeFinder();
+    closeLightbox();
+    camAlbum.style.display = 'none';
+    try {
+      document.removeEventListener?.('keydown', onAlbumKeydown);
+      camAlbum.removeEventListener?.('click', onAlbumBackdrop);
+      camAlbum.querySelector('.cam-close')?.removeEventListener?.('click', onAlbumCloseBtn);
+    } catch (_) {}
+    finderEl.remove?.();
+    camAlbum.remove?.();
+    lightEl.remove?.();
+    camStyle.remove?.();
+  };
+  if (typeof window.__boisRegisterDisposable === 'function') window.__boisRegisterDisposable(window.__boisCameraAlbumDispose);
 })();

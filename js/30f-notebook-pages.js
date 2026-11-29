@@ -32,7 +32,7 @@ const NTB_PAGES=[
  {id:'tren',date:'Una noche de diciembre · El tren',sort:3.6,cond:()=>!!STORY.flags.night_train_seen,
   t:'Un tren iluminado cruzó despacio entre los árboles y siguió de largo. No aparecía en ningún mapa ni venía a pedirme explicaciones. Qué alivio recordar que el mundo también sigue su rumbo mientras yo descanso.'},
  {id:'ch7',date:'2 de noviembre de 2026',sort:3.7,cond:()=>!!STORY.flags.ch7_complete,
-  t:'Hablé con ella sin buscar una respuesta. Llevaba tanto tiempo ensayando conversaciones que nunca ocurrieron que olvidé escuchar la que sí estaba pasando. No quiero esperar a que alguien vuelva para empezar. Por primera vez, el momento no tuvo que durar para siempre.'},
+  t:'Volví a imaginar una conversación con ella junto al agua, esta vez sabiendo que es solo una reconstrucción y no su voz real. Llevaba tanto tiempo ensayando diálogos que nunca ocurrieron que me costaba distinguir el recuerdo de la persona. No quiero esperar a que alguien vuelva para empezar. Por primera vez, el momento no tuvo que durar para siempre.'},
  {id:'presencia',date:'Epílogo · Presencia frente al lago',sort:3.75,cond:()=>!!STORY.flags.ch7_presencia,
   t:'Por unos segundos dejé de preguntarme qué significaba cada detalle. Miré el viento sobre el agua, los árboles y el reflejo quieto de las torres. Solo estaba ahí. Quizá eso también cuenta como recordar.'},
  {id:'cap20261122',date:'22 de noviembre de 2026',from:'2026-11-22',sort:3.8,cond:()=>!!STORY.flags.gotNb,
@@ -76,7 +76,7 @@ function ntbVoiceStage(){
     const F=(typeof STORY!=='undefined'&&STORY.flags)||{};
     const n=typeof bgCollected==='function'?bgCollected():0;
     if(F.ch7_presencia)return {label:'Dejo de buscar una respuesta',note:'Por unos segundos dejé de analizar cada gesto. Estar presente frente al lago también cuenta como recordar.'};
-    if(F.ch7_complete)return {label:'Distingo hechos de interpretaciones',note:'Ya puedo separar lo que ocurrió, lo que pensé en 2025 y lo que simplemente no puedo saber.'};
+    if(F.ch7_complete)return {label:'Distingo hechos de interpretaciones',note:'Ya puedo separar lo que ocurrió, lo que imaginé después y lo que simplemente no puedo saber sobre lo que ella pensaba.'};
     if(F.ch6_complete)return {label:'Observo las versiones de mí mismo',note:'El inteligente, el útil, el reservado, el que quiere pertenecer: ninguna etiqueta aislada me resume.'};
     if(F.ch5_complete)return {label:'Entro en lo que sentía',note:'Lo que guardaba por dentro tenía eco, no señales ocultas.'};
     if(F.ch4_complete)return {label:'Recuerdo quién era',note:'Un día real: 06:30 en el bus, la pizarra, los suecos y la espera de las 15:43 a las 16:12. Estabas aprendiendo a vivir.'};

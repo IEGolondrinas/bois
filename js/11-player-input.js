@@ -37,7 +37,7 @@ function beginFromMenu(){
   if(fresh)window.__boisFreshStartPending=true;
   start();
 }
-addEventListener('keydown',e=>{
+const __piKeydown=e=>{
 if(e.code==='KeyF'&&!e.repeat&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen&&!(typeof CAR!=='undefined'&&CAR.on)&&!(typeof PR!=='undefined'&&PR.on)&&!(window.__boisCh6&&window.__boisCh6.on)){
   const kg=window.__katherin;
   if(kg&&kg.visible&&Math.hypot(S.x-kg.position.x,S.z-kg.position.z)<4.8&&Math.abs(S.y-kg.position.y)<5){
@@ -107,28 +107,83 @@ if(!S.on)return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=1;
   if(e.code==='KeyC'&&S.on&&typeof CAR!=='undefined'&&CAR.on){e.preventDefault();typeof toggleCarCamMode==='function'&&toggleCarCamMode();return;}
   if(e.code==='KeyR'&&S.on&&CAR.on){setRadio();e.preventDefault();}
   if(e.code==='KeyN'){AU.on=!AU.on;if(!AU.on&&typeof carSoundMute==='function')carSoundMute();window.__saveBoisCfg?.();showMsg(AU.on?'Sonido activado':'Sonido silenciado')}
- }});
-addEventListener('keyup',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0});document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0}});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement&&S.on&&!CIN.on){const dx=-e.movementX*SENS*cam.fov/72,dy=-(BOIS_OPT.invY?-1:1)*e.movementY*SENS*cam.fov/72;if(typeof CAR!=='undefined'&&CAR.on&&typeof carLookDelta==='function'){carLookDelta(dx,dy)}else{S.yaw+=dx;S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+dy))}}});
-document.addEventListener('mousedown',e=>{const cf=window.__boisCamFinder;if(!cf||!cf.on||!S.on||CIN.on||window.__boisGuideOverlayOpen)return;if(e.button===0&&document.pointerLockElement){e.preventDefault();shot=true;shotDl=e.shiftKey}else if(e.button===2){e.preventDefault();window.__boisCamFinderClose?.()}});
-document.addEventListener('contextmenu',e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!CIN.on)e.preventDefault()});
-document.addEventListener('wheel',e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen){window.__boisCamFinderZoom?.(e.deltaY<0?1:-1)}},{passive:true});
-document.addEventListener('pointerlockchange',()=>{if(window.__boisGuideIgnoreNextUnlock&&!document.pointerLockElement){window.__boisGuideIgnoreNextUnlock=false;return}if(!touch&&S.on&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen){window.__boisCamFinderClose?.();for(const k in keys)keys[k]=0;jumpQ=false;S.on=false;$('go').textContent='Continuar';$('go').disabled=false;$('ov').style.display='flex';window.__boisMenuLake?.enter?.()}});
-$('go').onclick=beginFromMenu;$('c').addEventListener('click',()=>{if(S.on&&!touch&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen&&!(typeof CIN!=='undefined'&&CIN.on))$('c').requestPointerLock?.()});
+ }};
+addEventListener('keydown',__piKeydown);
+const __piKeyup=e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;keys[e.code==='ShiftRight'?'ShiftLeft':e.code]=0};
+const __piBlur=()=>{for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0};
+const __piVis=()=>{if(document.hidden){for(const k in keys)keys[k]=0;jumpQ=false;jv.x=jv.y=0}};
+const __piMousemove=e=>{if(document.pointerLockElement&&S.on&&!CIN.on){const dx=-e.movementX*SENS*cam.fov/72,dy=-(BOIS_OPT.invY?-1:1)*e.movementY*SENS*cam.fov/72;if(typeof CAR!=='undefined'&&CAR.on&&typeof carLookDelta==='function'){carLookDelta(dx,dy)}else{S.yaw+=dx;S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+dy))}}};
+const __piMousedown=e=>{const cf=window.__boisCamFinder;if(!cf||!cf.on||!S.on||CIN.on||window.__boisGuideOverlayOpen)return;if(e.button===0&&document.pointerLockElement){e.preventDefault();shot=true;shotDl=e.shiftKey}else if(e.button===2){e.preventDefault();window.__boisCamFinderClose?.()}};
+const __piContext=e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!CIN.on)e.preventDefault()};
+const __piWheel=e=>{if(window.__boisCamFinder&&window.__boisCamFinder.on&&S.on&&!CIN.on&&!window.__boisGuideOverlayOpen){window.__boisCamFinderZoom?.(e.deltaY<0?1:-1)}};
+const __piPtrLock=()=>{if(window.__boisGuideIgnoreNextUnlock&&!document.pointerLockElement){window.__boisGuideIgnoreNextUnlock=false;return}if(!touch&&S.on&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen){window.__boisCamFinderClose?.();for(const k in keys)keys[k]=0;jumpQ=false;S.on=false;$('go').textContent='Continuar';$('go').disabled=false;$('ov').style.display='flex';window.__boisMenuLake?.enter?.()}};
+const __piCanvasClick=()=>{if(S.on&&!touch&&!document.pointerLockElement&&!window.__boisGuideOverlayOpen&&!window.__boisEmojiOpen&&!(typeof CIN!=='undefined'&&CIN.on))$('c').requestPointerLock?.()};
+addEventListener('keyup',__piKeyup);addEventListener('blur',__piBlur);document.addEventListener('visibilitychange',__piVis);
+document.addEventListener('mousemove',__piMousemove);
+document.addEventListener('mousedown',__piMousedown);
+document.addEventListener('contextmenu',__piContext);
+document.addEventListener('wheel',__piWheel,{passive:true});
+document.addEventListener('pointerlockchange',__piPtrLock);
+$('go').onclick=beginFromMenu;$('c')?.addEventListener('click',__piCanvasClick);
+let __piTouchCleanups=[];
 if(touch){$('tb').style.display='flex';$('bj').onclick=()=>jumpQ=true;$('be').onclick=()=>{for(const t of['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'KeyE',key:'e',bubbles:true}))};
  const handbrakeButton=$('bh');
  if(handbrakeButton){
   const releaseHandbrake=()=>{keys.Space=0;handbrakeButton.classList.remove('held');};
-  handbrakeButton.addEventListener('pointerdown',e=>{if(!CAR.on)return;e.preventDefault();keys.Space=1;handbrakeButton.classList.add('held');try{handbrakeButton.setPointerCapture(e.pointerId)}catch(_){typeof __bw==='function'&&__bw('11-player-input#3',_)}});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>handbrakeButton.addEventListener(type,e=>{e.preventDefault?.();releaseHandbrake()}));
+  const onHbDown=e=>{if(!CAR.on)return;e.preventDefault();keys.Space=1;handbrakeButton.classList.add('held');try{handbrakeButton.setPointerCapture(e.pointerId)}catch(_){typeof __bw==='function'&&__bw('11-player-input#3',_)}};
+  const onHbUp=e=>{e.preventDefault?.();releaseHandbrake()};
+  const onHbVis=()=>{if(document.hidden)releaseHandbrake()};
+  handbrakeButton.addEventListener('pointerdown',onHbDown);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>handbrakeButton.addEventListener(type,onHbUp));
   addEventListener('blur',releaseHandbrake);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseHandbrake()});
+  document.addEventListener('visibilitychange',onHbVis);
+  typeof __piTouchCleanups!=='undefined'&&__piTouchCleanups.push(()=>{
+   handbrakeButton.removeEventListener('pointerdown',onHbDown);
+   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>handbrakeButton.removeEventListener(type,onHbUp));
+   removeEventListener('blur',releaseHandbrake);
+   document.removeEventListener('visibilitychange',onHbVis);
+  });
  }
  // v122: atajos de teclado accesibles en pantallas táctiles (foto, diario, mapa, álbum, sentarse, radio).
  document.querySelectorAll('#tb [data-k]').forEach(b=>b.onclick=()=>{const code=b.dataset.k;for(const t of['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code,key:code.slice(3).toLowerCase(),bubbles:true}))});
  let ls=null,rs=null;const st=$('st'),kn=st.firstElementChild;
- document.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(!S.on||CIN.on||t.target.closest('#tb'))continue;if(t.clientX<innerWidth/2&&!ls){ls={id:t.identifier,x:t.clientX,y:t.clientY};st.style.display='block';st.style.left=t.clientX+'px';st.style.top=t.clientY+'px'}else if(t.clientX>=innerWidth/2&&!rs)rs={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:true});
- document.addEventListener('touchmove',e=>{if(!S.on||CIN.on){ls=null;rs=null;jv.x=jv.y=0;st.style.display='none';kn.style.transform='';return}for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){let dx=t.clientX-ls.x,dy=t.clientY-ls.y;const l=Math.hypot(dx,dy),m=48;if(l>m){dx*=m/l;dy*=m/l}jv.x=dx/m;jv.y=dy/m;kn.style.transform=`translate(${dx}px,${dy}px)`}
-  else if(rs&&t.identifier===rs.id){const dx=-(t.clientX-rs.x)*.005,dy=-(t.clientY-rs.y)*.005;if(typeof CAR!=='undefined'&&CAR.on&&typeof carLookDelta==='function'){carLookDelta(dx,dy)}else{S.yaw+=dx;S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+dy))}rs.x=t.clientX;rs.y=t.clientY}}},{passive:true});
- const releaseTouches=e=>{for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){ls=null;jv.x=jv.y=0;st.style.display='none';kn.style.transform=''}if(rs&&t.identifier===rs.id)rs=null}};document.addEventListener('touchend',releaseTouches,{passive:true});document.addEventListener('touchcancel',releaseTouches,{passive:true})}
-function resize(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);idleRendered=false;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}{let __rz=0;addEventListener('resize',()=>{if(__rz)return;__rz=requestAnimationFrame(()=>{__rz=0;resize()})})}resize();
+ const onTouchStart=e=>{for(const t of e.changedTouches){if(!S.on||CIN.on||t.target.closest('#tb'))continue;if(t.clientX<innerWidth/2&&!ls){ls={id:t.identifier,x:t.clientX,y:t.clientY};st.style.display='block';st.style.left=t.clientX+'px';st.style.top=t.clientY+'px'}else if(t.clientX>=innerWidth/2&&!rs)rs={id:t.identifier,x:t.clientX,y:t.clientY}}};
+ const onTouchMove=e=>{if(!S.on||CIN.on){ls=null;rs=null;jv.x=jv.y=0;st.style.display='none';kn.style.transform='';return}for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){let dx=t.clientX-ls.x,dy=t.clientY-ls.y;const l=Math.hypot(dx,dy),m=48;if(l>m){dx*=m/l;dy*=m/l}jv.x=dx/m;jv.y=dy/m;kn.style.transform=`translate(${dx}px,${dy}px)`}
+  else if(rs&&t.identifier===rs.id){const dx=-(t.clientX-rs.x)*.005,dy=-(t.clientY-rs.y)*.005;if(typeof CAR!=='undefined'&&CAR.on&&typeof carLookDelta==='function'){carLookDelta(dx,dy)}else{S.yaw+=dx;S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+dy))}rs.x=t.clientX;rs.y=t.clientY}}};
+ const releaseTouches=e=>{for(const t of e.changedTouches){if(ls&&t.identifier===ls.id){ls=null;jv.x=jv.y=0;st.style.display='none';kn.style.transform=''}if(rs&&t.identifier===rs.id)rs=null}};
+ document.addEventListener('touchstart',onTouchStart,{passive:true});
+ document.addEventListener('touchmove',onTouchMove,{passive:true});
+ document.addEventListener('touchend',releaseTouches,{passive:true});document.addEventListener('touchcancel',releaseTouches,{passive:true});
+ __piTouchCleanups.push(()=>{
+  document.removeEventListener('touchstart',onTouchStart,{passive:true});
+  document.removeEventListener('touchmove',onTouchMove,{passive:true});
+  document.removeEventListener('touchend',releaseTouches,{passive:true});
+  document.removeEventListener('touchcancel',releaseTouches,{passive:true});
+ });
+}
+function resize(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);idleRendered=false;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+let __rz=0;
+const __piResize=()=>{if(__rz)return;__rz=requestAnimationFrame(()=>{__rz=0;resize()})};
+addEventListener('resize',__piResize);
+resize();
+window.__boisPlayerInputDispose=function(){
+ if(__rz&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(__rz);__rz=0}
+ __piBlur();
+ try{
+  if(typeof removeEventListener==='function'){
+   removeEventListener('keydown',__piKeydown);removeEventListener('keyup',__piKeyup);
+   removeEventListener('blur',__piBlur);removeEventListener('resize',__piResize);
+  }
+  document.removeEventListener?.('visibilitychange',__piVis);
+  document.removeEventListener?.('mousemove',__piMousemove);
+  document.removeEventListener?.('mousedown',__piMousedown);
+  document.removeEventListener?.('contextmenu',__piContext);
+  document.removeEventListener?.('wheel',__piWheel,{passive:true});
+  document.removeEventListener?.('pointerlockchange',__piPtrLock);
+  $('c')?.removeEventListener?.('click',__piCanvasClick);
+  for(const fn of __piTouchCleanups)try{fn()}catch(_){}
+  __piTouchCleanups.length=0;
+ }catch(_){}
+ msgBox.remove?.();
+};
+if(typeof window!=='undefined'&&typeof window.__boisRegisterDisposable==='function')window.__boisRegisterDisposable(window.__boisPlayerInputDispose);
