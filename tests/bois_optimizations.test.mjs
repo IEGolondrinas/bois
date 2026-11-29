@@ -343,4 +343,24 @@ test('Shinkai glare throttles sun occlusion, main loop stabilizes DPR and isolat
   assert.match(trnSrc, /window\.__boisCh6\s*&&\s*window\.__boisCh6\.on/);
 });
 
+test('Telemetry speedrun optimizations: beach warmup, aimed Ch4 warmup, tighter tree bounds, chunked Ch6 4-view warmup', () => {
+  const bootSrc = read('js/37-boot.js');
+  assert.match(bootSrc, /WebGLRenderTarget\(16,\s*16/);
+  assert.match(bootSrc, /R\.compile\(scene,\s*cam\)/);
+
+  const ch4Src = read('js/31-chapter4.js');
+  assert.match(ch4Src, /function warmupCh4Gpu/);
+  assert.match(ch4Src, /cam\.lookAt\(cx,\s*\([^)]*hAt\(cx,\s*cz\)[^)]*\)\s*\+\s*2\.4,\s*cz\)/);
+  assert.match(ch4Src, /R\.compile\?\.\(g,\s*cam\)/);
+
+  const loopSrc = read('js/21-main-loop-config.js');
+  assert.match(loopSrc, /tdLim\s*=\s*\(QS\[qi\]\.td\s*\+\s*30\)\s*\*\*\s*2/);
+  assert.match(loopSrc, /shLim\s*=\s*R\.shadowMap\.enabled\s*\?\s*22500\s*:\s*0/);
+
+  const ch6Src = read('js/36e-chapter6.js');
+  assert.match(ch6Src, /R\.compile\(M6\.g,\s*cam\)/);
+  assert.match(ch6Src, /setTimeout\(nextPass,\s*16\)/);
+});
+
+
 

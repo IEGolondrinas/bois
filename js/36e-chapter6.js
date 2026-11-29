@@ -2366,34 +2366,50 @@ try {
       }
     }
 
-    function warmupChapter() {
+    function warmupChapter(passIdx) {
       if (!M6.g || typeof R === 'undefined' || !R || typeof R.setRenderTarget !== 'function' || typeof cam === 'undefined' || !cam || typeof THREE.WebGLRenderTarget !== 'function') return;
       let rt = null;
       const savePos = cam.position ? cam.position.clone() : null;
       const saveRot = cam.rotation ? { x: cam.rotation.x, y: cam.rotation.y, z: cam.rotation.z } : null;
       const saveVis = M6.g.visible;
+      const saveSh = typeof R.shadowMap === 'object' && R.shadowMap ? R.shadowMap.autoUpdate : null;
+      const views = [
+        [[O6.x - 42, O6.y + 2, O6.z], [O6.x + 120, O6.y + 6, O6.z]],
+        [[O6.x + 3, O6.y + 1.8, O6.z + 2], [O6.x + 3, O6.y + 1.8, O6.z - 9]],
+        [[O6.x + 3, O6.y + 1.8, O6.z - 2], [O6.x + 3, O6.y + 1.8, O6.z + 9]],
+        [[O6.x + 36, O6.y + 13.7, O6.z], [O6.x + 120, O6.y + 14, O6.z]]
+      ];
       try {
         isolateIsland(true);
         M6.g.visible = true;
         M6.g.updateMatrixWorld && M6.g.updateMatrixWorld(true);
-        cam.position.set(O6.x - 42, O6.y + 2, O6.z);
-        cam.lookAt && cam.lookAt(O6.x + 120, O6.y + 6, O6.z);
-        cam.updateMatrixWorld && cam.updateMatrixWorld();
-        if (typeof R.compile === 'function') R.compile(scene, cam);
-        rt = new THREE.WebGLRenderTarget(24, 24, { depthBuffer: true, stencilBuffer: false });
+        if (R.shadowMap) R.shadowMap.autoUpdate = false;
+        rt = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: true, stencilBuffer: false });
         R.setRenderTarget(rt);
-        R.render(scene, cam);
-        if (!window.__boisIsSoftwareGl) {
-          cam.position.set(O6.x + 2, O6.y + 2, O6.z);
-          cam.lookAt && cam.lookAt(O6.x + 80, O6.y + 8, O6.z);
+        if (typeof passIdx === 'number') {
+          const v = views[passIdx] || views[0];
+          cam.position.set(v[0][0], v[0][1], v[0][2]);
+          cam.lookAt && cam.lookAt(v[1][0], v[1][1], v[1][2]);
           cam.updateMatrixWorld && cam.updateMatrixWorld();
+          if (passIdx === 0 && typeof R.compile === 'function') R.compile(M6.g, cam);
           R.render(scene, cam);
+        } else {
+          if (typeof R.compile === 'function') R.compile(M6.g, cam);
+          const count = window.__boisIsSoftwareGl ? 1 : views.length;
+          for (let i = 0; i < count; i++) {
+            const v = views[i];
+            cam.position.set(v[0][0], v[0][1], v[0][2]);
+            cam.lookAt && cam.lookAt(v[1][0], v[1][1], v[1][2]);
+            cam.updateMatrixWorld && cam.updateMatrixWorld();
+            R.render(scene, cam);
+          }
         }
       } catch (e) {
         typeof __bw === 'function' && __bw('36e-chapter6#warmup', e);
       } finally {
         try { R.setRenderTarget(null); } catch (_) {}
         try { if (rt && rt.dispose) rt.dispose(); } catch (_) {}
+        if (R.shadowMap && saveSh !== null) R.shadowMap.autoUpdate = saveSh;
         M6.g.visible = saveVis;
         isolateIsland(false);
         if (savePos && cam.position && cam.position.copy) cam.position.copy(savePos);
@@ -2413,16 +2429,8 @@ try {
           M6.preloadPerf.tex0 = R.info.memory.textures;
         }
       } catch (e) {}
-      const run = () => {
-        M6.preloadPerf.state = 'building';
-        const t0 = performance.now();
-        try {
-          build();
-          warmupChapter();
-          M6.preloadPerf.ms = +(performance.now() - t0).toFixed(2);
-          M6.preloadPerf.ended = performance.now();
-          M6.preloadPerf.state = 'ready';
-          M6.preloadReady = true;
+      M6.preloadPromise = new Promise((resolve, reject) => {
+        const flushWaiters = () => {
           const ww = M6.preloadWaiters.splice(0);
           for (let i = 0; i < ww.length; i++) {
             try {
@@ -2431,33 +2439,66 @@ try {
               console.warn('Capítulo VI (entrada tras precarga):', e);
             }
           }
-          try {
-            if (typeof R !== 'undefined' && R && R.info && R.info.memory) {
-              M6.preloadPerf.geo1 = R.info.memory.geometries;
-              M6.preloadPerf.tex1 = R.info.memory.textures;
-            }
-          } catch (e) {}
-        } catch (e) {
-          M6.preloadPerf.ms = +(performance.now() - t0).toFixed(2);
-          M6.preloadPerf.ended = performance.now();
-          M6.preloadPerf.state = 'error';
-          M6.preloadStarted = false;
-          M6.preloadPromise = null;
-          const ww = M6.preloadWaiters.splice(0);
-          for (let i = 0; i < ww.length; i++) {
-            try {
-              ww[i]();
-            } catch (_e) {}
-          }
-          throw e;
-        }
-      };
-      M6.preloadPromise = new Promise((resolve, reject) => {
+        };
         const go = () => {
+          M6.preloadPerf.state = 'building';
+          const t0 = performance.now();
           try {
-            run();
-            resolve();
+            build();
+            const canWarm =
+              typeof R !== 'undefined' &&
+              R &&
+              typeof R.setRenderTarget === 'function' &&
+              typeof cam !== 'undefined' &&
+              cam &&
+              typeof THREE.WebGLRenderTarget === 'function';
+            const passes = canWarm ? (window.__boisIsSoftwareGl ? 1 : 4) : 0;
+            const finish = () => {
+              M6.preloadPerf.ms = +(performance.now() - t0).toFixed(2);
+              M6.preloadPerf.ended = performance.now();
+              M6.preloadPerf.state = 'ready';
+              M6.preloadReady = true;
+              try {
+                if (typeof R !== 'undefined' && R && R.info && R.info.memory) {
+                  M6.preloadPerf.geo1 = R.info.memory.geometries;
+                  M6.preloadPerf.tex1 = R.info.memory.textures;
+                }
+              } catch (e) {}
+              flushWaiters();
+              resolve();
+            };
+            if (passes === 0) {
+              finish();
+              return;
+            }
+            let idx = 0;
+            const nextPass = () => {
+              try {
+                if (M6.on || !M6.g) {
+                  finish();
+                  return;
+                }
+                warmupChapter(idx++);
+                if (idx < passes) setTimeout(nextPass, 16);
+                else finish();
+              } catch (e) {
+                M6.preloadPerf.ms = +(performance.now() - t0).toFixed(2);
+                M6.preloadPerf.ended = performance.now();
+                M6.preloadPerf.state = 'error';
+                M6.preloadStarted = false;
+                M6.preloadPromise = null;
+                flushWaiters();
+                reject(e);
+              }
+            };
+            setTimeout(nextPass, 16);
           } catch (e) {
+            M6.preloadPerf.ms = +(performance.now() - t0).toFixed(2);
+            M6.preloadPerf.ended = performance.now();
+            M6.preloadPerf.state = 'error';
+            M6.preloadStarted = false;
+            M6.preloadPromise = null;
+            flushWaiters();
             reject(e);
           }
         };

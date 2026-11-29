@@ -24,6 +24,20 @@ if(window.__boisBootFailed){
     }catch(e){
      window.__boisPoolPreloadReady=true;window.__boisPoolPreloadError=String(e&&e.message||e);console.warn('Poolrooms preload:',e);
     }
+    try{
+     if(typeof R!=='undefined'&&R&&typeof cam!=='undefined'&&cam&&typeof BEACH!=='undefined'&&typeof hAt==='function'&&!window.__boisIsSoftwareGl){
+      const sp=cam.position.clone(),sr={x:cam.rotation.x,y:cam.rotation.y,z:cam.rotation.z};
+      const by=hAt(BEACH[0],BEACH[1])+3.2;
+      cam.position.set(BEACH[0],by,BEACH[1]);cam.rotation.set(.15,.4,0,'YXZ');cam.updateMatrixWorld();
+      if(typeof R.compile==='function')R.compile(scene,cam);
+      if(typeof R.setRenderTarget==='function'&&typeof THREE!=='undefined'&&THREE.WebGLRenderTarget){
+       const rt=new THREE.WebGLRenderTarget(16,16,{depthBuffer:true,stencilBuffer:false});
+       const prev=R.getRenderTarget?R.getRenderTarget():null;
+       R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(prev);rt.dispose();
+      }
+      cam.position.copy(sp);cam.rotation.set(sr.x,sr.y,sr.z);cam.updateMatrixWorld();
+     }
+    }catch(_w){}
     if(!window.__boisBootFailed){
      if(go){go.disabled=false;go.textContent=(()=>{try{return localStorage.getItem('bois_story')||localStorage.getItem('bois_pos')?'Continuar':'Comenzar'}catch(e){return'Comenzar'}})()}
      if($('ld'))$('ld').style.display='none';

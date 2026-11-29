@@ -1666,31 +1666,44 @@ try {
       if (ch4Warmed || STORY.flags.metKatherin || g.visible) return;
       if (typeof R === 'undefined' || !R || typeof R.render !== 'function' || typeof R.getRenderTarget !== 'function') return;
       ch4Warmed = true;
+      const savePos = typeof cam !== 'undefined' && cam && cam.position ? cam.position.clone() : null;
+      const saveRot = typeof cam !== 'undefined' && cam && cam.rotation ? { x: cam.rotation.x, y: cam.rotation.y, z: cam.rotation.z } : null;
+      let rt = null;
       try {
-        const rt = new THREE.WebGLRenderTarget(16, 16);
+        rt = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: true, stencilBuffer: false });
         const prev = R.getRenderTarget();
         g.visible = true;
+        g.updateMatrixWorld && g.updateMatrixWorld(true);
+        if (typeof cam !== 'undefined' && cam && cam.position && cam.lookAt) {
+          cam.position.set(cx, (typeof hAt === 'function' ? hAt(cx, cz) : 3) + 2.8, cz + 14);
+          cam.lookAt(cx, (typeof hAt === 'function' ? hAt(cx, cz) : 3) + 2.4, cz);
+          cam.updateMatrixWorld();
+        }
         R.compile?.(g, cam);
         R.setRenderTarget(rt);
         R.render(scene, cam);
         R.setRenderTarget(prev);
-        rt.dispose();
-        g.visible = !!STORY.flags.metKatherin;
       } catch (e) {
+        typeof __bw === 'function' && __bw('31-chapter4#warm', e);
+      } finally {
+        try { if (rt && rt.dispose) rt.dispose(); } catch (_) {}
         g.visible = !!STORY.flags.metKatherin;
+        if (savePos && cam.position) cam.position.copy(savePos);
+        if (saveRot && cam.rotation) cam.rotation.set(saveRot.x, saveRot.y, saveRot.z);
+        cam && cam.updateMatrixWorld && cam.updateMatrixWorld();
       }
     }
     if (!STORY.flags.metKatherin && typeof setTimeout === 'function') {
       const schedWarm = () => {
         if (STORY.flags.metKatherin || ch4Warmed) return;
         if (typeof window !== 'undefined' && window.__boisPoolPreloadReady && S && S.on) {
-          if (typeof requestIdleCallback === 'function') requestIdleCallback(() => warmupCh4Gpu(), { timeout: 1500 });
-          else setTimeout(warmupCh4Gpu, 250);
+          if (typeof requestIdleCallback === 'function') requestIdleCallback(() => warmupCh4Gpu(), { timeout: 900 });
+          else setTimeout(warmupCh4Gpu, 150);
           return;
         }
-        setTimeout(schedWarm, 1200);
+        setTimeout(schedWarm, 500);
       };
-      setTimeout(schedWarm, 2400);
+      setTimeout(schedWarm, 1100);
     }
 
     // Hacer visible el edificio y activar sus colisiones al conocer a Katherin

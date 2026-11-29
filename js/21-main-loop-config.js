@@ -185,7 +185,7 @@ function frame(){
   if(!inSubZone){
     window.__boisCh6TreesHidden=false;
     try{grass(dt,tt)}catch(e){if(!window.__grWarned){window.__grWarned=1;console.warn('grass:',e)}}
-    if(PERF.cull>=.050){PERF.cull=0;const tdLim=(QS[qi].td+85)**2,shLim=R.shadowMap.enabled?34225:0;for(const c of treeChunks){const d2=c.s.center.distanceToSquared(cam.position);c.m.visible=(FR.intersectsSphere(c.s)&&d2<tdLim)||(shLim>0&&d2<shLim)}}
+    if(PERF.cull>=.050){PERF.cull=0;const tdLim=(QS[qi].td+30)**2,shLim=R.shadowMap.enabled?22500:0;for(const c of treeChunks){const d2=c.s.center.distanceToSquared(cam.position);c.m.visible=(FR.intersectsSphere(c.s)&&d2<tdLim)||(shLim>0&&d2<shLim)}}
   }else if(ch6On&&!window.__boisCh6TreesHidden){
     window.__boisCh6TreesHidden=true;
     for(const c of treeChunks)c.m.visible=false;
